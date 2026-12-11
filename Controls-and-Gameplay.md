@@ -133,7 +133,10 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 - 严格递增且超线性，高速撞击远比轻擦严重；
 - 服务端按 0.5 秒冷却结算，避免一帧多次扣血；
 - 撞击方块、硬着陆都适用；
-- 反馈只使用原版音效与粒子。
+- 反馈只使用原版音效与粒子；
+- 上下载具播放原版给马上马鞍音效（屏蔽原版快乐恶魂上下乘音效）；
+- 飞行/行驶时按油门实时混合五层原版发动机音效（`minecart.riding`、`minecart.inside`、`elytra.flying`、`breeze.idle_air`、`blastfurnace.fire_crackle`），32 格平滑衰减；
+- 速度达到载具包配置的 `trails[].min_speed` 时，在翼尖/轮子位置发射原版烟花尾迹粒子。
 
 举例：`safe_speed = 5`、`damage_scale = 3`：
 

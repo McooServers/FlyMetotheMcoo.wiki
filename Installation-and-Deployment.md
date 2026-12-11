@@ -40,7 +40,7 @@ Vehicle definitions reloaded: 2 definition(s), 8 pack asset(s), 0 removed, 0 err
 发布产物不带 `-standalone` 后缀，例如：
 
 ```text
-flymetothemcoo-26.25.34+26.2.jar
+flymetothemcoo-26.27.37+26.2.jar
 ```
 
 请以 Releases 页面实际文件名和校验值为准。不要同时保留多个版本的同名 Mod。

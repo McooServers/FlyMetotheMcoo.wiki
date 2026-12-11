@@ -673,7 +673,46 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 
 ---
 
-## 16. 兼容字段与迁移
+## 16. `trails` — 烟花尾迹粒子
+
+通过 `trails` 数组可自定义每个尾迹发射点（飞行载具一般放在左右翼尖，地面载具放在轮子位置）。底层统一使用原版 **`minecraft:firework`** 粒子，不注册任何自定义粒子类型：
+
+```jsonc
+"trails": [
+  {
+    "x": -3.75,      // 相对载具中心左右偏移（格）
+    "y": 0.25,       // 相对载具中心上下偏移（格）
+    "z": 0.6,        // 相对载具中心前后偏移（格）
+    "min_speed": 4.0,// 最低触发速度（格/秒）
+    "interval": 1,   // 发射间隔（tick）
+    "lifetime": 24,  // 粒子存活时间（tick，20 = 1 秒，决定拖尾长度）
+    "spread": 0.04   // 随机扩散半径（格）
+  },
+  {
+    "x": 3.75, "y": 0.25, "z": 0.6,
+    "min_speed": 4.0, "interval": 1, "lifetime": 24, "spread": 0.04
+  }
+]
+```
+
+| 字段 | 类型 | 默认 | 范围 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `x` / `y` / `z` | float | 必填 | `±16.0` 格 | 发射点相对载具中心的局部坐标，随 `yaw`/`pitch`/`roll` 旋转 |
+| `min_speed` | float | `AIR: 4.0` / `GROUND: 2.0` | `>= 0`（格/秒） | 低于此速度时不发射 |
+| `interval` | int | `1` | `1`–`20` tick | 每隔多少 tick 发射一次 |
+| `lifetime` | int | `20` | `2`–`100` tick | 烟花粒子存活时间（决定视觉拖尾长度）；省略时兼容 IA 旧字段 `length` |
+| `spread` | float | `0.04` | `0.0`–`1.0` 格 | 粒子生成位置的随机偏移半径 |
+
+规则：
+
+- 单辆载具最多声明 **16** 个发射点；省略 `trails` 或空数组则不发射粒子；
+- 地面载具仅在着地行驶且速度 ≥ `min_speed` 时发射；
+- 忽略 IA 旧视觉字段 `size`/`rotate`/`gray`，确保 IA 风格配置平滑兼容；
+- 发射点超限、坐标越界或负值 → `TRAILS_INVALID`。
+
+---
+
+## 17. 兼容字段与迁移
 
 | 旧字段 | 新写法 | 行为 |
 | :--- | :--- | :--- |
@@ -691,7 +730,7 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 
 ---
 
-## 17. 常见校验错误速查
+## 18. 常见校验错误速查
 
 | 错误码 | 常见原因 |
 | :--- | :--- |
@@ -715,6 +754,7 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | `FUEL_INVALID` | `blocks_per_fuel` ≤ 0、`fuel_value` ≤ 0、条目同时有 item 和 tag |
 | `FUEL_SYSTEM_INCOMPLETE` | v3 包缺少 `capacity` / `accepted`，或 `blocks_per_fuel` 与 `consumption` 都没写 |
 | `LIMITS_INVALID` | `allowed_dimensions` 空数组/非法元素，或碰撞参数为负/非数字 |
+| `TRAILS_INVALID` | `trails` 不是数组、超过 16 个发射点、坐标超出 ±16 或参数为负 |
 | `REPAIR_INVALID` | `health_per_batch` 缺失或 ≤ 0 |
 | `MATERIAL_INVALID` | 材料条目同时有 `item` 和 `tag`，或两者都为空，或 `count` < 1 |
 | `UNKNOWN_ANIMATION_VARIABLE` | `animation.variables` 使用了白名单外的键 |
