@@ -7,4 +7,6 @@
   - [`vehicle.jsonc` 完整配置字典](Vehicle-Config-Reference)
   - [Blockbench 模型、纹理与动画](Model-and-Animation-Guide)
   - [物理参数调校与示例模板](Physics-and-Examples)
+- **我是模组开发者**
+  - [模组开发者接入指南](Mod-Developer-Guide)
 - [指令、热加载与常见问题](Commands-and-FAQ)

@@ -3,7 +3,7 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本：**26.31.63+26.2**
+- 当前版本：**26.33.63+26.2**
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.161.0+26.2**
@@ -39,6 +39,14 @@
 4. [Blockbench 模型、纹理与动画](Model-and-Animation-Guide) — 导出、朝向、动画变量与表达式。
 5. [物理参数调校与示例模板](Physics-and-Examples) — 33 个物理键（26 IA + 7 平台扩展）、五种飞行剖面、完整可复制模板。
 
+### 我是模组开发者
+
+想为 Fly Me to the Mcoo 制作 HUD、仪表盘、飞行模拟器或自动驾驶附属 Mod：
+
+1. [模组开发者接入指南](Mod-Developer-Guide) — 引入独立纯 Java `flymetothemcoo-api`（`api 1.0`，GPL-3.0-only）、读取载具实时姿态与飞行参数、注册 `FlightSimControlProvider`、Camera 真实 Roll 同步与联调排错。
+2. [安装与部署指南](Installation-and-Deployment) — 核对 Fabric API / HiOre 最低版本与纯客户端软兼容环境。
+3. [载具包快速入门](Vehicle-Pack-Quickstart) — 准备本地测试用的最小 `flight_simulator.supported = true` 载具包。
+
 ---
 
 ## 全部页面
@@ -52,12 +60,20 @@
 | [`vehicle.jsonc` 完整配置字典](Vehicle-Config-Reference) | 全部配置区块，含 `actuators`、`sound`、`render` 与 `physics` |
 | [Blockbench 模型、纹理与动画](Model-and-Animation-Guide) | 格式版本、模型规范、29 个动画变量、灯光与螺旋桨模糊盘 |
 | [物理参数调校与示例模板](Physics-and-Examples) | 33 个物理键、飞行剖面对比、双翼机/竹跃机/直升机模板 |
+| [模组开发者接入指南](Mod-Developer-Guide) | 独立 `flymetothemcoo-api`、实时姿态与飞行参数查询、飞控 Provider 接入与联调 |
 | [指令、热加载与常见问题](Commands-and-FAQ) | 玩家/管理员指令、日志、FAQ |
 
 ---
 
 ## 近期亮点
 
+- **独立纯 Java `flymetothemcoo-api` 与开放飞控/姿态接口**：拆出零 MC/Fabric 依赖的轻量 API 构件
+  （`api 1.0`，GPL-3.0-only），常驻提供 `VehicleAttitude` 实时姿态与 `VehicleFlightParams`
+  飞行参数（含本地 256 格 `groundY`/`agl`），并解除单一 Mod ID 限制——任意注册了
+  `FlightSimControlProvider` 的附属 Mod 均可接管飞行控制与在机库显示开关。
+- **第一人称 Camera 真实姿态同步**：新增设置项「载具视角姿态同步」（默认开启），第一人称非
+  MouseFlight 时将载具真实 Roll/Pitch 直接写入 `Camera` 内部旋转与方向向量，免改源码兼容
+  Flight Assistant 等读取 `Camera.getViewRotationMatrix` 的 HUD 模组；关闭开关可恢复水平视野。
 - **直升机飞行与自动油门**：新增 `HELICOPTER` 飞行剖面，支持悬停、俯仰/滚转、侧移与前飞增益；
   配置自动油门后，上机时油门从 0% 平滑升至 100%，下机自动归零停转，旋翼与音效同步收束。
 - **可互动舱门、可收放起落架与加法灯光**：舱门可用准星右键开关并按配置在上机/引擎启动时
