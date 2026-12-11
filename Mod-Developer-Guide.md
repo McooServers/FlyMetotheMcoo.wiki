@@ -37,7 +37,7 @@
 ```groovy
 dependencies {
     // 编译期引用即可；运行时由主 Mod 通过 Jar-in-Jar 提供
-    compileOnly files("libs/flymetothemcoo-api-26.33.63+26.2.jar")
+    compileOnly files("libs/flymetothemcoo-api-26.34.63+26.2.jar")
 }
 ```
 
@@ -46,7 +46,7 @@ dependencies {
 ```json
 {
   "suggests": {
-    "flymetothemcoo": ">=26.33.63+26.2"
+    "flymetothemcoo": ">=26.34.63+26.2"
   }
 }
 ```
@@ -55,7 +55,7 @@ dependencies {
 
 | 组件 | 最低要求 | 说明 |
 | :--- | :--- | :--- |
-| Fly Me to the Mcoo | `>= 26.33.63+26.2` | 主 Mod（服务端 + 客户端） |
+| Fly Me to the Mcoo | `>= 26.33.63+26.2`（推荐 `26.34.63+26.2`） | 主 Mod（服务端 + 客户端）；`26.34.63+26.2` 新增三轴自由视角与第三人称 FA Roll 同步 |
 | `flymetothemcoo-api` | `1.0`（`FlyMeApi.API_VERSION`） | 独立纯 Java API 构件 |
 | Minecraft Java Edition | `26.2` | 单一目标版本 |
 | Fabric Loader | `>= 0.19.3` | 客户端与服务端一致 |
@@ -127,18 +127,15 @@ Optional<VehicleFlightParams> paramsById = FlyMeApi.vehicleFlightParams(instance
 > 物理参数通过独立的 `flymetothemcoo:v4/proxy_flight_params` 通道在代理出现时随配置同步一次（`ServerPlayNetworking.canSend` 门控）。若客户端连接的是更早版本的服务端，`currentVehicleFlightParams()` 会安全返回 `Optional.empty()`，不影响其他功能。
 > `groundY()` 与 `agl()` 是客户端本地地形探测值，不产生额外服务端网络流量。
 
-### 3.3 Camera 真实姿态同步与 Flight Assistant 免改源码兼容
+### 3.3 Camera 真实姿态同步、三轴自由视角与 Flight Assistant 免改源码兼容
 
-从 `26.33.63+26.2` 起，当满足以下全部条件时，平台会在第一人称直接把载具真实 Roll/Pitch 写入 Minecraft `Camera` 内部四元数与方向向量（`forwards` / `up` / `left`）：
+从 `26.33.63+26.2` 起支持第一人称 Camera 真实姿态同步；从 `26.34.63+26.2` 起扩展为**全视角分轴可配（第一/第三人称 + Yaw/Pitch/Roll 独立开关，均在机库「设置 → 摄像机高级设置...」弹窗配置，不修改飞行物理）**：
 
-- 处于第一人称视角（`!camera.isDetached()`）；
-- 本地玩家正在驾驶受管载具且已有遥测；
-- 机库「设置 → 体验 → 载具视角姿态同步」（`cameraAttitudeSync`，**默认开启**）为开启状态；
-- 当前未开启鼠标飞行（`MouseFlight` 开启时保持水平瞄准视野）。
+- **第一人称 Camera Roll 同步（`cameraAttitudeSync`，默认开启）**：本地玩家在第一人称非 `MouseFlight` 下驾驶受管载具时，平台直接将启用轴的真实 Roll/Pitch 写入 Minecraft `Camera` 内部四元数与方向向量（`forwards` / `up` / `left`）并置位 `matrixPropertiesDirty`，使 `Camera.getViewRotationMatrix(Matrix4f)` 原生包含载具真实 Roll，**未修改源码的 Flight Assistant 可直接读取**（含普通转弯自动 Banking，不受三轴总开关影响）。
+- **第三人称 Camera Roll 同步（`thirdPersonRollSync`，默认关闭防晕）**：默认保持第三人称水平视野避免眩晕；玩家在「摄像机高级设置」开启 `thirdPersonRollSync` 或开启「三轴自由视角」（默认快捷键 `K`）+ 第三人称横滚跟随后，第三人称的 `Camera.getViewRotationMatrix(Matrix4f)` 同样反映真实 Roll，并在三轴跟随时按机体局部坐标计算后置与上下偏移、保留原版 `getMaxZoom` 碰撞检测。
+- **跨 ±180° 连续 Roll 插值**：`VehiclePoseBuffer` 与客户端 `roll(partialTick)` 统一采用最短弧插值，避免大角度翻滚回绕跳变。
 
-此时 `Camera.getViewRotationMatrix(Matrix4f)` 原生包含载具真实 Roll，**未修改源码的 Flight Assistant 等 HUD 模组可直接从 Camera 矩阵读取正确横滚**（包含普通转弯 Banking）。
-
-> 若玩家手动关闭了「载具视角姿态同步」或开启了 `MouseFlight`，画面会保持水平，此时 `Camera` 矩阵不再反映载具 Roll；需要全工况显示真实姿态的 HUD 模组请优先使用 `FlyMeApi.currentVehicleAttitude()`。
+> 若玩家手动关闭了 Camera Roll 同步或开启了 `MouseFlight`，画面会保持水平，此时 `Camera` 矩阵不再反映载具 Roll；需要全工况显示真实姿态的 HUD 模组请优先使用 `FlyMeApi.currentVehicleAttitude()`。
 
 ### 3.4 最小示例：在 HUD 中读取姿态与离地高度
 
