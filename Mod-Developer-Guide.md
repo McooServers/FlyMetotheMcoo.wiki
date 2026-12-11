@@ -37,7 +37,7 @@
 ```groovy
 dependencies {
     // 编译期引用即可；运行时由主 Mod 通过 Jar-in-Jar 提供
-    compileOnly files("libs/flymetothemcoo-api-26.34.63+26.2.jar")
+    compileOnly files("libs/flymetothemcoo-api-26.35.67+26.2.jar")
 }
 ```
 
@@ -46,7 +46,7 @@ dependencies {
 ```json
 {
   "suggests": {
-    "flymetothemcoo": ">=26.34.63+26.2"
+    "flymetothemcoo": ">=26.35.67+26.2"
   }
 }
 ```
@@ -55,7 +55,7 @@ dependencies {
 
 | 组件 | 最低要求 | 说明 |
 | :--- | :--- | :--- |
-| Fly Me to the Mcoo | `>= 26.33.63+26.2`（推荐 `26.34.63+26.2`） | 主 Mod（服务端 + 客户端）；`26.34.63+26.2` 新增三轴自由视角与第三人称 FA Roll 同步 |
+| Fly Me to the Mcoo | `>= 26.33.63+26.2`（推荐 `26.35.67+26.2`） | 主 Mod（服务端 + 客户端）；`26.34+` 含三轴自由视角，`26.35+` 含 55 m/s 极速上限与直升机/下机手感优化 |
 | `flymetothemcoo-api` | `1.0`（`FlyMeApi.API_VERSION`） | 独立纯 Java API 构件 |
 | Minecraft Java Edition | `26.2` | 单一目标版本 |
 | Fabric Loader | `>= 0.19.3` | 客户端与服务端一致 |
