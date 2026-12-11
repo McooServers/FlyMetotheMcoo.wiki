@@ -152,8 +152,8 @@ lang/<当前语言>.json 中 name_key 的值
 | `textures` | array / object | 否 | 从模型推导 | 纹理映射；数组 `[{name,file}]` 或对象 `{name:file}` |
 | `scale` | float | 否 | `1.0` | 世界渲染整体缩放 |
 | `lod_distance` | float | 否 | `48.0` | LOD 切换距离（格）；`0` 表示禁用 LOD |
-| `preview_scale` | float | 否 | `1.0` | 解析保留；当前机库预览路径不应用，建议保持默认 |
-| `preview_offset` | array[3] | 否 | `[0,0,0]` | 解析保留；当前机库预览路径不应用，建议保持默认 |
+| `preview_scale` | float | 否 | `1.0` | 兼容保留；3D 预览已按真实包围球自动缩放，无需手动设置 |
+| `preview_offset` | array[3] | 否 | `[0,0,0]` | 兼容保留；3D 预览已自动居中，无需手动设置 |
 
 ```jsonc
 "model": {
@@ -162,9 +162,7 @@ lang/<当前语言>.json 中 name_key 的值
     { "name": "biplane.png", "file": "biplane.png" }
   ],
   "scale": 1.0,
-  "lod_distance": 48.0,
-  "preview_scale": 1.0,
-  "preview_offset": [0.0, 0.0, 0.0]
+  "lod_distance": 48.0
 }
 ```
 
@@ -175,6 +173,11 @@ lang/<当前语言>.json 中 name_key 的值
 - 文件名只能包含 `a-z0-9_.-`，≤ 128 字符；
 - 路径会按包内安全文件名解析，不允许子目录穿越；
 - `model.texture`（单字符串）是旧字段，仍兼容但会警告，建议改用 `textures`。
+
+自 `26.27.41+26.2` 起，机库卡片与主舞台的 3D 预览会按 `.bbmodel` 的真实包围球自动居中并
+自适应缩放，大翼展模型不会偏移或裁切。`preview_scale` / `preview_offset` 只为兼容旧包保留，
+不改变当前预览画面，**无需手动填写**；如果模型占比仍不合适，请优先在 Blockbench 中调整模型
+尺寸。
 
 错误码：`MODEL_INVALID`、`ASSET_FILE_INVALID`、`texture_missing`、`texture_invalid`。
 
@@ -712,7 +715,54 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 
 ---
 
-## 17. 兼容字段与迁移
+## 17. `sound` — 引擎音效（客户端本地）
+
+`sound` 是可选块。省略时按 `flight_profile` 选择默认预设；把字段写成空字符串 `""` 可静音。
+音频只在装了本 Mod 的客户端本地播放，服务端不注册任何 `SoundEvent`，纯原版客户端完全静音。
+
+```jsonc
+"sound": {
+  "engine": "propeller_bamboo_hopper",
+  "engine_start": "engine_start_bamboo_hopper",
+  "volume": 0.35,
+  "pitch": 1.0
+}
+```
+
+| 字段 | 类型 | 必需 | 默认 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `engine` | string | 否 | 按 `flight_profile` | 循环脉冲音色预设；`""` 表示静音 |
+| `engine_start` | string | 否 | 按 `flight_profile` | 启动提示音预设；`""` 表示不播放 |
+| `volume` | float | 否 | 按 profile | 基础音量倍率，`0.0`–`2.0` |
+| `pitch` | float | 否 | 按 profile | 基础音高倍率，`0.25`–`2.0` |
+
+允许的内置预设：
+
+- 循环引擎：`propeller`、`propeller_bamboo_hopper`、`propeller_small`、`propeller_tiny`、
+  `woosh`、`warship`；
+- 启动音：`engine_start`、`engine_start_bamboo_hopper`、`engine_start_warship`。
+
+缺省映射：
+
+| `flight_profile` | `engine` | `engine_start` | `volume` / `pitch` |
+| :--- | :--- | :--- | :--- |
+| `AIRPLANE` | `propeller` | `engine_start` | `0.35` / `1.0` |
+| `AIRSHIP` | `propeller_small` | `engine_start` | `0.35` / `1.0` |
+| `ROTORCRAFT` | `woosh` | `woosh` | `0.35` / `1.0` |
+| `QUADCOPTER` | `propeller_tiny` | `engine_start` | `0.35` / `1.0` |
+| `GROUND_BASIC` | `propeller_small` | `engine_start` | `0.30` / `0.85` |
+
+说明：
+
+- 客户端按 `enginePower` / `engineTarget` 以脉冲方式播放：油门越高脉冲越密，音量与音高随动力
+  上扬，加力时进一步增强；`volume` / `pitch` 只是基础倍率；
+- 上下载具仍播放原版鞍具音效，不受 `sound` 影响；
+- 非法预设、非有限数值或越界 `volume` / `pitch` 会以 `SOUND_INVALID` 拒绝整个包；
+- 音频资产来自 Immersive Aircraft（GPL-3.0），署名要求见发布物中的 `NOTICE`。
+
+---
+
+## 18. 兼容字段与迁移
 
 | 旧字段 | 新写法 | 行为 |
 | :--- | :--- | :--- |
@@ -730,7 +780,7 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 
 ---
 
-## 18. 常见校验错误速查
+## 19. 常见校验错误速查
 
 | 错误码 | 常见原因 |
 | :--- | :--- |
@@ -755,6 +805,7 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | `FUEL_SYSTEM_INCOMPLETE` | v3 包缺少 `capacity` / `accepted`，或 `blocks_per_fuel` 与 `consumption` 都没写 |
 | `LIMITS_INVALID` | `allowed_dimensions` 空数组/非法元素，或碰撞参数为负/非数字 |
 | `TRAILS_INVALID` | `trails` 不是数组、超过 16 个发射点、坐标超出 ±16 或参数为负 |
+| `SOUND_INVALID` | `sound.engine` / `sound.engine_start` 预设不存在，或 `volume` / `pitch` 越界/非有限数 |
 | `REPAIR_INVALID` | `health_per_batch` 缺失或 ≤ 0 |
 | `MATERIAL_INVALID` | 材料条目同时有 `item` 和 `tag`，或两者都为空，或 `count` < 1 |
 | `UNKNOWN_ANIMATION_VARIABLE` | `animation.variables` 使用了白名单外的键 |

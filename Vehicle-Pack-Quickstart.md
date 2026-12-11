@@ -147,6 +147,14 @@ biplane.zip
     ]
   },
 
+  // 引擎音效（可选；省略按 flight_profile 选择，"" 表示静音）
+  "sound": {
+    "engine": "propeller",
+    "engine_start": "engine_start",
+    "volume": 0.35,
+    "pitch": 1.0
+  },
+
   "limits": {
     "max_health": 120.0,
     "min_durability": 1.0,

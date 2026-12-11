@@ -317,6 +317,14 @@
     "supported": true
   },
 
+  // 引擎音效：IA 螺旋桨预设（客户端本地播放，服务端零注册）
+  "sound": {
+    "engine": "propeller",
+    "engine_start": "engine_start",
+    "volume": 0.35,
+    "pitch": 1.0
+  },
+
   // IA 物理参数：以官方 biplane 为起点
   "properties": {
     "fuel": 1.25,
@@ -488,6 +496,20 @@
   },
 
   "flight_simulator": { "supported": true },
+
+  // 引擎音效：竹跃机专用预设
+  "sound": {
+    "engine": "propeller_bamboo_hopper",
+    "engine_start": "engine_start_bamboo_hopper",
+    "volume": 0.35,
+    "pitch": 1.0
+  },
+
+  // 翼尖烟花尾迹（真实翼尖坐标）
+  "trails": [
+    { "x": -6.5, "y": 1.65, "z": 0.35, "min_speed": 4.0, "interval": 1, "lifetime": 20, "spread": 0.04 },
+    { "x": 6.5, "y": 1.65, "z": 0.35, "min_speed": 4.0, "interval": 1, "lifetime": 20, "spread": 0.04 }
+  ],
 
   // 竹跃机比双翼机更轻、滑翔更好、转向更柔
   "properties": {

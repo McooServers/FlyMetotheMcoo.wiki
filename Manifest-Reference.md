@@ -155,7 +155,7 @@ MC_VERSION_MISMATCH: 1.21.1
 ### 2.8 `min_platform_version`
 
 ```json
-"min_platform_version": "26.27.37+26.2"
+"min_platform_version": "26.27.46+26.2"
 ```
 
 用于告诉服主“这个包需要至少哪个平台版本”。当前实现会解析并保存该字段，但不据此拒绝加载；
@@ -192,7 +192,7 @@ MC_VERSION_MISMATCH: 1.21.1
   "vehicle_type": "AIR",
   "entry": "vehicle.jsonc",
   "minecraft_version": "26.2",
-  "min_platform_version": "26.27.37+26.2",
+  "min_platform_version": "26.27.46+26.2",
   "description": "Sample biplane AIR vehicle pack.",
   "homepage": "https://github.com/McooServers/Fly-Me-to-the-Mcoo",
   "credits": "ImmersiveAircraft by Luke100000 (GPL-3.0)."
