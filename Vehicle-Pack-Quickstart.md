@@ -26,6 +26,11 @@ biplane.zip
 │  └─ biplane.bbmodel         # 必需：Blockbench 模型
 ├─ textures/
 │  └─ biplane.png             # 模型引用的 PNG 纹理
+├─ lights/
+│  └─ lights.json             # 可选：舱门/航行灯/光锥等灯光定义
+├─ sounds/
+│  └─ engine/
+│     └─ engine_loop.ogg      # 可选：动态循环引擎音效
 ├─ lang/
 │  ├─ zh_cn.json              # 可选：中文名称与简介
 │  └─ en_us.json              # 可选：英文名称与简介
@@ -39,6 +44,8 @@ biplane.zip
   - 模型：`models/<file>` → `objects/<file>` → `assets/flymetothemcoo/objects/<file>` → 根目录 `<file>`
   - 纹理：`textures/<file>` → `textures/entity/<file>` → 根目录 `<file>` → `assets/flymetothemcoo/textures/entity/<file>`
 - 推荐仍然使用 `models/` 与 `textures/`，目录更清晰。
+- `lights/*.json` 只在包内启用 `actuators.lights.enabled` 时校验与分发；`sound.assets[].file`
+  必须放在 `sounds/` 下并以 `.ogg` 结尾。
 - `lang/<locale>.json` 中的 `<locale>` 只能包含小写字母、数字与下划线，例如 `zh_cn`、`en_us`。
 - 不要把 `.zip` 再包一层：**`manifest.json` 必须位于压缩包根目录**。
 
@@ -91,7 +98,7 @@ biplane.zip
 
 ```jsonc
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "id": "example_biplane:biplane",
   "type": "AIR",
   "flight_profile": "AIRPLANE",
@@ -167,6 +174,87 @@ biplane.zip
 所以 `id` 必须是 `example_biplane:biplane`。
 
 完整字段字典见 [`vehicle.jsonc` 完整配置字典](Vehicle-Config-Reference)。
+
+#### 可选扩展：舱门、起落架、灯光、模糊盘与音效
+
+固定翼和直升机都可以按需追加以下区块（省略即不启用）：
+
+```jsonc
+"actuators": {
+  "doors": [
+    {
+      "id": "left",
+      "variable": "door_l",
+      "move_ticks": 10,
+      "reach": 3.0,
+      "closed_hitbox": { "center": [0.0, 1.0, 0.0], "half": [0.4, 0.7, 0.2] },
+      "open_hitbox": { "center": [0.1, 1.1, 0.5], "half": [0.5, 0.8, 0.3] },
+      "auto_close_on_mount": true,
+      "auto_close_on_engine_start": true,
+      "open_sound": "doorplaneopen",
+      "close_sound": "doorplaneclose"
+    }
+  ],
+  "landing_gear": {
+    "enabled": true,
+    "deployed_by_default": true,
+    "move_ticks": 10
+  },
+  "lights": {
+    "enabled": true,
+    "default_on": false,
+    "definition_file": "lights/lights.json",
+    "lod_distance": 96.0
+  }
+},
+
+"render": {
+  "translucent_parts": ["windshield"],
+  "propeller_blurs": [
+    { "blade_bone": "propeller", "blur_bone": "blur_propeller",
+      "blur_start": 0.35, "blur_full": 0.75 }
+  ]
+},
+
+// 现代 physics 块：只放平台扩展键，不要塞 IA 旧物理键
+"physics": {
+  "engine_reaction_speed": 72.0,
+  "ground_taxi_speed": 4.5
+}
+```
+
+要播放自定义多段 RPM 引擎音，在 `sound` 中追加：
+
+```jsonc
+"sound": {
+  "engine": "",
+  "engine_start": "",
+  "volume": 0.6,
+  "loop_profile": {
+    "start_key": "engine_start_ogg",
+    "bands": [
+      { "center": 0.2, "width": 0.3, "pitch_min": 0.9, "pitch_max": 1.2,
+        "volume": 0.8, "exterior": "engine_2000", "interior": "engine_2000_in" }
+    ],
+    "interior_mix": 0.6,
+    "exterior_mix": 1.0
+  },
+  "assets": [
+    { "key": "engine_2000", "file": "sounds/engine/engine_2000.ogg" },
+    { "key": "engine_2000_in", "file": "sounds/engine/engine_2000_in.ogg" },
+    { "key": "engine_start_ogg", "file": "sounds/engine/engine_start.ogg" }
+  ]
+}
+```
+
+注意事项：
+
+- 门的 `variable` 只能使用平台动画变量（`door_l`、`door_r`、`sidedoor_l`、`sidedoor_r`）；
+- 活动舱门/起落架必须做成**独立骨骼**，pivot 放在铰链处，详见
+  [Blockbench 模型、纹理与动画](Model-and-Animation-Guide#4-物理动画变量)；
+- `lights/*.json` 中的 `objectName` 必须与模型中独立的灯具对象名一致；
+- `sound.assets` 的每个 `file` 必须位于 `sounds/` 下、以 `.ogg` 结尾；
+- 想完全使用自定义 OGG 时，把 `engine` / `engine_start` 设为 `""`，避免叠加内置预设音。
 
 ### 第 4 步：写 `lang/zh_cn.json`
 
@@ -278,15 +366,24 @@ event=pack.loaded pack=example_biplane.zip id=example_biplane:biplane type=AIR a
 | `manifest.json(c)` | **64 KiB** | `PACK_FILE_TOO_LARGE` |
 | `vehicle.json(c)` | **512 KiB** | `PACK_FILE_TOO_LARGE` |
 | 每个 `lang/*.json` | **64 KiB** | `PACK_FILE_TOO_LARGE` |
+| 每个 `lights/*.json` | **64 KiB**，最多 **64** 条灯光 | `LIGHTS_TOO_LARGE` / `LIGHTS_INVALID` |
 | `.bbmodel` 文件 | **4 MiB** | `PACK_FILE_TOO_LARGE` |
-| 压缩包条目总数 | **64** | `ARCHIVE_TOO_MANY_ENTRIES` |
+| 每个 `.ogg` | **1 MiB** | `PACK_FILE_TOO_LARGE` / `SOUND_INVALID` |
+| 单包 `.ogg` 合计 | **8 MiB** | `SOUND_INVALID` |
+| 压缩包条目总数 | **128**（含目录条目） | `ARCHIVE_TOO_MANY_ENTRIES` |
 | 路径深度 | **6** 段 | 路径校验失败 |
 | 单条目压缩比 | **200:1**（仅大于 64 KiB 的条目） | `COMPRESSION_RATIO_EXCEEDED` |
 | PNG 纹理宽高 | **2048 × 2048** | `texture_invalid` |
-| 模型总面数 | **2000** | `MODEL_TOO_MANY_FACES` |
+| 模型总面数 | **3000** | `MODEL_TOO_MANY_FACES` |
 | 模型 elements | **512** | `MODEL_TOO_MANY_ELEMENTS` |
 | 模型骨骼 | **256** | `MODEL_TOO_MANY_BONES` |
 | 模型坐标绝对值 | **4096** | `MODEL_COORDINATE_OUT_OF_RANGE` |
+| `actuators.doors` | **4** 扇 | `ACTUATORS_INVALID` |
+| `render.propeller_blurs` | **8** 项 | `RENDER_INVALID` |
+| `render.translucent_parts` | **32** 项 | `RENDER_INVALID` |
+| `sound.assets` | **64** 个 key | `SOUND_INVALID` |
+| `sound.loop_profile.bands` | **16** 层 | `SOUND_INVALID` |
+| `craft.materials` / `repair.materials` | 各 **10** 种 | `MATERIALS_TOO_MANY` |
 | manifest JSON 深度 | **8** | `JSON_DEPTH_EXCEEDED` |
 | vehicle JSON 深度 | **32** | `JSON_DEPTH_EXCEEDED` |
 
@@ -297,12 +394,15 @@ event=pack.loaded pack=example_biplane.zip id=example_biplane:biplane type=AIR a
 - 禁止符号链接条目、加密条目、重复条目名（大小写不敏感）。
 - 禁止路径穿越、Windows 盘符、反斜杠、NUL 与控制字符。
 - 文件名必须在 zip 内保持唯一（大小写不敏感）。
+- `.ogg` 必须以 `OggS` 魔数开头；平台只校验头部与大小，不调用解码器。
+- `lights/*.json` 与音频资产同样参与 SHA-256 去重分发，多个包可共享同一份内容。
 
 ### 5.3 不要把这些塞进包
 
 - `.DS_Store`、`Thumbs.db`、`__MACOSX/`、编辑器备份文件；
 - 源工程文件（`.bbproj`）、分层文件、PSD；
 - 与模型无关的演示截图或大图；
+- 未压缩的 WAV/FLAC；音频请转成 Ogg Vorbis（`.ogg`），并控制单文件 ≤ 1 MiB；
 - 多个载具共用一个包。
 
 ---

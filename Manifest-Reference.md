@@ -28,6 +28,9 @@
 
 未知字段会被记录一次警告，但**不会**导致包被拒绝，以便未来向后兼容。
 
+> 当前平台使用网络协议 v4 与定义 schema 4，但 `pack_format` 仍固定为 `1`。三者独立演进：
+> 协议升级不需要改包格式，schema 升级也不需要改 manifest 字段。
+
 所有字段都不能包含：
 - `file://` 引用；
 - 以 `/` 开头的路径；
@@ -155,7 +158,7 @@ MC_VERSION_MISMATCH: 1.21.1
 ### 2.8 `min_platform_version`
 
 ```json
-"min_platform_version": "26.27.46+26.2"
+"min_platform_version": "26.31.63+26.2"
 ```
 
 用于告诉服主“这个包需要至少哪个平台版本”。当前实现会解析并保存该字段，但不据此拒绝加载；
@@ -192,7 +195,7 @@ MC_VERSION_MISMATCH: 1.21.1
   "vehicle_type": "AIR",
   "entry": "vehicle.jsonc",
   "minecraft_version": "26.2",
-  "min_platform_version": "26.27.46+26.2",
+  "min_platform_version": "26.31.63+26.2",
   "description": "Sample biplane AIR vehicle pack.",
   "homepage": "https://github.com/McooServers/Fly-Me-to-the-Mcoo",
   "credits": "ImmersiveAircraft by Luke100000 (GPL-3.0)."

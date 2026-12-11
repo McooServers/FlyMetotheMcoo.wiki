@@ -95,7 +95,7 @@ Vehicle definitions reloaded: 2 definition(s), 8 pack asset(s), 0 removed, 0 err
 - `pack`：压缩包文件名；
 - `id`：定义 ID；
 - `type`：`AIR` / `GROUND`；
-- `assets`：模型 + 纹理 + 语言文件总数；
+- `assets`：模型 + 纹理 + 语言 + 音频 + 灯光文件总数；
 - `definition(s)`：当前生效定义总数；
 - `pack asset(s)`：按 SHA-256 去重后的资产总数；
 - `removed`：本次被清理的定义数；
@@ -126,13 +126,27 @@ event=pack.migrate source=... from=2 to=3
 event=vehicle.deprecated_field source=... field=physics
 ```
 
-含义：旧格式被兼容解析。建议尽快改成 `pack_format=1` + `schema_version=3`。
+含义：旧格式被兼容解析。建议尽快改成 `pack_format=1` + `schema_version=4`。
 
 ### 3.5 管理员 reload 汇总
 
 ```text
 event=admin.reload actor=Server loaded=2 errors=0 removed=0
 ```
+
+### 3.6 执行器、灯光与音频日志
+
+```text
+event=actuator.action player=Steve instance=<uuid> action=0 target=1 flags=18 state=door=1:true
+event=actuator.reject player=Steve entity=123 action=0 target=1 requestId=42 reason=not_owner
+event=lights.warning archive=lights.zip file=lights/lights.json detail=...
+event=audio.dynamic_play_failed sha256=<hash> loop=<key> msg=...
+```
+
+- `actuator.action`：服务端接受了门/灯光/起落架请求；`flags` 是持久化的执行器状态位；
+- `actuator.reject`：归属、距离、频率、重放或包未启用等原因被拒绝；
+- `lights.warning`：灯光 JSON 中的非致命问题（例如亮度动画被截断）；
+- `audio.dynamic_play_failed`：客户端动态 OGG 解码/播放失败，检查文件是否为合法 Vorbis。
 
 ---
 
@@ -287,3 +301,81 @@ config/flymetothemcoo/cache/<serverCacheKey>/
 
 实例会持久化维度、坐标、姿态、耐久、燃料、开关与统计。重新召唤时由服务端选择当前位置附近的
 合法落点；已收纳实例的数据不会丢失。
+
+### 4.21 为什么未装客户端听不到引擎音、看不到灯光？
+
+引擎音效（包括动态 OGG）与灯光都是**客户端 Mod 在本地播放/渲染**的能力：
+
+- 服务端不注册任何 `SoundEvent` / `Light` / `ParticleType`；
+- 未装客户端不会收到相关 payload，因此完全静音、也看不到灯面/光斑/光锥；
+- 纯原版客户端只看到发光的代理实体，这是零注册表污染的边界，不是故障。
+
+### 4.22 为什么右键舱门没有反应？
+
+按顺序检查：
+
+1. 包里是否声明了 `actuators.doors`，且该门 `variable` 是 `door_l` / `door_r` /
+   `sidedoor_l` / `sidedoor_r` 之一；
+2. 准星是否真正命中门的 `closed_hitbox` / `open_hitbox`（命中盒随状态插值）；
+3. 距离是否超过门的 `reach`（默认 3 格）；
+4. 客户端是否安装了本 Mod 并完成协议握手（请求由客户端发送）；
+5. 服务端日志是否出现 `event=actuator.reject ... reason=...`；
+6. 包是否因 `ACTUATORS_INVALID` / `DOOR_INVALID` 被隔离。
+
+如果门能开关但旋转中心不对，检查活动件是否为**独立骨骼**、pivot 是否在铰链处。mesh/cube 叶
+节点不会按名称回退动画器；把骨骼 animator 套到门 mesh 上会让门绕自身原点再转一次，看起来像
+被甩到机头。
+
+### 4.23 为什么 `L` / `G` 按键不生效？
+
+- 该包没有启用 `actuators.lights.enabled` / `actuators.landing_gear.enabled`；
+- 你当前没有骑乘这辆载具（快捷键只在驾驶位生效）；
+- 按键被其他 Mod 或原版功能占用：到「选项 → 控制」或机库设置页重新绑定；
+- 服务端与客户端协议不匹配，客户端没有进入可操作会话；
+- 服务端拒绝了请求，查看 `event=actuator.reject` 的 `reason`。
+
+### 4.24 材料可以超过 10 种吗？
+
+不能。`craft.materials` 与 `repair.materials` 各自最多 **10** 种；超过会让整包被隔离并报
+`MATERIALS_TOO_MANY`。解锁与维护弹窗每行只能完整展示 10 个材料槽，第 11 种无法排版。
+
+### 4.25 载具飞到约 7 区块就消失？
+
+旧版本确实会在约 7 区块处被原版小碰撞箱剔除；当前版本已把代理实体的**服务端追踪范围**与
+**客户端渲染距离**都放宽到 **12 区块（192 格）**，其他原版实体保持原版距离。
+
+如果仍然消失：
+
+- 客户端渲染距离或服务器 `view-distance` 小于 12 区块；
+- 载具包模型被隔离，客户端没有可渲染的模型；
+- 你看到的不是代理实体，而是其他原版实体（它们不受 12 区块规则影响）。
+
+### 4.26 被长矛命中会被强制打下载具吗？
+
+不会。平台只拦截 26.2 `stabAttack` 的强制下马分支，伤害与击退仍然正常结算。正常 `R` 脱离、
+原版 Shift 下车、服务端收纳、死亡与断线路径不受影响；非 owner 或未骑乘时也不会触发该保护。
+
+### 4.27 动态 OGG 不播放或没有声音？
+
+检查：
+
+1. 客户端是否安装本 Mod（纯原版完全静音）；
+2. `sound.assets[].key` 是否与 `loop_profile` 中引用的 key 完全一致且不重复；
+3. `sound.assets[].file` 是否位于 `sounds/` 下、以 `.ogg` 结尾；
+4. 文件是否以 `OggS` 开头，且单文件 ≤ 1 MiB、单包合计 ≤ 8 MiB；
+5. 如果内置预设与自定义 OGG 同时启用，两者会叠加播放；想只播自定义音，请把 `engine` /
+   `engine_start` 设为 `""`；
+6. 客户端日志是否出现 `event=audio.dynamic_play_failed`。
+
+### 4.28 地面滑行速度不对或一直漂移？
+
+旧包不写 `physics.ground_taxi_speed` 时使用 IA 的 `pushSpeed` 公式，稳态会受
+`groundFriction` / `horizontalDecay` 影响。写入 `ground_taxi_speed`（`0`–`20` m/s）后，
+地面零油门的前进/后退会平滑收敛到该值，稳态不再漂移；`0.0` 表示地面前后输入不产生水平位移。
+
+### 4.29 直升机上机不自动升油门，或下机不停转？
+
+- 自动油门只在 `properties.helicopterAutoThrottle = 1` 时启用；
+- 有驾驶员时目标油门才会从 0 升到 100%，升速由 `helicopterSpinUpSeconds` 控制；
+- 下机后目标油门归零，旋翼与循环音效会**逐步**停转，不是瞬间停止；
+- 若 `helicopterAutoThrottle = 0`，油门完全由 `Space` / `Left Shift` 手动控制，不会自动升降。

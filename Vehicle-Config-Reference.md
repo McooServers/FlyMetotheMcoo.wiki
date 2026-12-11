@@ -3,8 +3,8 @@
 `vehicle.jsonc` 是载具定义文件，决定载具的类型、外观、物理手感、碰撞箱、座位、相机、经济与
 燃料。本页按区块解释每个字段的类型、默认值、范围和实际效果。
 
-> 当前 schema 版本为 **3**。`schema_version` 小于 3 的旧定义会在内存中迁移；大于 3 会被整包
-> 拒绝（`SCHEMA_UNSUPPORTED`）。迁移不会写回你的原文件。
+> 当前 schema 版本为 **4**。`schema_version` 为 `1`/`2`/`3` 的旧定义会在内存中迁移；大于 `4`
+> 会被整包拒绝（`SCHEMA_UNSUPPORTED`）。迁移不会写回你的原文件。
 
 ---
 
@@ -25,7 +25,7 @@
 
 | 字段 | 类型 | 必需 | 默认 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| `schema_version` | int | 是 | `1`（确实缺失时） | 当前必须为 `3`；`1`/`2` 会迁移；`>3` 拒绝 |
+| `schema_version` | int | 是 | `1`（确实缺失时） | 当前必须为 `4`；`1`/`2`/`3` 会迁移；`>4` 拒绝 |
 | `id` | string | 是 | — | `<pack_id>:<vehicle_id>`，必须与 `manifest.pack_id` 前缀一致 |
 | `type` | string | 是 | — | `AIR` 或 `GROUND`，必须与 `manifest.vehicle_type` 一致 |
 | `flight_profile` | string | 否 | AIR `AIRPLANE` / GROUND `GROUND_BASIC` | 仅 AIR 可用的飞行模型预设 |
@@ -76,6 +76,7 @@ DEFINITION_ID_NAMESPACE_MISMATCH
 | `ROTORCRAFT` | 旋翼机 | 使用 `verticalSpeed` 垂直推力；可低速悬停/爬升 |
 | `AIRSHIP` | 飞艇 | 垂直浮力 + 缓慢引擎响应；滚转很小 |
 | `QUADCOPTER` | 四轴 | 输入步进更细；偏航与姿态控制独立，低速灵活 |
+| `HELICOPTER` | 直升机 | 自动油门/总距、俯仰与滚转姿态、侧移与前飞增益；支持 `helicopter*` 扩展键 |
 
 兼容别名：
 
@@ -201,9 +202,9 @@ lang/<当前语言>.json 中 name_key 的值
 
 规则：
 
-- 键必须在 17 个白名单变量内（见[动画指南](Model-and-Animation-Guide#4-物理动画变量)）；
+- 键必须在 29 个白名单变量内（见[动画指南](Model-and-Animation-Guide#4-物理动画变量)）；
 - 值必须是有限数字；
-- 未知变量在 schema v3 下会整包拒绝：`UNKNOWN_ANIMATION_VARIABLE`；
+- 未知变量在 schema v4 下会整包拒绝：`UNKNOWN_ANIMATION_VARIABLE`；
 - 非数字值：`ANIMATION_VARIABLE_INVALID`。
 
 当前实现按模型 `animations[0]` 播放动画，并由物理遥测每帧写入变量。`animation.name`
@@ -350,7 +351,7 @@ unifiedH  = top - bottom
   "mouse_flight": {
     "enabled_by_default": false,
     "sensitivity": 1.0,
-    "deadzone": 0.05
+    "deadzone": 0.005
   }
 }
 ```
@@ -364,7 +365,7 @@ unifiedH  = top - bottom
 | `third_person.pitch_offset` | `0.0` | `-30`–`30` | 第三人称俯仰偏移（度） |
 | `mouse_flight.enabled_by_default` | `false` | — | 解析保留；客户端以本地「设置 → 操作」为准，包内值不会强制开启鼠标飞行 |
 | `mouse_flight.sensitivity` | `1.0` | `0.1`–`10.0` | 鼠标飞行灵敏度倍率，与客户端灵敏度相乘 |
-| `mouse_flight.deadzone` | `0.05` | `0.0`–`0.5` | 鼠标飞行死区 |
+| `mouse_flight.deadzone` | `0.005` | `0.0`–`0.5` | 鼠标飞行死区比例；`0.005` = 0.5%，对应约 0.9° 偏航 / 0.45° 俯仰 |
 
 兼容字段：
 
@@ -409,8 +410,8 @@ unifiedH  = top - bottom
 | 字段 | 类型 | 默认 | 范围 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | `enabled` | boolean | `false` | — | 是否启用；启用后机库出现加力开关 |
-| `speed_multiplier` | float | `1.5` | `1.0`–`5.0` | 推力/最大速度倍率 |
-| `fuel_multiplier` | float | `2.0` | `1.0`–`10.0` | 燃料消耗倍率；燃料系统关闭时忽略 |
+| `speed_multiplier` | float | `1.5` | `1.0`–`5.0` | 推力/最大速度倍率；开启后满油门稳态极速应达到该倍率 ±5% |
+| `fuel_multiplier` | float | `2.0` | `1.0`–`10.0` | 燃料消耗倍率；真实乘算到距离耗油与怠速耗油，燃料系统关闭时忽略 |
 | `max_heat` | float | `0.0` | `0.0`–`100.0` | 预留过热度；当前解析但不改变行为 |
 
 开关状态按实例持久化，收纳/重连后保留。
@@ -466,13 +467,14 @@ unifiedH  = top - bottom
 
 | 字段 | 类型 | 必需 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `materials` | array | 是 | 非空；每项恰好包含 `item` 或 `tag` 之一 |
+| `materials` | array | 是 | 非空，最多 **10** 项；每项恰好包含 `item` 或 `tag` 之一 |
 | `item` | string | 条件 | 完整物品 ID，如 `minecraft:iron_ingot` |
 | `tag` | string | 条件 | 以 `#` 开头的标签，如 `#minecraft:planks` |
 | `count` | int | 否（默认 1） | `>= 1` |
 
 规则：
 
+- 解锁弹窗每行最多展示 10 个材料槽；超过 10 项整包拒绝 `MATERIALS_TOO_MANY`；
 - 所有材料在背包中全部充足才允许提交；
 - 服务端一次性原子扣除，提交状态记录到玩家档案；
 - 制造立即生成实例，初始为 `STORED`；
@@ -491,12 +493,13 @@ unifiedH  = top - bottom
 
 | 字段 | 类型 | 必需 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `materials` | array | 是 | 规则同 `craft.materials` |
-| `health_per_batch` | float | 是（v3 包模式） | `> 0`；每次维修恢复的耐久，超过上限时钳制 |
+| `materials` | array | 是 | 规则同 `craft.materials`，最多 **10** 项 |
+| `health_per_batch` | float | 是（v4 包模式） | `> 0`；每次维修恢复的耐久，超过上限时钳制 |
 
-耐久已满时按钮禁用。
+维护弹窗同样每行最多展示 10 个材料槽，鼠标悬停会显示原版物品 Tooltip；超过 10 项整包拒绝
+`MATERIALS_TOO_MANY`。耐久已满时按钮禁用。
 
-错误码：`MATERIAL_INVALID`、`ITEM_ID_INVALID`、`REPAIR_INVALID`。
+错误码：`MATERIAL_INVALID`、`ITEM_ID_INVALID`、`REPAIR_INVALID`、`MATERIALS_TOO_MANY`。
 
 ---
 
@@ -657,21 +660,27 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 
 - `destroy_confirm_seconds`：D9 已移除主动销毁；出现时警告并忽略；
 - `limits.max_altitude_y`：旧高度字段，改用 `altitude.max_y`；
-- `time_seconds` / `queue_size`：v3 中整包拒绝 `DEPRECATED_SCHEDULING_FIELD`；
-- `instant`：v3 中警告并忽略（平台恒为即时）。
+- `time_seconds` / `queue_size`：v3+ 中整包拒绝 `DEPRECATED_SCHEDULING_FIELD`；
+- `instant`：v3+ 中警告并忽略（平台恒为即时）。
 
 ---
 
 ## 15. `properties` — 物理参数
 
-`properties` 由 ImmersiveAircraft 的 26 个物理键组成，缺失键使用 IA 默认值。完整表、默认值、
-调校建议与示例见 [物理参数调校与示例模板](Physics-and-Examples)。
+`properties` 包含 ImmersiveAircraft 的 26 个物理键，外加 5 个直升机扩展键
+（`helicopterAutoThrottle`、`helicopterSpinUpSeconds`、`helicopterTiltResponse`、
+`helicopterStrafeSpeed`、`helicopterForwardBoost`）与两个平台键 `groundTaxiSpeed`
+（JSON 写作 `ground_taxi_speed`）及 `engine_reaction_speed`；后两者通常写在 `physics`，
+写在 `properties` 也能识别。合计 33 个物理键，缺失键使用默认值。完整表、默认值、调校建议、
+直升机调校片段与示例见 [物理参数调校与示例模板](Physics-and-Examples)。
 
 规则：
 
 - 只能是数值；字符串、数组、对象会被警告并忽略；
 - 未知键会警告但不会导致拒绝；
 - `physics` 是旧别名；两者同时存在时 `properties` 优先；
+- 现代 `physics` 块只允许平台扩展键 `engine_reaction_speed` 与 `ground_taxi_speed`；
+  写入 IA 旧物理键会触发迁移告警；
 - 旧字段 `driftDrag`、`fraction`、`wasterFriction` 等不会报错，但也不会生效。
 
 ---
@@ -735,6 +744,10 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | `engine_start` | string | 否 | 按 `flight_profile` | 启动提示音预设；`""` 表示不播放 |
 | `volume` | float | 否 | 按 profile | 基础音量倍率，`0.0`–`2.0` |
 | `pitch` | float | 否 | 按 profile | 基础音高倍率，`0.25`–`2.0` |
+| `loop_profile` | object | 否 | 无 | 动态 OGG 多段 RPM 循环音配置，见 17.2 |
+| `assets` | array | 否 | 空 | 自定义 OGG 绑定，最多 64 个 key，见 17.2 |
+
+### 17.1 内置预设音与脉冲节奏
 
 允许的内置预设：
 
@@ -749,6 +762,7 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | `AIRPLANE` | `propeller` | `engine_start` | `0.35` / `1.0` |
 | `AIRSHIP` | `propeller_small` | `engine_start` | `0.35` / `1.0` |
 | `ROTORCRAFT` | `woosh` | `woosh` | `0.35` / `1.0` |
+| `HELICOPTER` | `woosh` | `engine_start` | `0.40` / `1.0` |
 | `QUADCOPTER` | `propeller_tiny` | `engine_start` | `0.35` / `1.0` |
 | `GROUND_BASIC` | `propeller_small` | `engine_start` | `0.30` / `0.85` |
 
@@ -760,31 +774,298 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 - 非法预设、非有限数值或越界 `volume` / `pitch` 会以 `SOUND_INVALID` 拒绝整个包；
 - 音频资产来自 Immersive Aircraft（GPL-3.0），署名要求见发布物中的 `NOTICE`。
 
+### 17.2 动态 OGG 多段 RPM 循环音
+
+除预设音外，包还可以提供自己的 `.ogg` 音频，并按 RPM/油门分层混合。整段配置由
+`loop_profile` 与 `assets` 两个可选子块组成：
+
+```jsonc
+"sound": {
+  "engine": "",
+  "engine_start": "",
+  "volume": 0.6,
+  "loop_profile": {
+    "start_key": "engine_start_ogg",
+    "stop_key": "",
+    "sputter_key": "",
+    "crank_key": "",
+    "crank_inside_key": "",
+    "distant_start": 24.0,
+    "far_distant_start": 64.0,
+    "max_distance": 140.0,
+    "interior_mix": 0.6,
+    "exterior_mix": 1.0,
+    "bands": [
+      {
+        "center": 0.2, "width": 0.3,
+        "pitch_min": 0.9, "pitch_max": 1.2, "volume": 0.8,
+        "exterior": "engine_2000",
+        "interior": "engine_2000_in",
+        "distant": "engine_2000_far",
+        "far_distant": "engine_2000_more"
+      }
+    ]
+  },
+  "assets": [
+    { "key": "engine_start_ogg", "file": "sounds/engine/engine_start.ogg" },
+    { "key": "engine_2000", "file": "sounds/engine/engine_2000.ogg" },
+    { "key": "engine_2000_in", "file": "sounds/engine/engine_2000_in.ogg" },
+    { "key": "engine_2000_far", "file": "sounds/engine/engine_2000_far.ogg" },
+    { "key": "engine_2000_more", "file": "sounds/engine/engine_2000_more.ogg" }
+  ]
+}
+```
+
+| 字段 | 类型 | 默认 | 约束 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `loop_profile.start_key` / `stop_key` / `sputter_key` / `crank_key` / `crank_inside_key` | string | 空 | 必须存在于 `sound.assets` 的 key | 启动/停止/熄火/启动机（外/内）单发音 |
+| `loop_profile.bands[]` | array | 空 | ≤ **16** 层 | 按 RPM 层混合的循环音 |
+| `bands[].exterior` / `interior` / `distant` / `far_distant` | string | 空 | 资产 key；缺失层回退 `exterior` | 外/内/远/更远四距离层 |
+| `bands[].center` / `width` | float | `0.5` / `0.5` | `[0,1]`；`width > 0` | 该层生效的 RPM 中心与三角带宽 |
+| `bands[].pitch_min` / `pitch_max` | float | `1.0` / `1.0` | `[0.01, 8]` | 转速 → 音高的线性范围 |
+| `bands[].volume` | float | `1.0` | `[0, 4]` | 该层音量倍率 |
+| `loop_profile.distant_start` / `far_distant_start` / `max_distance` | float | `24` / `64` / `140` | `[0, 512]` | 距离层切换点与最大可听距离（格） |
+| `loop_profile.interior_mix` / `exterior_mix` | float | `1.0` / `1.0` | `[0, 2]` | 座舱内/外部监听音量乘数；安静座舱可设 `0.1–0.3` |
+| `sound.assets[]` | array | 空 | ≤ **64** 项 | 自定义音频绑定 |
+| `sound.assets[].key` | string | 必填 | `^[a-z0-9_.-]+$`，≤ 64 | 音效引用键 |
+| `sound.assets[].file` | string | 必填 | 必须位于 `sounds/**/*.ogg` | 包内音频路径 |
+
+规则与行为：
+
+- 每层权重使用三角函数 `max(0, 1 - |rpm - center| / width)`，因此相邻层可以平滑交叉淡化；
+- `pitch` 在该层自己的 `pitch_min` 与 `pitch_max` 之间按 RPM 线性插值；
+- 音频必须为合法 Ogg Vorbis（`OggS` 魔数），**单文件 ≤ 1 MiB、单包合计 ≤ 8 MiB**；
+- 客户端按 SHA-256 从服务端差量拉取并写入缓存，播放时流式解码；服务端仍然零 `SoundEvent`
+  注册，未装客户端不接收该 payload；
+- 想完全使用自定义 OGG 时，把顶层 `engine` 与 `engine_start` 设为 `""`，否则会叠加内置
+  预设音；
+- 缺失引用的 key 回退为空或预设音，不会让物理或渲染失败；越界数值、重复 key、非 `.ogg`
+  路径会以 `SOUND_INVALID` 拒绝整个包。
+
 ---
 
-## 18. 兼容字段与迁移
+## 18. `actuators` — 舱门、灯光与起落架
+
+`actuators` 是可选块，整段省略时零执行器、零额外状态。三个子块相互独立，可以只启用其中一个。
+
+```jsonc
+"actuators": {
+  "doors": [
+    {
+      "id": "left",
+      "variable": "door_l",
+      "move_ticks": 10,
+      "reach": 3.0,
+      "closed_hitbox": { "center": [0.0, 1.0, 0.0], "half": [0.4, 0.7, 0.2] },
+      "open_hitbox": { "center": [0.1, 1.1, 0.5], "half": [0.5, 0.8, 0.3] },
+      "auto_close_on_mount": false,
+      "auto_close_on_engine_start": true,
+      "open_sound": "doorplaneopen",
+      "close_sound": "doorplaneclose"
+    }
+  ],
+  "lights": {
+    "enabled": true,
+    "default_on": false,
+    "definition_file": "lights/lights.json",
+    "lod_distance": 96.0
+  },
+  "landing_gear": {
+    "enabled": true,
+    "deployed_by_default": true,
+    "gear_variable": "landing_gear",
+    "hatch_variable": "gear_hatch",
+    "move_ticks": 10
+  }
+}
+```
+
+### 18.1 `doors` — 可互动舱门
+
+| 字段 | 类型 | 默认 | 约束 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `id` | string | 必填 | `^[a-z0-9_.-]+$`，≤ 64，同一包内唯一 | 舱门标识，用于日志与状态位 |
+| `variable` | string | 空 | 必须是动态动画变量 | 驱动骨骼动画；建议写 `door_l`/`door_r`/`sidedoor_l`/`sidedoor_r`。省略时会退化为 `id`，通常不在白名单而失败 |
+| `move_ticks` | int | `10` | `1`–`200`；`0` 取默认 | 开/关动画时长 |
+| `reach` | float | `3.0` | `1.0`–`8.0` | 服务端射线交互距离（格），服务端会留少量延迟余量 |
+| `closed_hitbox` | object | 默认包围盒 | `center`/`half` 或 `center_x/y/z`、`half_x/y/z` | 关门状态的命中盒 |
+| `open_hitbox` | object | 同 `closed_hitbox` | 同上 | 开门状态的命中盒；两状态之间按进度插值 |
+| `auto_close_on_mount` | boolean | `false` | — | 车主上车时自动关门 |
+| `auto_close_on_engine_start` | boolean | `true` | — | 引擎从停止进入运转时自动关门 |
+| `open_sound` / `close_sound` | string | 空 | ≤ 128 字符 | 客户端本地播放的开门/关门音；不注册 `SoundEvent` |
+
+- 最多 **4** 扇门；超过、重复 `id`、非法命中盒 → `ACTUATORS_INVALID` / `DOOR_INVALID`。
+- 准星右键门命中盒即可请求开关；请求经服务端校验归属、距离与 `requestId` 去重后才会改变状态。
+- 门的开关进度、命中盒与音效都由客户端按服务端权威状态插值；每扇门的状态位持久化在实例的
+  `actuatorFlags` 中（bit0–3）。
+- 活动门必须做成独立骨骼，pivot 放在铰链处；不要把门面塞进机身骨骼，否则旋转中心错误。
+
+### 18.2 `lights` — 载具灯光
+
+| 字段 | 类型 | 默认 | 约束 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `enabled` | boolean | `false` | — | 是否启用灯光系统（启用后 `L` 键有效） |
+| `default_on` | boolean | `false` | — | 新实例的默认灯光状态 |
+| `definition_file` | string | 空 | 归一化为 `lights/<安全文件名>.json` | 包内灯光定义；非空时文件必须存在，为空时只保留开关状态、不加载任何灯具 |
+| `lod_distance` | float | `96.0` | `>= 0` | 超过该距离停止渲染灯光（格） |
+
+- 灯光定义最大 **64 KiB**、最多 **64** 个条目；缺失文件 → `LIGHTS_MISSING`，超限 →
+  `LIGHTS_TOO_LARGE` 或 `LIGHTS_INVALID`。
+- 灯光状态持久化在 `actuatorFlags` 的 bit4，重连与重启后恢复。
+
+**`lights/*.json` 灯光定义格式**
+
+文件可以是根数组、`{"lights":[...]}` 包装，或单个对象：
+
+```jsonc
+[
+  {
+    "objectName": "nav_light_left",
+    "emissive": true,
+    "color": "FF3030",
+    "center": [0.0, 0.0, 0.0],
+    "brightnessAnimations": [
+      { "variable": "lights_on", "animationType": "visibility", "clampMin": 0.0, "clampMax": 1.0 }
+    ],
+    "blendableComponents": [
+      { "pos": [0.0, 0.0, 0.0], "axis": [1.0, 0.0, 0.0],
+        "flareWidth": 0.6, "flareHeight": 0.6, "beamDiameter": 0.0, "beamLength": 0.0 }
+    ]
+  }
+]
+```
+
+| 字段 | 类型 | 默认 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `objectName` | string | 必填 | 模型对象名，精确匹配（大小写不敏感，可含 `&`），≤ 128 字符 |
+| `emissive` | boolean | `false` | 为 `true` 时该对象（或其骨骼子树）的灯面用纯色加色重绘，并设为全亮 |
+| `color` | string | `FFFFFF` | 6 位 RGB；支持 `"RRGGBB"` 或 `"#RRGGBB"`；也可写 `color_rgb` 整数 |
+| `center` | float[3] | 可省略 | 组件 `pos` 的参照中心（模型空间）；省略时使用灯具对象局部中心 |
+| `brightnessAnimations[]` | array | 空 | ≤ 8 项亮度/可见性条件 |
+| `blendableComponents[]` | array | 空 | ≤ 8 项光斑/光锥组件 |
+
+`brightnessAnimations[]` 每项：
+
+| 字段 | 类型 | 默认 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `variable` | string | 必填 | 条件变量名；前缀 `!` 表示取反；未知变量在运行时按 0 处理 |
+| `animationType` | string | `visibility` | `visibility` / `inhibitor` / `translation` |
+| `clampMin` / `clampMax` | float | `0` / `1` | 结果钳制范围；顺序反了会自动交换 |
+| `axis` | float[3] | `[0,1,0]` | `translation` 类型的移动轴 |
+| `offset` | float | `0` | 平移或阈值偏移 |
+
+`blendableComponents[]` 每项：
+
+| 字段 | 类型 | 默认 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `pos` | float[3] | `[0,0,0]` | 组件锚点（模型空间），与 `center` 的差值作为局部偏移 |
+| `axis` | float[3] | `[0,1,0]` | 光斑朝向与光锥方向 |
+| `flareWidth` / `flareHeight` | float | `0` | 光斑尺寸；任一为 0 时不画光斑 |
+| `beamDiameter` / `beamLength` | float | `0` | 光锥直径/长度；任一为 0 时不发射光锥 |
+
+- 灯具可挂在任意活动骨骼下，位置与朝向会跟随门、起落架和动画骨骼同步变换。
+- 光斑与光锥使用平台自有的 GPL-3.0 加色发光管线（`BlendFunction.LIGHTNING`），不写 raw
+  OpenGL，也不注册 `Light` / `ParticleType` 等同步 registry。
+- 建议把每个灯面/灯具做成**独立 mesh 或骨骼**，对象名与 `objectName` 完全一致；不要把灯面与
+  机身混在同一个 mesh，否则 `emissive` 会把整块机身重绘成发光。
+
+### 18.3 `landing_gear` — 可收放起落架
+
+| 字段 | 类型 | 默认 | 约束 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `enabled` | boolean | `false` | — | 是否启用（启用后 `G` 键有效） |
+| `deployed_by_default` | boolean | `true` | — | 首次召唤时是否放下 |
+| `gear_variable` | string | `landing_gear` | 必须是动态动画变量 | 起落架收放进度变量 |
+| `hatch_variable` | string | `gear_hatch` | 必须是动态动画变量 | 起落架舱盖开合进度变量 |
+| `move_ticks` | int | `10` | `1`–`200`；`0` 取默认 | 收放动画时长 |
+
+- 起落架状态持久化在 `actuatorFlags` 的 bit5；HUD 与屏幕提示会显示当前状态。
+- 起落架完全按数据驱动：平台不关心载具是轮式、滑橇还是浮筒，只驱动声明的变量。
+- 变量名不在白名单或 `move_ticks` 越界 → `ACTUATORS_INVALID` / `LANDING_GEAR_INVALID`。
+
+---
+
+## 19. `render` — 半透明部件与螺旋桨模糊盘
+
+```jsonc
+"render": {
+  "translucent_parts": ["windshield", "canopy_glass"],
+  "propeller_blurs": [
+    {
+      "blade_bone": "propeller",
+      "blur_bone": "blur_propeller",
+      "blur_start": 0.35,
+      "blur_full": 0.75
+    }
+  ]
+}
+```
+
+| 字段 | 类型 | 默认 | 约束 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `translucent_parts` | string[] | 空 | ≤ **32** 项 | 按骨骼/元素名精确匹配（大小写不敏感），用半透明管线渲染 |
+| `propeller_blurs` | array | 空 | ≤ **8** 项 | 螺旋桨实体桨叶与模糊盘绑定 |
+| `propeller_blurs[].blade_bone` | string | 必填 | 非空骨骼名 | 实体桨叶骨骼 |
+| `propeller_blurs[].blur_bone` | string | 必填 | 非空骨骼名 | 模糊盘骨骼 |
+| `propeller_blurs[].blur_start` / `blur_full` | float | `0.35` / `0.75` | `0 <= start < full <= 1` | 模糊盘开始显现/完全显现的归一化功率阈值 |
+
+- 半透明部件（挡风玻璃、座舱罩等）在模型中必须是独立骨骼或独立元素，名称与列表完全一致；
+- 模糊盘在 `blur_start` 到 `blur_full` 之间淡入，实体桨叶同步淡出；超过 `blur_full` 后只画
+  模糊盘，适合高速旋转；
+- 列表超限、名称为空、阈值不满足 `start < full` → `RENDER_INVALID`。
+
+---
+
+## 20. `physics` — 引擎响应与地面滑行
+
+现代 `physics` 块只承载平台扩展键；IA 的 26 个物理键仍写在 `properties` 中。
+
+```jsonc
+"physics": {
+  "engine_reaction_speed": 72.0,
+  "ground_taxi_speed": 4.5
+}
+```
+
+| 字段 | 类型 | 默认 | 范围 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `engine_reaction_speed` | float | `0` | `0`–`1000` | 引擎功率响应速度；`<= 0` 时沿用 `acceleration` 推导公式 |
+| `ground_taxi_speed` | float | 不配置 | `0`–`20`（m/s） | 地面零油门稳态滑行速度；不配置则沿用旧 `pushSpeed` 公式 |
+
+- `ground_taxi_speed` 配置后，地面零油门且按前进/后退轴时，水平速度会平滑收敛到该值，
+  **稳态不受 `groundFriction` / `horizontalDecay` 影响**；`0.0` 表示地面前后输入严格不产生
+  水平位移（直升机在地面工作转速下也不会自行前滑）。
+- `engine_reaction_speed` 的读取优先级：`physics.engine_reaction_speed` >
+  `properties.engine_reaction_speed`。
+- 现代 `physics` 只含上述两个键是合法新形态，不会输出 `physics` 迁移警告；若 `physics` 中仍
+  出现 `engineSpeed`、`rollFactor` 等 IA 旧键，则继续按旧别名迁移并告警。
+- 越界、非有限数值 → `PHYSICS_INVALID`。
+
+---
+
+## 21. 兼容字段与迁移
 
 | 旧字段 | 新写法 | 行为 |
 | :--- | :--- | :--- |
-| `physics` | `properties` | 兼容并警告；`properties` 优先 |
+| `physics`（含 IA 旧键） | `properties` | 兼容并警告；`properties` 优先；只含现代扩展键时不告警 |
 | `model.texture` | `model.textures` | 兼容并警告 |
 | `model.lod` | `model.lod_distance` | 忽略旧布尔值 |
 | `seats` | `passengerPositions` | 兼容并警告 |
 | `limits.max_altitude_y` | `altitude.max_y` | 兼容并警告 |
 | `craft.instant` / `repair.instant` | 删除 | 警告并忽略 |
 | `destroy_confirm_seconds` | 删除 | 警告并忽略 |
-| `time_seconds` / `queue_size` | 删除 | v3 整包拒绝 |
+| `time_seconds` / `queue_size` | 删除 | v4 整包拒绝 |
 
-旧包（`schema_version` 1/2、无 manifest 的 `pack_format=0`）会在内存中迁移。迁移不会写回
-原文件；建议尽快改成显式的 v3 写法，避免依赖默认值。
+旧包（`schema_version` 1/2/3、无 manifest 的 `pack_format=0`）会在内存中迁移到 v4。迁移不会
+写回原文件；建议尽快改成显式的 v4 写法，避免依赖默认值。
 
 ---
 
-## 19. 常见校验错误速查
+## 22. 常见校验错误速查
 
 | 错误码 | 常见原因 |
 | :--- | :--- |
-| `SCHEMA_UNSUPPORTED` | `schema_version` 大于 3 |
+| `SCHEMA_UNSUPPORTED` | `schema_version` 大于 4 |
 | `DEFINITION_ID_INVALID` | `id` 含非法字符、长度超限或没有命名空间 |
 | `DEFINITION_ID_NAMESPACE_MISMATCH` | `id` 前缀与 `pack_id` 不一致 |
 | `VEHICLE_TYPE_INVALID` / `VEHICLE_TYPE_MISMATCH` | `type` 非法或与 manifest 不一致 |
@@ -802,13 +1083,22 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | `HITBOX_INVALID` | `hitbox` 宽高为负或非有限数 |
 | `ALTITUDE_OUT_OF_RANGE` | `altitude.max_y` 不在 -64–2048 |
 | `FUEL_INVALID` | `blocks_per_fuel` ≤ 0、`fuel_value` ≤ 0、条目同时有 item 和 tag |
-| `FUEL_SYSTEM_INCOMPLETE` | v3 包缺少 `capacity` / `accepted`，或 `blocks_per_fuel` 与 `consumption` 都没写 |
+| `FUEL_SYSTEM_INCOMPLETE` | v4 包缺少 `capacity` / `accepted`，或 `blocks_per_fuel` 与 `consumption` 都没写（v3 同规则） |
 | `LIMITS_INVALID` | `allowed_dimensions` 空数组/非法元素，或碰撞参数为负/非数字 |
 | `TRAILS_INVALID` | `trails` 不是数组、超过 16 个发射点、坐标超出 ±16 或参数为负 |
-| `SOUND_INVALID` | `sound.engine` / `sound.engine_start` 预设不存在，或 `volume` / `pitch` 越界/非有限数 |
+| `SOUND_INVALID` | 内置预设不存在、`volume` / `pitch` 越界、`bands`/`assets` 超限、音频 key 重复或 `.ogg` 非法 |
 | `REPAIR_INVALID` | `health_per_batch` 缺失或 ≤ 0 |
 | `MATERIAL_INVALID` | 材料条目同时有 `item` 和 `tag`，或两者都为空，或 `count` < 1 |
-| `UNKNOWN_ANIMATION_VARIABLE` | `animation.variables` 使用了白名单外的键 |
+| `MATERIALS_TOO_MANY` | `craft.materials` 或 `repair.materials` 超过 10 项 |
+| `ACTUATORS_INVALID` | `actuators` 结构错误、门超过 4 扇、变量不在白名单、命中盒非法 |
+| `DOOR_INVALID` | 门 `id` / `variable` 非法、`move_ticks` / `reach` 越界、音效键过长 |
+| `LANDING_GEAR_INVALID` | 起落架变量名非法或 `move_ticks` 越界 |
+| `LIGHTS_INVALID` | 灯光 JSON 结构/字段非法、颜色不是 6 位 RGB、组件超限或坐标越界 |
+| `LIGHTS_MISSING` | `actuators.lights.enabled = true` 但 `definition_file` 指向的文件不存在 |
+| `LIGHTS_TOO_LARGE` | 灯光 JSON 超过 64 KiB |
+| `RENDER_INVALID` | `translucent_parts` / `propeller_blurs` 超限、名称为空或阈值不满足 `start < full` |
+| `PHYSICS_INVALID` | `engine_reaction_speed` 或 `ground_taxi_speed` 越界/非有限数 |
+| `UNKNOWN_ANIMATION_VARIABLE` | `animation.variables` 或执行器变量使用了白名单外的键 |
 | `ANIMATION_VARIABLE_INVALID` | 动画变量值不是有限数字 |
 | `JSON_TYPE_INVALID` | 字段类型写错（例如对象写成数组） |
 | `JSON_DEPTH_EXCEEDED` | JSON 嵌套过深（vehicle 最大 32） |

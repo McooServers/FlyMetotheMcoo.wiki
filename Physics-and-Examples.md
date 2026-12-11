@@ -1,14 +1,17 @@
 # 物理参数调校与示例模板
 
-本页列出 `properties` 下全部 26 个物理键、四种飞行剖面的差异，并提供两个完整可复制的示例包
-配置（双翼机与竹跃机）。
+本页列出 26 个 Immersive Aircraft 物理键、5 个直升机扩展键、2 个平台专属键（地面滑行与
+引擎响应，通常写在 `physics`）、五种飞行剖面的差异，并提供双翼机、竹跃机与直升机的完整
+可复制模板。合计 **33 个物理键**。
 
 > 物理方程来自 ImmersiveAircraft 26.2（GPL-3.0）的移植。平台只把差异参数化，不会按载具 ID
 > 写特判。
 
 ---
 
-## 1. 全部 26 个物理键
+## 1. 物理键总表
+
+### 1.1 26 个 IA 物理键
 
 | 键 | 默认值 | 建议范围 | 单位 | 含义与调校建议 |
 | :--- | ---: | :--- | :--- | :--- |
@@ -39,7 +42,7 @@
 | `horizontalDecay` | `0.97` | `0.0`–`1.0` | 比例 | 水平速度每 tick 衰减；越接近 1 惯性越大 |
 | `verticalDecay` | `0.97` | `0.0`–`1.0` | 比例 | 垂直速度每 tick 衰减 |
 
-### 1.1 常见“写了但无效”的键
+### 1.2 常见“写了但无效”的键
 
 以下键在 IA 26.2 数据文件中出现过，但**不是** `VehicleStat` 的真实键，平台会按未知键警告并
 忽略：
@@ -55,9 +58,48 @@
 不读取它们（承伤由 `limits` 碰撞参数控制，HUD/仪表盘由平台自己的 HUD 取代）。保留它们不会
 报错，但也不会改变手感。
 
+### 1.3 6 个平台扩展键（写在 `properties`）
+
+| 键 | 默认值 | 范围 | 单位 | 含义与调校建议 |
+| :--- | ---: | :--- | :--- | :--- |
+| `helicopterAutoThrottle` | `0.0` | `0` / `1` | 开关 | `1`：有驾驶员时自动把油门从 0 平滑升到 100%，无人时目标回 0 |
+| `helicopterSpinUpSeconds` | `2.5` | `0.05`–`30` | 秒 | 自动油门 0 → 100% 的爬升时长 |
+| `helicopterTiltResponse` | `1.0` | `0.1`–`4` | 倍率 | `HELICOPTER` 的俯仰/滚转姿态响应 |
+| `helicopterStrafeSpeed` | `0.0` | `0`–`1` | 系数 | 横向移动速度；`0` 表示只保留前飞 |
+| `helicopterForwardBoost` | `1.0` | `0.1`–`4` | 倍率 | 直升机前飞推力倍率 |
+| `groundTaxiSpeed` | 不配置 | `0`–`20` | m/s | 地面零油门稳态滑行速度；JSON 写作 `ground_taxi_speed`，推荐放在 `physics`，放在 `properties` 也会识别 |
+
+- 这些键与 26 个 IA 键同处 `properties`，对固定翼/飞艇/四轴无副作用；
+- 直升机若不需要自动油门，把 `helicopterAutoThrottle` 保持 `0`，油门仍由 `Space` /
+  `Left Shift` 手动控制；
+- `helicopterStrafeSpeed` 只有在较高功率下才产生侧移，低功率时主要用于姿态控制。
+
+### 1.4 2 个 `physics` 专属键
+
+```jsonc
+"physics": {
+  "engine_reaction_speed": 72.0,
+  "ground_taxi_speed": 4.5
+}
+```
+
+| 键 | 默认值 | 范围 | 单位 | 说明 |
+| :--- | ---: | :--- | :--- | :--- |
+| `engine_reaction_speed` | `0` | `0`–`1000` | 系数 | 引擎功率响应速度；`<= 0` 时沿用 `acceleration` 推导公式 |
+| `ground_taxi_speed` | 不配置 | `0`–`20` | m/s | 地面零油门稳态滑行速度；不配置则沿用旧 `pushSpeed` 公式 |
+
+- 现代 `physics` 只含这两个键是合法新形态，不会触发 `physics` 迁移告警；再加入
+  `engineSpeed`、`rollFactor` 等 IA 旧键才会告警；
+- `engine_reaction_speed` 的读取优先级：`physics.engine_reaction_speed` >
+  `properties.engine_reaction_speed`；
+- `ground_taxi_speed` 配置后，地面前进/后退会平滑收敛到该速度，每 tick 最大变化
+  `0.4 m/s`，稳态不受 `groundFriction` / `horizontalDecay` 影响；
+- `ground_taxi_speed = 0.0` 表示地面前后输入严格不产生水平位移，适合“旋翼工作时不能自行
+  前滑”的直升机。
+
 ---
 
-## 2. 四种飞行剖面
+## 2. 五种飞行剖面
 
 `flight_profile` 只作用于 `type = AIR`：
 
@@ -67,6 +109,7 @@
 | `ROTORCRAFT` | `verticalSpeed` 提供垂直推力；可低速爬升 | 旋翼机、直升机 | IA `gyrodyne` |
 | `AIRSHIP` | 垂直浮力 + 极慢引擎响应；滚转小 | 飞艇、浮空船 | IA `airship` |
 | `QUADCOPTER` | 输入步进更细；姿态控制独立；低速灵活 | 四轴、无人机 | IA `quadrocopter` |
+| `HELICOPTER` | 自动油门/总距、姿态响应、侧移与前飞增益；低速悬停稳定 | 直升机 | 平台 `HELICOPTER` 剖面 + `helicopter*` 扩展键 |
 
 ### 2.1 `AIRPLANE` 推荐起手
 
@@ -151,8 +194,83 @@
 }
 ```
 
-> 以上来自 IA 26.2 官方数据，是最稳妥的起点。先复制一份能飞的参数，再一次只改一个值，
-> 每次改完都进游戏试飞。
+### 2.5 `HELICOPTER` 推荐起手与调校
+
+下面是一段可直接复制的通用直升机配置（`vehicle.jsonc` 片段），包含物理键、自动油门、
+地面滑行与三个执行器区块：
+
+```jsonc
+{
+  "flight_profile": "HELICOPTER",
+
+  "properties": {
+    "engineSpeed": 0.026,
+    "verticalSpeed": 0.035,
+    "yawSpeed": 2.15,
+    "pitchSpeed": 1.5,
+    "rollFactor": 18.0,
+    "acceleration": 1.2,
+    "mass": 2.0,
+    "groundFriction": 0.9,
+    "horizontalDecay": 0.94,
+    "verticalDecay": 0.9,
+    "helicopterAutoThrottle": 1.0,
+    "helicopterSpinUpSeconds": 2.5,
+    "helicopterTiltResponse": 1.35,
+    "helicopterStrafeSpeed": 0.045,
+    "helicopterForwardBoost": 1.2
+  },
+
+  "physics": {
+    "engine_reaction_speed": 64.0,
+    "ground_taxi_speed": 0.0
+  },
+
+  "actuators": {
+    "doors": [
+      {
+        "id": "left",
+        "variable": "door_l",
+        "move_ticks": 10,
+        "reach": 3.0,
+        "closed_hitbox": { "center": [0.0, 0.8, 0.0], "half": [0.4, 0.6, 0.2] },
+        "open_hitbox": { "center": [0.1, 0.9, 0.5], "half": [0.5, 0.7, 0.3] },
+        "auto_close_on_mount": true,
+        "auto_close_on_engine_start": true
+      }
+    ],
+    "landing_gear": {
+      "enabled": true,
+      "deployed_by_default": true,
+      "move_ticks": 10
+    },
+    "lights": {
+      "enabled": true,
+      "default_on": false,
+      "definition_file": "lights/lights.json",
+      "lod_distance": 96.0
+    }
+  }
+}
+```
+
+调校顺序建议：
+
+1. **先定悬停**：`verticalSpeed` 决定总距推力，中型机可从 `0.03`–`0.04` 起手；太小提不起来，
+   太大轻点 `Space` 就窜高。
+2. **再定油门手感**：`helicopterAutoThrottle = 1` 时用 `helicopterSpinUpSeconds` 控制升速，
+   `2`–`4` 秒较自然；想要手动油门就设为 `0`。
+3. **姿态响应**：`helicopterTiltResponse` 建议 `1.2`–`1.5`；`rollFactor` 建议 `12`–`25`，
+   过大时 `A`/`D` 会像战斗机一样翻滚。
+4. **平移**：`helicopterStrafeSpeed` `0.03`–`0.06` 提供轻微侧移；`helicopterForwardBoost`
+   `1.1`–`1.3` 让前飞更果断。前飞需要先建立较高功率。
+5. **地面**：`ground_taxi_speed = 0.0` 可确保旋翼工作时直升机不会自行前滑；需要地面滑行时改成
+   `3`–`6`。
+6. **音效**：用 `sound.loop_profile.bands` 的 `center` 对应不同功率区间（例如 0.2/0.5/0.8），
+   让悬停、爬升与巡航听到不同的音层。
+
+> 以上数据中，2.1–2.4 来自 IA 26.2 官方数据，2.5 是平台扩展的通用起手值。先复制一份能飞的
+> 参数，再一次只改一个值，每次改完都进游戏试飞。
 
 ---
 
@@ -232,7 +350,7 @@
 ```jsonc
 {
   // 定义格式版本
-  "schema_version": 3,
+  "schema_version": 4,
 
   // 命名空间必须与 manifest.pack_id 一致
   "id": "example_biplane:biplane",
@@ -315,6 +433,12 @@
   // 允许 Mcoo-Flight-Simulator 接管输入
   "flight_simulator": {
     "supported": true
+  },
+
+  // 现代 physics：引擎响应与地面滑行
+  "physics": {
+    "engine_reaction_speed": 72.0,
+    "ground_taxi_speed": 4.5
   },
 
   // 引擎音效：IA 螺旋桨预设（客户端本地播放，服务端零注册）
@@ -430,7 +554,7 @@
 
 ```jsonc
 {
-  "schema_version": 3,
+  "schema_version": 4,
   "id": "example:sky_hopper",
   "type": "AIR",
   "flight_profile": "AIRPLANE",
@@ -496,6 +620,12 @@
   },
 
   "flight_simulator": { "supported": true },
+
+  // 现代 physics：引擎响应与地面滑行
+  "physics": {
+    "engine_reaction_speed": 60.0,
+    "ground_taxi_speed": 4.0
+  },
 
   // 引擎音效：竹跃机专用预设
   "sound": {
@@ -588,6 +718,8 @@
 - [ ] 一次只改一个参数；
 - [ ] 每次修改后 reload 并进游戏试飞；
 - [ ] 极速、爬升、转弯、滑翔、刹车逐项验证；
+- [ ] 直升机额外验证自动油门升速、悬停、侧移与前飞；
+- [ ] 确认 `physics.ground_taxi_speed` 的稳态速度符合预期，且不受地面摩擦漂移；
 - [ ] 确认 `allowed_dimensions` 与目标服务器一致；
 - [ ] 确认 `fuel_system.capacity × blocks_per_fuel` 满足续航需求；
 - [ ] 确认 `collision_safe_speed` 与 `collision_damage_scale` 符合难度预期；
