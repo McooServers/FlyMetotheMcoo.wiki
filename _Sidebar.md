@@ -1,0 +1,10 @@
+- [首页](Home)
+- [安装与部署指南](Installation-and-Deployment)
+- [游玩与操控指南](Controls-and-Gameplay)
+- **载具包制作教程**
+  - [载具包快速入门](Vehicle-Pack-Quickstart)
+  - [`manifest.json` 清单规范](Manifest-Reference)
+  - [`vehicle.jsonc` 完整配置字典](Vehicle-Config-Reference)
+  - [Blockbench 模型、纹理与动画](Model-and-Animation-Guide)
+  - [物理参数调校与示例模板](Physics-and-Examples)
+- [指令、热加载与常见问题](Commands-and-FAQ)

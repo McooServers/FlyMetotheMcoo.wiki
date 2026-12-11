@@ -1,0 +1,726 @@
+# `vehicle.jsonc` 完整配置字典
+
+`vehicle.jsonc` 是载具定义文件，决定载具的类型、外观、物理手感、碰撞箱、座位、相机、经济与
+燃料。本页按区块解释每个字段的类型、默认值、范围和实际效果。
+
+> 当前 schema 版本为 **3**。`schema_version` 小于 3 的旧定义会在内存中迁移；大于 3 会被整包
+> 拒绝（`SCHEMA_UNSUPPORTED`）。迁移不会写回你的原文件。
+
+---
+
+## 1. JSONC 语法
+
+`manifest.json(c)`、`vehicle.json(c)`、`lang/*.json` 都会先经过 JSONC 预处理：
+
+- 支持 `//` 行注释；
+- 支持 `/* ... */` 块注释；
+- 支持尾随逗号（`}` / `]` 前最后一个逗号）；
+- 注释必须正确闭合，字符串内的 `//`、`/*` 不会被误删；
+- **重复键会导致整包拒绝**：`DUPLICATE_JSON_KEY`；
+- UTF-8 编码，允许并剥离 BOM。
+
+---
+
+## 2. 顶层标识
+
+| 字段 | 类型 | 必需 | 默认 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `schema_version` | int | 是 | `1`（确实缺失时） | 当前必须为 `3`；`1`/`2` 会迁移；`>3` 拒绝 |
+| `id` | string | 是 | — | `<pack_id>:<vehicle_id>`，必须与 `manifest.pack_id` 前缀一致 |
+| `type` | string | 是 | — | `AIR` 或 `GROUND`，必须与 `manifest.vehicle_type` 一致 |
+| `flight_profile` | string | 否 | AIR `AIRPLANE` / GROUND `GROUND_BASIC` | 仅 AIR 可用的飞行模型预设 |
+
+### 2.1 `id`
+
+```jsonc
+"id": "example_biplane:biplane"
+```
+
+语法：
+
+```text
+^[a-z0-9_.-]+:[a-z0-9_./-]+$
+```
+
+约束：
+
+- 总长度 ≤ 128；
+- 不能有空格、大写字母、控制字符、反斜杠；
+- `pack_id` 与 `vehicle_id` 都不能为空；
+- `vehicle_id` 不能以 `/` 开头或结尾，不能有 `..` 或空路径段；
+- 命名空间不能是 `minecraft` 或 `flymetothemcoo`。
+
+错误码：
+
+```text
+DEFINITION_ID_INVALID
+DEFINITION_ID_NAMESPACE_MISMATCH
+```
+
+### 2.2 `type`
+
+| 值 | 物理 | 代理实体 | 默认发光色 |
+| :--- | :--- | :--- | :--- |
+| `AIR` | 飞行求解器 | `minecraft:happy_ghast`（幼年） | 红色 |
+| `GROUND` | 地面求解器 | `minecraft:minecart` | 黄色 |
+
+`GROUND` 不与 `AIR` 混用飞行参数；`flight_simulator`、加力等飞行相关配置在 GROUND 上不会启用。
+
+### 2.3 `flight_profile`
+
+只对 `type = AIR` 有意义：
+
+| 值 | 含义 | 控制特点 |
+| :--- | :--- | :--- |
+| `AIRPLANE` | 固定翼飞机 | 需要前进速度产生升力；滑翔与俯仰控制明显 |
+| `ROTORCRAFT` | 旋翼机 | 使用 `verticalSpeed` 垂直推力；可低速悬停/爬升 |
+| `AIRSHIP` | 飞艇 | 垂直浮力 + 缓慢引擎响应；滚转很小 |
+| `QUADCOPTER` | 四轴 | 输入步进更细；偏航与姿态控制独立，低速灵活 |
+
+兼容别名：
+
+- `GYRODYNE` → `ROTORCRAFT`
+- `QUADROCOPTER` → `QUADCOPTER`
+
+`GROUND` 只允许 `GROUND_BASIC`。
+
+错误码：`FLIGHT_PROFILE_INVALID`。
+
+---
+
+## 3. `display` — 显示名称与简介
+
+| 字段 | 类型 | 必需 | 默认 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `name` | string | 否 | `id` | 默认显示名；多语言缺失时的兜底 |
+| `name_key` | string | 否 | 空 | i18n 键，必须匹配 `^[a-z0-9_.-]+$` |
+| `description` | string | 否 | 空 | 默认简介，≤ 512 字符 |
+| `description_key` | string | 否 | 空 | i18n 键，规则同 `name_key` |
+| `performance_summary` | object | 否 | 自动生成 | 可选的三个字符串：`max_speed`、`max_altitude`、`durability` |
+
+```jsonc
+"display": {
+  "name": "Biplane",
+  "name_key": "vehicle.example_biplane.biplane.name",
+  "description": "A balanced classic biplane.",
+  "description_key": "vehicle.example_biplane.biplane.description",
+  "performance_summary": {
+    "max_speed": "约 13 格/秒",
+    "max_altitude": "绝对 Y 330",
+    "durability": "120"
+  }
+}
+```
+
+### 3.1 与 `lang/*.json` 的协作
+
+客户端解析顺序：
+
+```text
+lang/<当前语言>.json 中 name_key 的值
+  → 平台语言文件中的同名键
+  → display.name
+  → id
+```
+
+`description` 同理。
+
+语言文件示例：
+
+```json
+{
+  "vehicle.example_biplane.biplane.name": "双翼机",
+  "vehicle.example_biplane.biplane.description": "均衡、灵活、容易上手的经典双翼飞行载具。"
+}
+```
+
+注意：
+
+- `name_key` 只允许小写字母、数字、下划线、点、短横线；
+- 语言文件是可选的；没有时直接显示 `name` / `description`；
+- 语言文件会作为资产参与 SHA-256 差量同步，修改后需要 reload 才能让客户端刷新。
+
+错误码：`DISPLAY_INVALID`。
+
+---
+
+## 4. `model` — 模型、纹理与预览
+
+| 字段 | 类型 | 必需 | 默认 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `file` | string | 是 | — | `.bbmodel` 文件名；必须小写安全文件名 |
+| `textures` | array / object | 否 | 从模型推导 | 纹理映射；数组 `[{name,file}]` 或对象 `{name:file}` |
+| `scale` | float | 否 | `1.0` | 世界渲染整体缩放 |
+| `lod_distance` | float | 否 | `48.0` | LOD 切换距离（格）；`0` 表示禁用 LOD |
+| `preview_scale` | float | 否 | `1.0` | 解析保留；当前机库预览路径不应用，建议保持默认 |
+| `preview_offset` | array[3] | 否 | `[0,0,0]` | 解析保留；当前机库预览路径不应用，建议保持默认 |
+
+```jsonc
+"model": {
+  "file": "biplane.bbmodel",
+  "textures": [
+    { "name": "biplane.png", "file": "biplane.png" }
+  ],
+  "scale": 1.0,
+  "lod_distance": 48.0,
+  "preview_scale": 1.0,
+  "preview_offset": [0.0, 0.0, 0.0]
+}
+```
+
+约束：
+
+- `file` 必须以 `.bbmodel` 结尾；
+- 每个纹理 `file` 必须以 `.png` 结尾；
+- 文件名只能包含 `a-z0-9_.-`，≤ 128 字符；
+- 路径会按包内安全文件名解析，不允许子目录穿越；
+- `model.texture`（单字符串）是旧字段，仍兼容但会警告，建议改用 `textures`。
+
+错误码：`MODEL_INVALID`、`ASSET_FILE_INVALID`、`texture_missing`、`texture_invalid`。
+
+模型与纹理的详细规范见 [Blockbench 模型、纹理与动画](Model-and-Animation-Guide)。
+
+---
+
+## 5. `animation` — 动画变量覆盖
+
+| 字段 | 类型 | 必需 | 默认 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `variables` | object | 否 | 空 | 变量名 → 有限数字常量；用于调试 |
+
+```jsonc
+"animation": {
+  "variables": {
+    "engine_rotation": 0.0
+  }
+}
+```
+
+规则：
+
+- 键必须在 17 个白名单变量内（见[动画指南](Model-and-Animation-Guide#4-物理动画变量)）；
+- 值必须是有限数字；
+- 未知变量在 schema v3 下会整包拒绝：`UNKNOWN_ANIMATION_VARIABLE`；
+- 非数字值：`ANIMATION_VARIABLE_INVALID`。
+
+当前实现按模型 `animations[0]` 播放动画，并由物理遥测每帧写入变量。`animation.name`
+与 `animation.speed` 是规格保留字段，当前不改变采样结果；真正即时生效的是 `variables`
+常量覆盖与模型内的关键帧表达式。
+
+---
+
+## 6. `proxy` — 原版代理实体
+
+| 字段 | 类型 | 必需 | 默认 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `entity` | string | 否 | AIR `minecraft:happy_ghast` / GROUND `minecraft:minecart` | 只允许与类型匹配的原版实体 |
+| `baby` | boolean | 否 | AIR `true`；GROUND 忽略 | AIR 必须是幼年形态 |
+| `glow_color` | string | 否 | AIR `red` / GROUND `yellow` | 只允许 `red` 或 `yellow` |
+| `max_passengers` | int | 否 | `1` | 当前固定单驾驶员；大于 1 会警告并钳制 |
+| `owner_only` | boolean | 否 | `true` | 必须为 `true`；`false` 整包拒绝 |
+
+```jsonc
+"proxy": {
+  "entity": "minecraft:happy_ghast",
+  "baby": true,
+  "glow_color": "red",
+  "max_passengers": 1,
+  "owner_only": true
+}
+```
+
+错误码：
+
+```text
+PROXY_ENTITY_INVALID
+PROXY_BABY_REQUIRED
+PROXY_GLOW_INVALID
+PROXY_OWNER_ONLY_REQUIRED
+```
+
+> 平台不注册任何自定义实体。代理实体只负责承载位置、旋转与统一碰撞箱；玩家看到的载具外形由
+> 客户端模组渲染，纯原版客户端只看到代理实体本身。
+
+---
+
+## 7. `hitbox` 与 `boundingBoxes` — 碰撞箱
+
+### 7.1 `hitbox`（统一主碰撞箱）
+
+| 字段 | 类型 | 默认 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `width` | float | `0`（未指定） | 统一 AABB 宽度（格） |
+| `height` | float | `0`（未指定） | 统一 AABB 高度（格） |
+
+显式宽高 > 0 时，直接作为统一碰撞箱，优先于 `boundingBoxes` 推导。
+
+### 7.2 `boundingBoxes`（局部碰撞箱）
+
+```jsonc
+"boundingBoxes": [
+  { "width": 1.0, "height": 0.7, "x": 0.0,   "y": 0.65, "z": 1.125 },
+  { "width": 1.0, "height": 0.7, "x": 2.25,  "y": 0.65, "z": 1.125 },
+  { "width": 1.0, "height": 0.7, "x": -2.25, "y": 0.65, "z": 1.125 }
+]
+```
+
+- 最多 **64** 项；
+- 每项 `width` / `height` 必须 > 0；
+- `x` / `y` / `z` 是相对载具原点的**中心偏移**；
+- 坐标绝对值 ≤ 4096。
+
+### 7.3 统一 AABB 推导
+
+```text
+halfWidth = max(|x| + width/2, |z| + width/2)
+top       = max(y + height/2)
+bottom    = min(0, min(y - height/2))
+unifiedW  = 2 × halfWidth
+unifiedH  = top - bottom
+```
+
+结果钳制到 **0.5–4.0** 格。若两项都未声明，则使用按类型预设的兜底尺寸：
+
+- AIR：`1.75 × 0.85`
+- GROUND：`1.2 × 0.9`
+
+### 7.4 实际效果
+
+统一碰撞箱会同时作用于：
+
+- 服务端碰撞与方块放置校验；
+- 装了 Mod 的客户端中的实体尺寸；
+- 机库调试显示。
+
+纯原版客户端只看到原版代理自身尺寸，但服务端仍按统一 AABB 拦截方块放置并回滚，载具不会被
+方块卡入或窒息掉血。
+
+错误码：`BOUNDING_BOXES_TOO_MANY`、`BOUNDING_BOX_INVALID`、`HITBOX_INVALID`。
+
+---
+
+## 8. `passengerPositions` 与 `camera` — 驾驶位与相机
+
+### 8.1 `passengerPositions`
+
+结构是“布局 → 座位”的嵌套数组。当前平台只使用**第 0 个布局的第 0 个座位**：
+
+```jsonc
+"passengerPositions": [
+  [
+    {
+      "x": 0.0,
+      "y": 0.375,
+      "z": -0.6,
+      "cameraOffsetX": 0.0,
+      "cameraOffsetY": 0.2,
+      "cameraOffsetZ": 0.1
+    }
+  ]
+]
+```
+
+| 字段 | 类型 | 默认（AIR / GROUND） | 说明 |
+| :--- | :--- | :--- | :--- |
+| `x` / `y` / `z` | float | AIR `0 / 0.625 / 0.9375`；GROUND `0 / 0.3 / 0` | 座位相对载具原点偏移 |
+| `cameraOffsetX` / `Y` / `Z` | float | AIR `0 / 0.25 / 0.35`；GROUND `0 / 0.15 / 0` | 第一人称眼位偏移 |
+
+兼容别名 `seats`；两者同时存在时 `passengerPositions` 优先并记录一次警告。
+
+当前为单驾驶员：多余的布局或座位会被忽略，只记录一次警告。
+
+### 8.2 `camera`
+
+```jsonc
+"camera": {
+  "first_person": {
+    "x": 0.0,
+    "y": 0.2,
+    "z": 0.1,
+    "eye_height": 0.72
+  },
+  "third_person": {
+    "distance": 4.0,
+    "y_offset": 0.0,
+    "pitch_offset": 0.0
+  },
+  "mouse_flight": {
+    "enabled_by_default": false,
+    "sensitivity": 1.0,
+    "deadzone": 0.05
+  }
+}
+```
+
+| 字段 | 默认 | 范围 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `first_person.x/y/z` | 座位 `cameraOffset*` | `-4`–`4` | 第一人称眼位相对载具原点偏移 |
+| `first_person.eye_height` | `0.85 × 碰撞箱高度` | `0.1`–碰撞箱高度 | 眼高；影响相机与下机安全位置 |
+| `third_person.distance` | AIR `6.0` / GROUND `2.5` | `1.0`–`16.0` | 第三人称基础距离；客户端距离倍率会再乘 |
+| `third_person.y_offset` | `0.0` | `-4`–`4` | 第三人称垂直偏移 |
+| `third_person.pitch_offset` | `0.0` | `-30`–`30` | 第三人称俯仰偏移（度） |
+| `mouse_flight.enabled_by_default` | `false` | — | 解析保留；客户端以本地「设置 → 操作」为准，包内值不会强制开启鼠标飞行 |
+| `mouse_flight.sensitivity` | `1.0` | `0.1`–`10.0` | 鼠标飞行灵敏度倍率，与客户端灵敏度相乘 |
+| `mouse_flight.deadzone` | `0.05` | `0.0`–`0.5` | 鼠标飞行死区 |
+
+兼容字段：
+
+- `first_person_offset_x/y/z`：等价于 `first_person.x/y/z`；
+- `third_person_distance` / `thirdPersonDistance`：等价于 `third_person.distance`。
+
+相机复用 ImmersiveAircraft 的坐标变换与第一/第三人称逻辑，平台只注入包内参数。
+
+---
+
+## 9. `altitude` — 绝对高度上限
+
+```jsonc
+"altitude": {
+  "max_y": 330.0
+}
+```
+
+| 字段 | 类型 | 默认 | 范围 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `max_y` | double | `256.0` | `-64.0`–`2048.0` | 绝对世界 Y 坐标上限 |
+
+- 物理步进后 `y` 会被钳制到 `max_y`；
+- 接近上限时反向垂直速度会按剩余距离衰减；
+- 到顶后继续抬头会被抑制；
+- 兼容别名 `limits.max_altitude_y`（旧字段，会警告并让位于 `altitude.max_y`）。
+
+错误码：`ALTITUDE_OUT_OF_RANGE`。
+
+---
+
+## 10. `afterburner` — 加力
+
+```jsonc
+"afterburner": {
+  "enabled": true,
+  "speed_multiplier": 1.5,
+  "fuel_multiplier": 2.0
+}
+```
+
+| 字段 | 类型 | 默认 | 范围 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `enabled` | boolean | `false` | — | 是否启用；启用后机库出现加力开关 |
+| `speed_multiplier` | float | `1.5` | `1.0`–`5.0` | 推力/最大速度倍率 |
+| `fuel_multiplier` | float | `2.0` | `1.0`–`10.0` | 燃料消耗倍率；燃料系统关闭时忽略 |
+| `max_heat` | float | `0.0` | `0.0`–`100.0` | 预留过热度；当前解析但不改变行为 |
+
+开关状态按实例持久化，收纳/重连后保留。
+
+---
+
+## 11. `flight_simulator` — 模拟飞行软兼容
+
+```jsonc
+"flight_simulator": {
+  "supported": true
+}
+```
+
+| 字段 | 类型 | 默认 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `supported` | boolean | AIR `true` / GROUND `false` | 是否允许显示“模拟飞行”开关 |
+
+只有同时满足以下条件，GUI 才显示该开关：
+
+1. `type = AIR`；
+2. `supported = true`；
+3. 客户端检测到 Mcoo-Flight-Simulator。
+
+平台不内置该 Mod，也不硬依赖它的类。开关关闭后立即恢复平台输入。
+
+---
+
+## 12. `research` / `craft` / `repair` — 经济
+
+### 12.1 `research`
+
+```jsonc
+"research": { "levels": 5 }
+```
+
+| 字段 | 类型 | 必需 | 范围 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `levels` | int | 是（包模式） | `>= 0` | 解锁所需玩家经验等级；`0` 为免费 |
+
+解锁立即生效，无冷却、无队列、不可取消、不返还经验。
+
+### 12.2 `craft`
+
+```jsonc
+"craft": {
+  "materials": [
+    { "tag": "#minecraft:planks", "count": 8 },
+    { "item": "minecraft:iron_ingot", "count": 4 }
+  ]
+}
+```
+
+| 字段 | 类型 | 必需 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `materials` | array | 是 | 非空；每项恰好包含 `item` 或 `tag` 之一 |
+| `item` | string | 条件 | 完整物品 ID，如 `minecraft:iron_ingot` |
+| `tag` | string | 条件 | 以 `#` 开头的标签，如 `#minecraft:planks` |
+| `count` | int | 否（默认 1） | `>= 1` |
+
+规则：
+
+- 所有材料在背包中全部充足才允许提交；
+- 服务端一次性原子扣除，提交状态记录到玩家档案；
+- 制造立即生成实例，初始为 `STORED`；
+- 不可取消、不返还材料。
+
+### 12.3 `repair`
+
+```jsonc
+"repair": {
+  "materials": [
+    { "item": "minecraft:iron_ingot", "count": 2 }
+  ],
+  "health_per_batch": 60.0
+}
+```
+
+| 字段 | 类型 | 必需 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `materials` | array | 是 | 规则同 `craft.materials` |
+| `health_per_batch` | float | 是（v3 包模式） | `> 0`；每次维修恢复的耐久，超过上限时钳制 |
+
+耐久已满时按钮禁用。
+
+错误码：`MATERIAL_INVALID`、`ITEM_ID_INVALID`、`REPAIR_INVALID`。
+
+---
+
+## 13. `fuel_system` — 燃料
+
+```jsonc
+"fuel_system": {
+  "enabled": true,
+  "capacity": 100.0,
+  "blocks_per_fuel": 40.0,
+  "accepted": [
+    { "item": "minecraft:coal", "count": 1, "fuel_value": 1.0 },
+    { "item": "minecraft:charcoal", "count": 1, "fuel_value": 1.0 },
+    { "tag": "#minecraft:coals", "count": 1, "fuel_value": 1.0 }
+  ]
+}
+```
+
+| 字段 | 类型 | 必需 | 默认 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `enabled` | boolean | 否 | `true` | `false` 时隐藏燃料条与加注入口 |
+| `capacity` | float | 是（启用时） | 无；旧包 `100.0` | 燃料上限，`> 0` |
+| `blocks_per_fuel` | float | 与 `consumption` 至少一个 | `40.0`（两者都省略时） | 每 1 单位燃料可飞行的格数，`> 0` |
+| `consumption` | float | 与 `blocks_per_fuel` 至少一个 | 无；旧包 `1.5` | 旧版按秒消耗率；仅当未声明 `blocks_per_fuel` 时回退 |
+| `accepted` | string / array | 是（启用时） | 无 | `vanilla_furnace_fuel` 预设，或非空条目数组 |
+
+### 13.1 `accepted` 两种写法
+
+**预设：**
+
+```jsonc
+"accepted": "vanilla_furnace_fuel"
+```
+
+展开为 MC 26.2 原版熔炉燃料表。每个有效燃料物品 **+1 点燃料**（按 `burnDuration > 0`
+判断是否为合法熔炉燃料）。
+
+**数组：**
+
+```jsonc
+"accepted": [
+  { "item": "minecraft:coal", "count": 1, "fuel_value": 1.0 },
+  { "tag": "#minecraft:coals", "count": 1, "fuel_value": 1.0 }
+]
+```
+
+| 字段 | 类型 | 默认 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `item` / `tag` | string | — | 恰好一个；`tag` 可省略 `#`，平台会补 |
+| `count` | int | `1` | 每次加注消耗的件数，`>= 1` |
+| `fuel_value` | float | `1.0` | 每次加注获得的燃料点数，`> 0` |
+
+服务端按声明顺序选择第一个背包可满足的条目，原子扣除并加注。
+
+### 13.2 距离耗油公式
+
+```text
+distanceBurn = 本 tick 实际移动距离 / blocks_per_fuel × 加力燃料倍率
+idleBurn     = 0.0002 × engineTarget × 加力燃料倍率
+burnPerTick  = max(distanceBurn, idleBurn)
+```
+
+- `engineTarget > 0` 时才耗油；
+- 滑翔（`engineTarget == 0`）不耗油；
+- 燃料耗尽后引擎失效，需加注恢复。
+
+错误码：
+
+```text
+FUEL_INVALID
+FUEL_SYSTEM_INCOMPLETE
+```
+
+---
+
+## 14. `limits` — 上限、维度与碰撞
+
+```jsonc
+"limits": {
+  "max_owned": 1,
+  "max_health": 120.0,
+  "min_durability": 1.0,
+  "allowed_dimensions": ["minecraft:overworld"],
+  "collision_safe_speed": 5.0,
+  "collision_damage_scale": 3.0
+}
+```
+
+| 字段 | 类型 | 默认 | 范围 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `max_owned` | int | `1` | `1`–`100` | 每名玩家该定义的最大拥有数 |
+| `max_health` | float | `100.0` | `1.0`–`100000.0` | 满耐久 |
+| `min_durability` | float | `1.0` | `0.0`–`max_health` | 耐久下限；到达后停机但可维修 |
+| `allowed_dimensions` | string / array | `["minecraft:overworld"]` | 1+ 个合法维度 | 允许召唤的维度 |
+| `collision_safe_speed` | float | `5.0` | `>= 0`（格/秒） | 不扣耐久的安全撞击速度 |
+| `collision_damage_scale` | float | `3.0` | `>= 0` | 超过安全速度后每超 1 格/秒的伤害基数 |
+
+### 14.1 `allowed_dimensions`
+
+支持三种写法：
+
+```jsonc
+"allowed_dimensions": "overworld"
+```
+
+```jsonc
+"allowed_dimensions": ["overworld", "the_nether", "the_end"]
+```
+
+```jsonc
+"allowed_dimensions": ["minecraft:overworld", "mypack:custom_dimension"]
+```
+
+简写映射：
+
+| 简写 | 完整 ID |
+| :--- | :--- |
+| `overworld` | `minecraft:overworld` |
+| `nether` / `the_nether` | `minecraft:the_nether` |
+| `end` / `the_end` | `minecraft:the_end` |
+
+规则：
+
+- 解析时 trim、转小写、去重保序；
+- 显式空数组、非字符串元素、`..`、空路径段或超过 128 字符 → `LIMITS_INVALID`；
+- 顶层 `allowed_dimensions` 也接受，优先级低于 `limits.allowed_dimensions`；
+- 当前维度不在列表中时召唤返回 `DIMENSION_NOT_ALLOWED`。
+
+### 14.2 碰撞伤害
+
+```text
+excess = 撞击速度 - collision_safe_speed
+damage = excess × collision_damage_scale × (1 + excess × 0.08)
+```
+
+- 撞击速度 ≤ 安全速度：**0 伤害**；
+- 超过后严格递增且超线性；
+- 服务端按 0.5 秒冷却结算；
+- 耐久最低收敛到 `min_durability`，不会销毁载具。
+
+`0` 是合法值：
+
+- `collision_safe_speed = 0`：任何撞击都会受伤；
+- `collision_damage_scale = 0`：关闭碰撞伤害。
+
+### 14.3 `collision` 顶层别名
+
+```jsonc
+"collision": {
+  "safe_speed": 5.0,
+  "damage_scale": 3.0
+}
+```
+
+同时存在时，`limits.collision_*` 优先；未声明的单项各自回退到别名或默认值。
+
+### 14.4 已废弃字段
+
+- `destroy_confirm_seconds`：D9 已移除主动销毁；出现时警告并忽略；
+- `limits.max_altitude_y`：旧高度字段，改用 `altitude.max_y`；
+- `time_seconds` / `queue_size`：v3 中整包拒绝 `DEPRECATED_SCHEDULING_FIELD`；
+- `instant`：v3 中警告并忽略（平台恒为即时）。
+
+---
+
+## 15. `properties` — 物理参数
+
+`properties` 由 ImmersiveAircraft 的 26 个物理键组成，缺失键使用 IA 默认值。完整表、默认值、
+调校建议与示例见 [物理参数调校与示例模板](Physics-and-Examples)。
+
+规则：
+
+- 只能是数值；字符串、数组、对象会被警告并忽略；
+- 未知键会警告但不会导致拒绝；
+- `physics` 是旧别名；两者同时存在时 `properties` 优先；
+- 旧字段 `driftDrag`、`fraction`、`wasterFriction` 等不会报错，但也不会生效。
+
+---
+
+## 16. 兼容字段与迁移
+
+| 旧字段 | 新写法 | 行为 |
+| :--- | :--- | :--- |
+| `physics` | `properties` | 兼容并警告；`properties` 优先 |
+| `model.texture` | `model.textures` | 兼容并警告 |
+| `model.lod` | `model.lod_distance` | 忽略旧布尔值 |
+| `seats` | `passengerPositions` | 兼容并警告 |
+| `limits.max_altitude_y` | `altitude.max_y` | 兼容并警告 |
+| `craft.instant` / `repair.instant` | 删除 | 警告并忽略 |
+| `destroy_confirm_seconds` | 删除 | 警告并忽略 |
+| `time_seconds` / `queue_size` | 删除 | v3 整包拒绝 |
+
+旧包（`schema_version` 1/2、无 manifest 的 `pack_format=0`）会在内存中迁移。迁移不会写回
+原文件；建议尽快改成显式的 v3 写法，避免依赖默认值。
+
+---
+
+## 17. 常见校验错误速查
+
+| 错误码 | 常见原因 |
+| :--- | :--- |
+| `SCHEMA_UNSUPPORTED` | `schema_version` 大于 3 |
+| `DEFINITION_ID_INVALID` | `id` 含非法字符、长度超限或没有命名空间 |
+| `DEFINITION_ID_NAMESPACE_MISMATCH` | `id` 前缀与 `pack_id` 不一致 |
+| `VEHICLE_TYPE_INVALID` / `VEHICLE_TYPE_MISMATCH` | `type` 非法或与 manifest 不一致 |
+| `FLIGHT_PROFILE_INVALID` | 使用了不支持的飞行预设，或 GROUND 用了飞行预设 |
+| `DISPLAY_INVALID` | `name_key` / `description_key` 含非法字符，或简介超过 512 字符 |
+| `MODEL_INVALID` | 缺少 `model.file`、扩展名错误、纹理文件非法 |
+| `ASSET_FILE_INVALID` | 资源文件名含大写/路径/超长 |
+| `texture_missing` / `texture_invalid` | 纹理不存在、不是 PNG、尺寸超过 2048 |
+| `MODEL_TOO_MANY_FACES` / `ELEMENTS` / `BONES` | 模型过于复杂 |
+| `FORMAT_UNSUPPORTED` | 模型格式不在 4.0–4.10，或 `model_format` 不是 `free` |
+| `PROXY_ENTITY_INVALID` | 代理实体与载具类型不匹配 |
+| `PROXY_BABY_REQUIRED` | AIR 载具的 `baby` 不是 `true` |
+| `PROXY_OWNER_ONLY_REQUIRED` | `owner_only` 不是 `true` |
+| `BOUNDING_BOX_INVALID` | 碰撞箱宽高 ≤ 0 或坐标超限 |
+| `HITBOX_INVALID` | `hitbox` 宽高为负或非有限数 |
+| `ALTITUDE_OUT_OF_RANGE` | `altitude.max_y` 不在 -64–2048 |
+| `FUEL_INVALID` | `blocks_per_fuel` ≤ 0、`fuel_value` ≤ 0、条目同时有 item 和 tag |
+| `FUEL_SYSTEM_INCOMPLETE` | v3 包缺少 `capacity` / `accepted`，或 `blocks_per_fuel` 与 `consumption` 都没写 |
+| `LIMITS_INVALID` | `allowed_dimensions` 空数组/非法元素，或碰撞参数为负/非数字 |
+| `REPAIR_INVALID` | `health_per_batch` 缺失或 ≤ 0 |
+| `MATERIAL_INVALID` | 材料条目同时有 `item` 和 `tag`，或两者都为空，或 `count` < 1 |
+| `UNKNOWN_ANIMATION_VARIABLE` | `animation.variables` 使用了白名单外的键 |
+| `ANIMATION_VARIABLE_INVALID` | 动画变量值不是有限数字 |
+| `JSON_TYPE_INVALID` | 字段类型写错（例如对象写成数组） |
+| `JSON_DEPTH_EXCEEDED` | JSON 嵌套过深（vehicle 最大 32） |
+| `DUPLICATE_JSON_KEY` | 同一个对象里出现重复键 |
+
+> 所有错误都会写入 `event=pack.isolated` 或 `event=pack.reject` 日志。单包失败不影响其他包。

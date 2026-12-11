@@ -1,0 +1,320 @@
+# 载具包快速入门
+
+本页教你从一个空文件夹开始，做一个能被服务器加载、能被客户端看到并驾驶的载具包。
+
+> 一个包 = 一个载具 = 一个 `.zip`。不要做“合集包”。
+
+---
+
+## 1. 核心原则
+
+1. **1 包 1 载具**：一个 `.zip` 只声明一个载具定义。
+2. **只放服务端**：载具包由服主手动投放，玩家不能在 GUI 上传。
+3. **服务端是唯一事实源**：包只描述“载具是什么”，实例状态由服务端保存。
+4. **单包故障隔离**：某个包解析失败只影响它自己，其他载具照常运行。
+5. **配置驱动**：新增或删除载具不需要改 Java 代码。
+
+---
+
+## 2. 标准目录结构
+
+```text
+biplane.zip
+├─ manifest.json              # 必需：包清单（或 manifest.jsonc，二选一）
+├─ vehicle.jsonc              # 必需：载具定义（或 vehicle.json，由 manifest.entry 指定）
+├─ models/
+│  └─ biplane.bbmodel         # 必需：Blockbench 模型
+├─ textures/
+│  └─ biplane.png             # 模型引用的 PNG 纹理
+├─ lang/
+│  ├─ zh_cn.json              # 可选：中文名称与简介
+│  └─ en_us.json              # 可选：英文名称与简介
+├─ LICENSE                    # 可选但强烈建议
+└─ README.txt                 # 可选
+```
+
+补充说明：
+
+- 模型和纹理也可以直接放在包根目录（示例包就是这样）；渲染时会按以下顺序查找：
+  - 模型：`models/<file>` → `objects/<file>` → `assets/flymetothemcoo/objects/<file>` → 根目录 `<file>`
+  - 纹理：`textures/<file>` → `textures/entity/<file>` → 根目录 `<file>` → `assets/flymetothemcoo/textures/entity/<file>`
+- 推荐仍然使用 `models/` 与 `textures/`，目录更清晰。
+- `lang/<locale>.json` 中的 `<locale>` 只能包含小写字母、数字与下划线，例如 `zh_cn`、`en_us`。
+- 不要把 `.zip` 再包一层：**`manifest.json` 必须位于压缩包根目录**。
+
+---
+
+## 3. 五步制作一个载具包
+
+### 第 1 步：准备 Blockbench 模型与 PNG 纹理
+
+1. 用 Blockbench 建一个 `Free` 模型。
+2. 导出为 `.bbmodel`（不是 OBJ、不是 Java Block/Item）。
+3. 导出或另存纹理为 `.png`。
+4. 把模型放到 `models/`，纹理放到 `textures/`。
+5. 文件名只用小写字母、数字、下划线、点与短横线，例如 `biplane.bbmodel`、`biplane.png`。
+
+模型格式版本必须在 **4.0–4.10**，推荐 **4.9 / 4.10**，且 `meta.model_format` 必须为 `"free"`。
+详细要求见 [Blockbench 模型、纹理与动画](Model-and-Animation-Guide)。
+
+### 第 2 步：写 `manifest.json`
+
+在包根目录创建 `manifest.json`：
+
+```json
+{
+  "pack_format": 1,
+  "pack_id": "example_biplane",
+  "version": "1.0.0",
+  "name": "Biplane Pack",
+  "author": "YourName",
+  "license": "All-Rights-Reserved",
+  "vehicle_type": "AIR",
+  "entry": "vehicle.jsonc",
+  "minecraft_version": "26.2",
+  "description": "A classic biplane."
+}
+```
+
+字段含义、长度限制与错误码见 [`manifest.json` 清单规范](Manifest-Reference)。
+
+关键约束：
+
+- `pack_format` 必须是 `1`。
+- `pack_id` 只能是小写字母、数字、下划线、点、短横线；不能是 `minecraft` 或 `flymetothemcoo`。
+- `vehicle_type` 只能是 `AIR` 或 `GROUND`，并且必须与 `vehicle.jsonc` 的 `type` 完全一致。
+- `entry` 只能是 `vehicle.jsonc` 或 `vehicle.json`，且该文件必须存在。
+
+### 第 3 步：写 `vehicle.jsonc`
+
+最小可用示例（固定翼、主世界、煤炭燃料）：
+
+```jsonc
+{
+  "schema_version": 3,
+  "id": "example_biplane:biplane",
+  "type": "AIR",
+  "flight_profile": "AIRPLANE",
+
+  "display": {
+    "name": "Biplane",
+    "name_key": "vehicle.example_biplane.biplane.name",
+    "description": "A classic biplane."
+  },
+
+  "model": {
+    "file": "biplane.bbmodel",
+    "textures": [
+      { "name": "biplane.png", "file": "biplane.png" }
+    ],
+    "scale": 1.0,
+    "lod_distance": 48.0
+  },
+
+  "proxy": {
+    "entity": "minecraft:happy_ghast",
+    "baby": true,
+    "glow_color": "red"
+  },
+
+  "hitbox": {
+    "width": 1.75,
+    "height": 0.85
+  },
+
+  "research": { "levels": 5 },
+
+  "craft": {
+    "materials": [
+      { "tag": "#minecraft:planks", "count": 8 },
+      { "item": "minecraft:iron_ingot", "count": 4 }
+    ]
+  },
+
+  "repair": {
+    "materials": [
+      { "item": "minecraft:iron_ingot", "count": 2 }
+    ],
+    "health_per_batch": 60.0
+  },
+
+  "fuel_system": {
+    "enabled": true,
+    "capacity": 100.0,
+    "blocks_per_fuel": 40.0,
+    "accepted": [
+      { "item": "minecraft:coal", "count": 1, "fuel_value": 1.0 }
+    ]
+  },
+
+  "limits": {
+    "max_health": 120.0,
+    "min_durability": 1.0,
+    "allowed_dimensions": ["minecraft:overworld"]
+  }
+}
+```
+
+注意：`id` 的前缀必须与 `manifest.pack_id` 完全一致。上面 `pack_id = example_biplane`，
+所以 `id` 必须是 `example_biplane:biplane`。
+
+完整字段字典见 [`vehicle.jsonc` 完整配置字典](Vehicle-Config-Reference)。
+
+### 第 4 步：写 `lang/zh_cn.json`
+
+```json
+{
+  "vehicle.example_biplane.biplane.name": "双翼机",
+  "vehicle.example_biplane.biplane.description": "均衡、灵活、容易上手的经典双翼飞行载具。"
+}
+```
+
+对应的英文文件 `lang/en_us.json`：
+
+```json
+{
+  "vehicle.example_biplane.biplane.name": "Biplane",
+  "vehicle.example_biplane.biplane.description": "A balanced, agile classic biplane."
+}
+```
+
+解析顺序（客户端）：
+
+```text
+lang/<当前语言>.json 的 name_key
+  → 平台语言文件中的同键
+  → display.name
+  → id
+```
+
+`description` 同理。语言文件是可选的；没有它时直接显示 `display.name` / `display.description`。
+
+### 第 5 步：打包、投放、reload
+
+确认 `manifest.json` 在压缩包根目录，然后打包：
+
+**Windows PowerShell（在包目录内执行）：**
+
+```powershell
+Compress-Archive -Path .\* -DestinationPath ..\example_biplane.zip -Force
+```
+
+**macOS / Linux（在包目录内执行）：**
+
+```bash
+zip -r ../example_biplane.zip . -x '.*' -x '__MACOSX/*'
+```
+
+然后把 `example_biplane.zip` 放入服务端：
+
+```text
+config/flymetothemcoo/packs/example_biplane.zip
+```
+
+执行：
+
+```text
+/flymetothemcoo reload
+```
+
+看到以下日志即表示成功：
+
+```text
+event=pack.loaded pack=example_biplane.zip id=example_biplane:biplane type=AIR assets=4
+```
+
+进服后按 `V` 打开机库，应该能看到新载具。
+
+---
+
+## 4. 命名规则
+
+| 对象 | 规则 | 示例 |
+| :--- | :--- | :--- |
+| 压缩包文件名 | `^[a-z0-9_.-]+\.zip$` | `example_biplane.zip` |
+| `pack_id` | `^[a-z0-9_.-]+$`，≤ 64 字符 | `example_biplane` |
+| 定义 ID | `^[a-z0-9_.-]+:[a-z0-9_./-]+$`，≤ 128 字符 | `example_biplane:biplane` |
+| 定义 ID 的命名空间 | 必须等于 `manifest.pack_id` | `example_biplane:` |
+| 模型/纹理文件名 | `^[a-z0-9_.-]+$`，≤ 128 字符，必须小写 | `biplane.bbmodel` |
+| 语言文件名 | `<locale>.json`，locale 为 `^[a-z0-9_]+$` | `zh_cn.json` |
+
+禁止事项：
+
+- 命名空间不能是 `minecraft`。
+- 第三方包不能使用 `flymetothemcoo` 命名空间（平台保留）。
+- 不能使用大写字母、空格、中文文件名、反斜杠、`..`、绝对路径。
+- `vehicle_id` 不能以 `/` 开头或结尾，不能出现空路径段或 `//`。
+
+---
+
+## 5. 打包避坑与硬性安全上限
+
+### 5.1 最常见的三个错误
+
+1. **多套了一层父文件夹**
+   - 错误：`example_biplane.zip/example_biplane/manifest.json`
+   - 正确：`example_biplane.zip/manifest.json`
+2. **同时放了 `manifest.json` 和 `manifest.jsonc`**
+   - 会整包拒绝，错误码 `AMBIGUOUS_MANIFEST`。
+3. **同时放了 `vehicle.jsonc` 和 `vehicle.json`**
+   - `pack_format=1` 时，`manifest.entry` 指定哪个就读哪个，另一个只警告；
+   - 没有 `entry` 的旧包会整包拒绝 `AMBIGUOUS_ENTRY`。
+
+### 5.2 硬性安全上限（完全按实现）
+
+| 项目 | 上限 | 超限表现 |
+| :--- | ---: | :--- |
+| 单个 `.zip` 文件 | **16 MiB** | `ARCHIVE_TOO_LARGE` |
+| 解压后总字节 | **32 MiB** | `ARCHIVE_UNCOMPRESSED_TOO_LARGE` |
+| 单条目解压大小 | **8 MiB** | `ZIP_ENTRY_TOO_LARGE` / `PACK_FILE_TOO_LARGE` |
+| `manifest.json(c)` | **64 KiB** | `PACK_FILE_TOO_LARGE` |
+| `vehicle.json(c)` | **512 KiB** | `PACK_FILE_TOO_LARGE` |
+| 每个 `lang/*.json` | **64 KiB** | `PACK_FILE_TOO_LARGE` |
+| `.bbmodel` 文件 | **4 MiB** | `PACK_FILE_TOO_LARGE` |
+| 压缩包条目总数 | **64** | `ARCHIVE_TOO_MANY_ENTRIES` |
+| 路径深度 | **6** 段 | 路径校验失败 |
+| 单条目压缩比 | **200:1**（仅大于 64 KiB 的条目） | `COMPRESSION_RATIO_EXCEEDED` |
+| PNG 纹理宽高 | **2048 × 2048** | `texture_invalid` |
+| 模型总面数 | **2000** | `MODEL_TOO_MANY_FACES` |
+| 模型 elements | **512** | `MODEL_TOO_MANY_ELEMENTS` |
+| 模型骨骼 | **256** | `MODEL_TOO_MANY_BONES` |
+| 模型坐标绝对值 | **4096** | `MODEL_COORDINATE_OUT_OF_RANGE` |
+| manifest JSON 深度 | **8** | `JSON_DEPTH_EXCEEDED` |
+| vehicle JSON 深度 | **32** | `JSON_DEPTH_EXCEEDED` |
+
+其他安全规则：
+
+- 禁止 `.class`、`.jar`、`.js`、`.mjs`、`.cjs`、`.sh`、`.bat`、`.cmd`、`.ps1`、`.exe`、
+  `.dll`、`.so`、`.dylib`，以及任何 `META-INF/` 内容。
+- 禁止符号链接条目、加密条目、重复条目名（大小写不敏感）。
+- 禁止路径穿越、Windows 盘符、反斜杠、NUL 与控制字符。
+- 文件名必须在 zip 内保持唯一（大小写不敏感）。
+
+### 5.3 不要把这些塞进包
+
+- `.DS_Store`、`Thumbs.db`、`__MACOSX/`、编辑器备份文件；
+- 源工程文件（`.bbproj`）、分层文件、PSD；
+- 与模型无关的演示截图或大图；
+- 多个载具共用一个包。
+
+---
+
+## 6. 许可与版权
+
+- 每个包都**必须**在 `manifest.json` 声明 `author` 与 `license`。
+- 第三方载具包是独立的数据/资产作品，可以自行选择许可（如 `MIT`、`CC-BY-4.0`、
+  `GPL-3.0-only`、`All-Rights-Reserved`）。
+- 如果模型、纹理或动画来自 ImmersiveAircraft 或其修改版，必须保留 **GPL-3.0** 许可与
+  对 **Luke100000 / Immersive Aircraft** 的署名，并在包内附 `LICENSE` 或 `credits`。
+- 包内不得包含 Java 字节码或任何可执行内容。
+- 平台只校验声明是否存在与格式是否合法，不提供法律裁决；公开分发前请自行确认授权。
+
+---
+
+## 7. 下一步
+
+- 字段细节：[`manifest.json` 清单规范](Manifest-Reference)
+- 全部配置项：[`vehicle.jsonc` 完整配置字典](Vehicle-Config-Reference)
+- 模型与动画：[Blockbench 模型、纹理与动画](Model-and-Animation-Guide)
+- 手感调校与完整模板：[物理参数调校与示例模板](Physics-and-Examples)
+- 报错排查：[指令、热加载与常见问题](Commands-and-FAQ)
