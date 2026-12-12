@@ -5,12 +5,14 @@
 | 你要做的事 | 使用的接口 | 从哪里启用 |
 | :--- | :--- | :--- |
 | HUD、水平仪、离地高度 | `FlyMeApi.currentVehicleAttitude()`、`currentVehicleFlightParams()` | 收到遥测或参数后直接查询，无需注册飞控 |
-| 由玩家为每架载具选择是否启用飞控 | `FlightSimControlProvider` | 机库仓库页的「模拟飞行」开关 |
+| 驾驶状态、功率、耐久、燃料与告警 | `FlyMeApi.currentVehicleStatus()`、`vehicleStatus(instanceId)` | API 1.2，仅本地驾驶员，无需注册飞控 |
+| 替换五行数值面板 | `FlyMeApi.setVehicleHudPanelVisible(false)` | API 1.2，解除隐藏时传入 `true` |
+| 普通飞控 | `FlightSimControlProvider` | API 1.2 默认采样，未接管时返回 `false` |
 | 用附属自己的开关接管、让出飞控 | `IndependentFlightSimControlProvider` | API 1.1 的 `isActive(context)` 和 `onControlLost()` |
 | 分别控制偏航、俯仰、横滚 | `FlyMeApi.currentControlCapabilities()`、`AdvancedVehicleInputSink.setAxes(...)` | API 1.1 的两类 Provider 都可在采样时检查能力 |
 | 临时跟随机体、释放后恢复玩家设置 | `FlyMeApi.requestCameraOverride(...)`、`CameraOverrideHandle.close()` | API 1.1，在当前实例的 `sample(...)` 中申请 |
 
-刚接入的附属可以先看下方的依赖配置。需要独立三轴、接管优先级或镜头跟随的开发者，可直接查看[飞行附属开发指南 · API 1.1](Flight-Control-API)中的完整 Java 示例和各飞行剖面的输入约定。
+刚接入的附属可以先看下方的依赖配置。需要驾驶状态、飞行包线、HUD 替换、独立三轴或镜头跟随的开发者，可直接查看[飞行附属开发指南 · API 1.2](Flight-Control-API)中的完整 Java 示例和各飞行剖面的输入约定。
 
 ### 接入边界
 
@@ -28,16 +30,16 @@
 
 ```groovy
 dependencies {
-    compileOnly files("libs/flymetothemcoo-api-26.36.68+26.2.jar")
+    compileOnly files("libs/flymetothemcoo-api-26.37.68+26.2.jar")
 }
 ```
 
-若附属必须使用 API 1.1，在 `fabric.mod.json` 已有的 `depends` 中合并下面的版本约束。
+若附属必须使用 API 1.2，在 `fabric.mod.json` 已有的 `depends` 中合并下面的版本约束。
 
 ```json
 {
   "depends": {
-    "flymetothemcoo": ">=26.36.68+26.2"
+    "flymetothemcoo": ">=26.37.68+26.2"
   }
 }
 ```
@@ -46,14 +48,14 @@ dependencies {
 
 1. 客户端入口先用 `FabricLoader.getInstance().isModLoaded("flymetothemcoo")` 检查主 Mod。在此之前避免在入口类的字段、方法签名和静态初始化中引用 API 类型。
 2. 确认已安装后再进入只调用 1.0 接口的适配类，用 `FlyMeApi.apiVersion()` 判断运行时版本。`API_VERSION` 常量可能被编译器内联。
-3. 仅在确认支持 1.1 后加载引用新类型的类。运行在 1.0 时可继续读取姿态、使用基础飞控或跳过新功能。
+3. 确认支持 1.2 后再加载引用 `VehicleStatus` 等新类型的代码。运行在 1.0 或 1.1 时保留原仪表功能，跳过 1.2 调用。
 
 ### 2.3 环境与 API 版本矩阵
 
 | 组件 | 最低要求 | 说明 |
 | :--- | :--- | :--- |
-| Fly Me to the Mcoo | `26.33.63+26.2` 起有独立 API，1.1 需要 `26.36.68+26.2` 起的客户端 | 独立三轴需服务端也支持，运行时以协商结果为准 |
-| `flymetothemcoo-api` | 当前 `1.1` | 兼容使用 1.0 编译的 HUD 与普通飞控 |
+| Fly Me to the Mcoo | `26.33.63+26.2` 起有独立 API，`26.36.68+26.2` 引入 1.1，`26.37.68+26.2` 引入 1.2 | 驾驶状态、飞行包线和独立三轴还要求服务端支持对应通道 |
+| `flymetothemcoo-api` | 当前 `1.2` | 保留 1.0、1.1 的公开签名，普通飞控的激活条件有变化 |
 | Minecraft Java Edition | `26.2` | 单一目标版本 |
 | Fabric Loader | `>= 0.19.3` | 客户端与服务端一致 |
 | Fabric API | `>= 0.161.0+26.2` | 网络 / 事件 / 命令 / HUD |
@@ -62,9 +64,10 @@ dependencies {
 
 ### 2.4 稳定性与 ABI 兼容承诺
 
-- `FlyMeApi.apiVersion()` 当前返回 `"1.1"`。它表示客户端加载的 API 版本。独立三轴是否可用还要看当前载具的 `FlightControlCapabilities.independentAxes()`。
-- **从 1.0 升级**时，旧 `sample(...)`、`VehicleInputSink.set(...)` 和姿态查询可以原样保留。想继续用实例开关但增加横滚，可在 `sample(...)` 内判断 `sink instanceof AdvancedVehicleInputSink`，支持时调用 `setAxes(...)`。需要附属自行启停时再实现 `IndependentFlightSimControlProvider`。
-- 以下既有符号在 `1.x` 周期内冻结包名、类名、方法签名与语义：
+- `FlyMeApi.apiVersion()` 当前返回 `"1.2"`。它表示客户端加载的 API 版本。独立三轴是否可用还要看当前载具的 `FlightControlCapabilities.independentAxes()`。
+- **从 1.0 或 1.1 升级**时，普通 Provider 无需再开实例开关。请让 `sample(...)` 在附属关闭、自动驾驶断开或当前剖面不适用时返回 `false`。仅靠旧开关限制启用范围的附属应先补上自身启停逻辑。
+- 只需基础轴可继续用 `set(...)`。要使用独立横滚，可在 `sample(...)` 内判断 `sink instanceof AdvancedVehicleInputSink`，支持时调用 `setAxes(...)`。需要优先级和失去控制回调时可实现 `IndependentFlightSimControlProvider`。
+- 1.x 保留以下既有符号和调用签名。飞控的调度条件见上面的升级说明。
   - `dev.flymetothemcoo.api.FlyMeApi`
   - `dev.flymetothemcoo.api.FlightSimControlProvider#sample`
   - `dev.flymetothemcoo.api.FlightSimContext`（`record` 组件列表冻结，绝不破坏 canonical constructor）
@@ -84,7 +87,9 @@ dependencies {
 | 姿态 `Optional<VehicleAttitude>` | `currentVehicleAttitude()` | `vehicleAttitude(instanceId)` |
 | 飞行参数 `Optional<VehicleFlightParams>` | `currentVehicleFlightParams()` | `vehicleFlightParams(instanceId)` |
 
-这些查询与「模拟飞行」开关独立。姿态包含普通转弯产生的自动压坡。尚未收到数据、失去追踪、断线或在专用服务端调用时，查询可返回 `Optional.empty()`。下机后本地驾驶查询为空，按 ID 查询仍取决于客户端是否追踪该实例。
+这些查询独立于飞控接管。姿态包含普通转弯产生的自动压坡。未收到数据、失去追踪、断线或在专用服务端调用时，查询可返回 `Optional.empty()`。下机后本地驾驶查询为空，按 ID 查询公开姿态和参数仍取决于客户端是否追踪该实例。
+
+API 1.2 的 `currentVehicleStatus()` 与 `vehicleStatus(instanceId)` 只返回本机驾驶实例的状态。新服把状态和遥测绑定到同一实例和服务端 tick，旧服返回空。状态字段、独立面板控制和 `PilotOverlay` 示例见[飞行附属开发指南](Flight-Control-API)。
 
 ### 3.1 `VehicleAttitude` 字段与坐标系约定
 
@@ -116,7 +121,13 @@ dependencies {
 | `rollFactor()` | `float` | 普通飞控满侧向输入的自动压坡角（度）。独立三轴的满杆横滚速率用 `FlightControlCapabilities.rollRate()` 查询 |
 | `mass()` | `float` | 质量系数（影响风扰与惯性） |
 | `groundY()` | `double` | 客户端在载具正下方最多 **256 格**内探测到的最高固体碰撞顶面 Y 坐标；无地面/未加载时为 `Double.NaN` |
-| `agl()` | `double` | 离地高度 `vehicleY - groundY`；未知时为 `Double.NaN` |
+| `agl()` | `double` | 离地高度 `vehicleY - groundY`，未知时为 `Double.NaN` |
+| `stallSpeed()`、`maxSpeed()` | `float` | 固定翼包可选的失速告警参考值与平台空速上限，单位 m/s |
+| `maxAltitude()` | `double` | 绝对世界 Y 上限，单位为格 |
+| `maxPitch()`、`maxRoll()` | `float` | 普通模式最大俯仰与自动压坡幅度，单位为度。独立三轴限制另查 `FlightControlCapabilities` |
+| `collisionSafeSpeed()`、`groundTaxiSpeed()` | `float` | 碰撞安全速度与配置的地面滑行速度，单位 m/s |
+
+上述新增包线字段以 `NaN` 表示未知值。速度与姿态快照中的格/tick 比较时，注意单位换算。
 
 > 物理参数通过独立的 `flymetothemcoo:v4/proxy_flight_params` 通道在代理出现时随配置同步一次（`ServerPlayNetworking.canSend` 门控）。若客户端连接的是更早版本的服务端，`currentVehicleFlightParams()` 会安全返回 `Optional.empty()`，不影响其他功能。
 > `groundY()` 与 `agl()` 是客户端本地地形探测值，不产生额外服务端网络流量。
@@ -167,7 +178,7 @@ public final class ExampleHudBridge {
 
 ### 4.1 普通飞控示例
 
-在 Fabric 客户端入口检查主 Mod，再加载引用 API 的内部类。以下例子沿用 1.0 的接口，玩家在机库为单架载具开启「模拟飞行」后，飞控在空中按当前俯仰角给出修正输入，接地时让出控制。请按自己的包名配置客户端入口。
+在 Fabric 客户端入口检查主 Mod，再加载引用 API 的内部类。以下例子沿用 1.0 的签名，默认关闭。附属按键可调用 `setEngaged(true)` 接通俯仰修正，在接地或手动关闭时让出本次输入。请按自己的包名配置客户端入口。
 
 ```java
 import dev.flymetothemcoo.api.FlightSimContext;
@@ -186,6 +197,12 @@ public final class MyFlightAddonClient implements ClientModInitializer {
         }
     }
 
+    private static boolean engaged;
+
+    public static void setEngaged(boolean value) {
+        engaged = value;
+    }
+
     private static final class Bridge {
         private static final FlightSimControlProvider PROVIDER = Bridge::sample;
 
@@ -195,7 +212,7 @@ public final class MyFlightAddonClient implements ClientModInitializer {
         }
 
         private static boolean sample(FlightSimContext ctx, VehicleInputSink sink) {
-            if (ctx.onGround()) return false;
+            if (!engaged || ctx.onGround()) return false;
             float pitch = Math.clamp(-ctx.pitch() * 0.05f, -1f, 1f);
             sink.set(0f, 0f, pitch, false);
             return true;
@@ -222,9 +239,9 @@ public final class MyFlightAddonClient implements ClientModInitializer {
 ### 4.3 采样顺序与生命周期
 
 1. 通过握手、本地玩家驾驶允许接管的 `AIR` 载具后，平台在客户端主线程采样。每个客户端 tick 至多发送一帧，通常为 20 Hz。请勿保存 Sink、跨线程写入或在回调中执行阻塞操作。
-2. 有有效剖面和近期遥测时，先按注册顺序询问自主 Provider 的 `isActive(context)`。随后才尝试该实例开启「模拟飞行」的普通 Provider。仅安装自主 Provider 不会多出机库开关。
+2. 收到有效遥测后先尝试具有真实剖面且 `isActive(context)` 为真的自主 Provider，随后尝试普通 Provider。各组按注册顺序采样。机库不再按实例启用飞控。
 3. 首个**返回 `true` 且写入有效输入**的 Provider 获得该 tick 的控制权。多次写入以最后一次为准。返回 `false`、未写入、输入无效或回调抛出异常时，平台丢弃该次输入和新申请的镜头，继续尝试下一位。全部未接管时回到原生键鼠。
-4. 已接管的自主 Provider 失去控制时，平台释放镜头，再调用一次 `onControlLost()`。可在这里清空积分器、摇杆状态等。关闭实例开关只影响普通飞控，姿态查询继续可用。
+4. 已接管的自主 Provider 失去控制时，平台释放镜头，再调用一次 `onControlLost()`。可在这里清空积分器、摇杆状态等。关闭飞控后仍可读取姿态与驾驶状态。
 
 注册与注销可跨线程调用，注册跨断线保留。重复注册同一个对象不会重复采样。需要注销时，向 `FlyMeApi.unregisterFlightSimProvider(provider)` 传入原对象。附属只提交输入，平台负责协商和发送 `v4/control` 或 `v4/control_axes`。两者共享序号和服务端限频，附属无需自行发包。
 
@@ -248,16 +265,16 @@ public final class MyFlightAddonClient implements ClientModInitializer {
 
 ### 5.2 联调顺序
 
-1. **只读查询**。先关闭所有飞控。驾驶时左右转弯，检查 `roll()` 和 `agl()`，确认读取不依赖实例开关。
-2. **普通飞控**。只注册上面的普通 Provider。打开对应实例的「模拟飞行」开关，确认离地后有修正输入，接地时恢复键鼠。
-3. **自主飞控**。用支持三轴的 `AIRPLANE` 测试 `DemoControls`。关掉实例开关，打开附属开关，确认三轴和临时镜头生效。让自主飞控返回 `false`，分别验证普通飞控开、关时的回退结果。
+1. **只读查询**。先关闭所有飞控。驾驶时检查 `roll()`、`agl()` 和 `currentVehicleStatus()`，确认新服上的仪表读数与五行 HUD 一致。
+2. **普通飞控**。只注册上面的普通 Provider。调用 `setEngaged(true)`，确认离地后有修正输入，关闭或接地时恢复键鼠。
+3. **自主飞控**。用支持三轴的 `AIRPLANE` 测试 `DemoControls`，打开附属开关，确认三轴和临时镜头生效。让自主飞控返回 `false`，分别验证普通飞控开、关时的回退结果。
 4. **清理与兼容**。下机、换车或断线时检查 `onControlLost()` 次数和镜头恢复。连接只支持基础输入的服务器，确认附属能放弃三轴并保留原生操作。
 
 ### 5.3 常见问题
 
 | 现象 | 排查方向 |
 | :--- | :--- |
-| 看不到「模拟飞行」开关 | 仅自主飞控时属于预期行为。普通飞控请检查是否选中了 `AIR` 实例，以及客户端是否已注册普通 Provider。`registeredFlightSimProviderCount()` 统计两类 Provider 的总数 |
+| 看不到「模拟飞行」开关 | API 1.2 已移除逐架开关。检查 `registeredFlightSimProviderCount()`、载具包权限、遥测和附属启停条件 |
 | `currentControlCapabilities()` 为空 | 检查握手、本地驾驶状态、`flight_simulator.supported`、飞行参数和遥测。超过 10 个客户端 tick 未收到遥测会停止自主接管 |
 | 有能力信息但 `independentAxes()` 为 `false` | 检查两端版本、独立三轴通道、飞行剖面和角速度参数。此时各速率与角度上限为零，参考[剖面与输入约定](Flight-Control-API) |
 | `currentVehicleAttitude()` 为空 | 检查本地是否正在驾驶受管载具，以及是否已收到首帧遥测 |

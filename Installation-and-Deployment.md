@@ -40,7 +40,7 @@ Vehicle definitions reloaded: 2 definition(s), 8 pack asset(s), 0 removed, 0 err
 发布产物不带 `-standalone` 后缀，例如：
 
 ```text
-flymetothemcoo-26.36.68+26.2.jar
+flymetothemcoo-26.37.68+26.2.jar
 ```
 
 Releases 页面通常还会附带两个开源示例载具包：`biplane.zip`（双翼机，AIR）与
@@ -85,7 +85,8 @@ Releases 页面通常还会附带两个开源示例载具包：`biplane.zip`（�
 ### 2.3 从旧版升级
 
 - 从 `26.35.68+26.2` 起，客户端本地指令使用 `/fmtm`，服务端管理员仍使用 `/flymetothemcoo`。请同步更新聊天宏和快捷指令，见[指令速查](Commands-and-FAQ)。
-- 使用[独立三轴飞控](Flight-Control-API)时，建议把客户端和服务端的主 Mod 都升级到 `26.36.68+26.2` 或以上。主 Mod 已内嵌 API，玩家无需另装 `flymetothemcoo-api`。旧版服务端未协商三轴通道时仍可使用基础操控。
+- [API 1.2 飞控与 HUD](Flight-Control-API) 建议客户端和服务端都升级至 `26.37.68+26.2` 或以上。主 Mod 已内嵌 API，玩家无需另装 `flymetothemcoo-api`。旧服务器保留原 HUD 和基础操控，不提供新的驾驶状态与包线数据。
+- 升级客户端后，机库不再提供逐实例飞控开关。旧附属若始终提交输入，可能一上机就接管。请先检查附属的启停设置。
 
 ---
 

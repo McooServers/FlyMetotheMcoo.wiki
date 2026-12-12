@@ -3,7 +3,7 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本 **26.36.68+26.2** · [飞控 API 1.1](Flight-Control-API) · [指令速查](Commands-and-FAQ)
+- 当前版本 **26.37.68+26.2** · [飞控 API 1.2](Flight-Control-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.161.0+26.2**
@@ -42,7 +42,7 @@
 ### 我是模组开发者
 
 1. [模组开发者接入指南](Mod-Developer-Guide) — 引入独立的 `flymetothemcoo-api`，读取姿态与飞行参数，注册普通飞控，迁移已有 1.0 附属。
-2. [飞行附属开发指南 · API 1.1](Flight-Control-API) — 用自己的开关接管飞行，查询可用能力，分别控制偏航、俯仰、横滚，临时接管镜头。
+2. [飞行附属开发指南 · API 1.2](Flight-Control-API) — 读取驾驶状态和包线，替换数值面板，按需接管飞控与镜头。
 3. [载具配置字典](Vehicle-Config-Reference) — 查看 `flight_simulator.supported` 和飞行剖面，为附属准备测试载具。
 
 ---
@@ -59,13 +59,14 @@
 | [Blockbench 模型、纹理与动画](Model-and-Animation-Guide) | 格式版本、模型规范、29 个动画变量、灯光与螺旋桨模糊盘 |
 | [物理参数调校与示例模板](Physics-and-Examples) | 33 个物理键、飞行剖面对比、双翼机/竹跃机/直升机模板 |
 | [模组开发者接入指南](Mod-Developer-Guide) | 独立 `flymetothemcoo-api`、实时姿态与飞行参数查询、飞控 Provider 接入与联调 |
-| [飞行附属开发指南 · API 1.1](Flight-Control-API) | 自主飞控、独立三轴、镜头跟随、Java 示例与旧服兼容 |
+| [飞行附属开发指南 · API 1.2](Flight-Control-API) | 驾驶状态、飞行包线、HUD、独立三轴、临时镜头与 Java 示例 |
 | [指令、热加载与常见问题](Commands-and-FAQ) | 玩家 `/fmtm`、管理员 `/flymetothemcoo`、定义 ID 与实例 UUID、热加载排错 |
 
 ---
 
 ## 近期亮点
 
+- **`26.37.68+26.2` · [飞控 API 1.2](Flight-Control-API)** 普通飞控默认参与采样，玩家在附属内控制启停，机库取消逐架「模拟飞行」开关。仪表可读取目标功率、实际功率、燃料、耐久和飞行包线，隐藏五行数值时保留告警与鼠标准星。
 - **`26.36.68+26.2` · [飞控 API 1.1](Flight-Control-API)** 支持附属自主启停、查询当前载具能力和临时接管镜头。固定翼可连续横滚，旋翼机和直升机可分别控制三轴。旧版 HUD 和普通飞控仍能使用原有接口。
 - **`26.35.68+26.2` · [玩家和管理指令分开](Commands-and-FAQ)** 客户端改用 `/fmtm garage`、`/fmtm mouseflight` 和 `/fmtm hud topleft` 等本地指令。管理员可直接执行 `/flymetothemcoo give Steve example_biplane:biplane`，支持 `Tab` 补全定义 ID，带命名空间的 ID 无需引号。
 - **直升机大倾角/惯性手感与 55 m/s 平台极速保护**：`HELICOPTER` 剖面现支持速度绑定动态俯仰

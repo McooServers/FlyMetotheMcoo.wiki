@@ -432,8 +432,7 @@ unifiedH  = top - bottom
 
 `AIR` 载具默认允许接管。设为 `false` 后，普通飞控和自主飞控都无法接管，仅读取姿态的 HUD 仍可工作。`GROUND` 不启用飞控。已有载具包无需新增三轴开关。
 
-- **普通飞控**使用机库仓库页的「模拟飞行」开关，按实例保存。客户端支持注册普通 `FlightSimControlProvider` 的附属，也保留对 `elytra_flight_simulator` 的识别。
-- **自主飞控**由 `IndependentFlightSimControlProvider.isActive(...)` 控制，单独安装时不会多出机库开关。两种飞控同时启用时，平台先尝试自主飞控。
+API 1.2 起取消机库逐实例开关。已通过握手、正在驾驶且有新鲜遥测时，平台先尝试启用的自主飞控，再尝试普通飞控。各附属自行决定是否接管，全部让出时同一 tick 恢复原生输入。关闭 `supported` 后仍可读取仪表。
 
 独立三轴还要求客户端与服务端协商成功，剖面为 `AIRPLANE`、`HELICOPTER` 或 `ROTORCRAFT`，且 `yawSpeed`、`pitchSpeed`、`rollFactor` 均为有限正数。`AIRSHIP` 和 `QUADCOPTER` 保持基础输入。详见[飞行附属开发指南](Flight-Control-API)。
 
@@ -593,6 +592,7 @@ FUEL_SYSTEM_INCOMPLETE
 | `max_health` | float | `100.0` | `1.0`–`100000.0` | 满耐久 |
 | `min_durability` | float | `1.0` | `0.0`–`max_health` | 耐久下限；到达后停机但可维修 |
 | `allowed_dimensions` | string / array | `["minecraft:overworld"]` | 1+ 个合法维度 | 允许召唤的维度 |
+| `stall_speed` | float | 不提供 | `(0, 55]` m/s | 仅固定翼可声明的失速告警参考速度。仅供仪表使用，未配置时 `stallSpeed()` 返回 `NaN` |
 | `collision_safe_speed` | float | `5.0` | `>= 0`（格/秒） | 不扣耐久的安全撞击速度 |
 | `collision_damage_scale` | float | `3.0` | `>= 0` | 超过安全速度后每超 1 格/秒的伤害基数 |
 
