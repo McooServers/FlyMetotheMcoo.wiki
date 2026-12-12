@@ -1,72 +1,71 @@
 # 指令、热加载与常见问题
 
-本页是速查表：所有真实存在的指令、热加载日志怎么看，以及最常遇到的问题。
+从 `26.35.68+26.2` 起，玩家在本地用 `/fmtm`，管理员在服务端继续用 `/flymetothemcoo`。安装客户端 Mod 后，管理员也可以在聊天框里直接执行管理指令。
+
+> **升级时请检查快捷指令和宏。** 把 `garage`、`mouseflight`、`hud` 的前缀改为 `/fmtm`。客户端不再注册旧前缀的别名。服务器脚本里的 `reload`、`list`、`give`、`remove`、`summon`、`store` 保持原样。
 
 ---
 
 ## 1. 玩家指令
 
-这些是**客户端本地指令**，由客户端 Mod 注册，不需要服务器权限：
+客户端安装本 Mod 后即可使用，无需 OP 权限。纯原版客户端没有这些指令。
 
 | 指令 | 说明 |
 | :--- | :--- |
-| `/flymetothemcoo garage` | 打开机库；需要客户端安装 HiOre |
-| `/flymetothemcoo mouseflight` | 切换鼠标飞行 |
-| `/flymetothemcoo mouseflight on` | 开启鼠标飞行 |
-| `/flymetothemcoo mouseflight off` | 关闭鼠标飞行 |
-| `/flymetothemcoo mouseflight toggle` | 切换 |
-| `/flymetothemcoo hud topleft` | HUD 移到左上 |
-| `/flymetothemcoo hud topright` | HUD 移到右上 |
-| `/flymetothemcoo hud bottomleft` | HUD 移到左下 |
-| `/flymetothemcoo hud bottomright` | HUD 移到右下（默认） |
-| `/flymetothemcoo hud off` | 隐藏 HUD |
+| `/fmtm garage` | 打开机库，等同于默认键 `V`，需要客户端安装 HiOre |
+| `/fmtm mouseflight` | 驾驶时切换鼠标飞行，等同于 `/fmtm mouseflight toggle` |
+| `/fmtm mouseflight on` | 开启鼠标飞行 |
+| `/fmtm mouseflight off` | 关闭鼠标飞行 |
+| `/fmtm mouseflight toggle` | 切换鼠标飞行 |
+| `/fmtm hud topleft` | HUD 移到左上 |
+| `/fmtm hud topright` | HUD 移到右上 |
+| `/fmtm hud bottomleft` | HUD 移到左下 |
+| `/fmtm hud bottomright` | HUD 移到右下（默认） |
+| `/fmtm hud off` | 隐藏 HUD，重新指定任一角落即可显示 |
 
-纯原版客户端没有这些指令，因为客户端 Mod 不存在。
+飞控附属临时接管镜头时，鼠标飞行会暂停。驾驶期间仍可用 `M` 或 `/fmtm mouseflight` 改变开关，镜头交还后按最新选择生效。
 
 ---
 
 ## 2. 管理员指令
 
-以下指令注册在服务端 `/flymetothemcoo` 下，整棵子命令树要求 **OP Level 2**
-（`Commands.LEVEL_MODERATORS`）：
+服务端管理指令需要 **OP 等级 2** 或更高权限。下表用游戏内写法，服务器控制台输入时去掉开头的 `/`。`<玩家>` 指一名在线玩家。
 
 | 指令 | 说明 |
 | :--- | :--- |
 | `/flymetothemcoo reload` | 重新扫描并热加载载具包 |
 | `/flymetothemcoo list` | 列出当前已加载的定义（ID、类型、显示名、研发/制造/维修数量、拥有上限） |
 | `/flymetothemcoo list <玩家>` | 查看该玩家的解锁、收藏与所有实例（状态、耐久、燃料、开关、统计） |
-| `/flymetothemcoo give <玩家> <定义ID>` | 为玩家解锁并发放一个实例（初始 `STORED`，燃料为满） |
+| `/flymetothemcoo give <玩家> <定义ID>` | 解锁并发放一个已收纳的实例，启用燃料时加满，受拥有上限限制 |
 | `/flymetothemcoo remove <玩家> <实例UUID>` | 删除指定实例；若已召唤则同时移除代理实体 |
 | `/flymetothemcoo summon <玩家> <实例UUID>` | 为玩家召唤指定实例 |
 | `/flymetothemcoo store <玩家>` | 收纳该玩家当前 ACTIVE 实例 |
 | `/flymetothemcoo store <玩家> <实例UUID>` | 收纳指定实例 |
 
-### 2.1 `give` 的定义 ID
+### 2.1 发放载具用定义 ID
 
-推荐写完整命名空间：
+先列出服务端已加载的定义。假设列表里有 `example_biplane:biplane`，可以按下面的顺序给在线玩家 `Steve` 发放一架双翼机。
 
 ```text
+/flymetothemcoo list
 /flymetothemcoo give Steve example_biplane:biplane
-```
-
-如果省略命名空间，平台会补成 `flymetothemcoo:<输入>`：
-
-```text
-/flymetothemcoo give Steve biplane
-→ flymetothemcoo:biplane
-```
-
-第三方包的定义不在 `flymetothemcoo` 命名空间下，所以**必须写完整 ID**。
-
-### 2.2 实例 UUID 从哪里来
-
-先执行：
-
-```text
 /flymetothemcoo list Steve
 ```
 
-输出中的 `instance=<UUID>` 就是可用 ID。
+- 输入 `/flymetothemcoo give Steve`，再敲一个空格并按 `Tab`，可从当前已加载的定义中补全 ID。游戏内给自己发放时可以把 `Steve` 换成 `@s`。
+- 含 `:` 的完整 ID 可以直接输入。省略命名空间时只会补上 `flymetothemcoo:`，因此 `biplane` 会解析为 `flymetothemcoo:biplane`，找不到示例包的定义。
+- `give` 的定义 ID 和 `summon`、`store`、`remove` 的实例 UUID 都可以裸写，也兼容成对的单引号或双引号。只需把 ID 放在命令末尾。
+
+### 2.2 召唤、收纳和删除用实例 UUID
+
+同一种定义可以造出多架载具。复制 `give` 成功消息括号中的 UUID，或从 `/flymetothemcoo list Steve` 的目标行复制 `instance=` 后面的值。把下面的 `<实例UUID>` 整段替换掉，去掉尖括号。
+
+```text
+/flymetothemcoo summon Steve <实例UUID>
+/flymetothemcoo store Steve
+```
+
+`store Steve` 收纳 Steve 当前已召唤的载具，也可指定它的 UUID。**`remove` 会删除该实例**，只想暂时收回载具请用 `store`。
 
 ### 2.3 管理员操作也会写审计日志
 
@@ -286,8 +285,7 @@ config/flymetothemcoo/cache/<serverCacheKey>/
 
 ### 4.18 HUD 默认在哪？
 
-默认右下角。可用 `/flymetothemcoo hud ...` 或机库「设置 → 显示 → HUD 四角位置」修改，
-也可以完全关闭。
+默认右下角。用 `/fmtm hud topleft` 移到左上角，`/fmtm hud off` 隐藏，`/fmtm hud bottomright` 恢复到右下角。也可以在机库「设置 → 显示 → HUD 四角位置」修改。
 
 即使关闭角落数值 HUD，低燃料/低耐久阈值触发时屏幕顶部仍会显示脉冲告警横幅（低燃料琥珀黄、
 低耐久赤红，带剩余百分比）；可在机库仓库页按实例关闭对应告警开关。
@@ -379,3 +377,11 @@ config/flymetothemcoo/cache/<serverCacheKey>/
 - 有驾驶员时目标油门才会从 0 升到 100%，升速由 `helicopterSpinUpSeconds` 控制；
 - 下机后目标油门归零，旋翼与循环音效会**逐步**停转，不是瞬间停止；
 - 若 `helicopterAutoThrottle = 0`，油门完全由 `Space` / `Left Shift` 手动控制，不会自动升降。
+
+### 4.30 执行管理命令时出现 `Syntax exception for client-sided command`？
+
+旧版客户端会在本地拦截同名管理命令。将客户端更新到 `26.35.68+26.2` 或更高版本，重新进服后用 `/flymetothemcoo list` 验证。若没有补全，先确认服务端已安装本 Mod 且自己拥有 OP 等级 2。若只有带 `:` 的定义 ID 解析失败，请同时检查服务端版本。
+
+### 4.31 安装了飞控附属，为什么没看到「模拟飞行」开关？
+
+普通飞控使用机库中每架载具的开关。API 1.1 的自主飞控使用附属自己的开关，单独安装时无需在机库里再开一次。两种飞控都要求正在驾驶允许接管的 `AIR` 载具。若附属需要独立横滚，请同时检查客户端、服务端版本和飞行剖面，详见[飞行附属开发指南](Flight-Control-API)。

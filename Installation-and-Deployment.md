@@ -40,7 +40,7 @@ Vehicle definitions reloaded: 2 definition(s), 8 pack asset(s), 0 removed, 0 err
 发布产物不带 `-standalone` 后缀，例如：
 
 ```text
-flymetothemcoo-26.31.63+26.2.jar
+flymetothemcoo-26.36.68+26.2.jar
 ```
 
 Releases 页面通常还会附带两个开源示例载具包：`biplane.zip`（双翼机，AIR）与
@@ -74,13 +74,18 @@ Releases 页面通常还会附带两个开源示例载具包：`biplane.zip`（�
 2. 把 Fabric API、本 Mod、`hiore-<version>.jar`（>= 26.53.62+26.2）放入 `mods/`。
 3. 启动游戏，进入服务器。
 4. 首次进入时会自动进行协议 v4 握手并同步服务端资产；无需手动下载载具包。
-5. 按 `V` 或执行 `/flymetothemcoo garage` 打开机库。
+5. 按 `V` 或执行 `/fmtm garage` 打开机库。
 
 如果缺少 HiOre：
 
 - 世界中的载具模型仍会正常渲染；
 - 驾驶、相机、HUD 仍可使用；
 - 打开机库时会收到一次安装提示，而不是崩溃或整帧渲染异常。
+
+### 2.3 从旧版升级
+
+- 从 `26.35.68+26.2` 起，客户端本地指令使用 `/fmtm`，服务端管理员仍使用 `/flymetothemcoo`。请同步更新聊天宏和快捷指令，见[指令速查](Commands-and-FAQ)。
+- 使用[独立三轴飞控](Flight-Control-API)时，建议把客户端和服务端的主 Mod 都升级到 `26.36.68+26.2` 或以上。主 Mod 已内嵌 API，玩家无需另装 `flymetothemcoo-api`。旧版服务端未协商三轴通道时仍可使用基础操控。
 
 ---
 

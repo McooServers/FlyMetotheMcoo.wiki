@@ -3,7 +3,7 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本：**26.35.67+26.2**
+- 当前版本 **26.36.68+26.2** · [飞控 API 1.1](Flight-Control-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.161.0+26.2**
@@ -20,7 +20,7 @@
 ### 我是玩家
 
 1. [安装与部署指南](Installation-and-Deployment) — 装好客户端，进服。
-2. [游玩与操控指南](Controls-and-Gameplay) — 解锁、制造、召唤、驾驶、加注与维修。
+2. [游玩与操控指南](Controls-and-Gameplay) — 按 `V` 或用 `/fmtm garage` 打开机库，学习制造、驾驶与维护。
 3. [指令、热加载与常见问题](Commands-and-FAQ) — 按键不对、机库打不开、载具召唤失败时先看这里。
 
 ### 我是服主
@@ -41,11 +41,9 @@
 
 ### 我是模组开发者
 
-想为 Fly Me to the Mcoo 制作 HUD、仪表盘、飞行模拟器或自动驾驶附属 Mod：
-
-1. [模组开发者接入指南](Mod-Developer-Guide) — 引入独立纯 Java `flymetothemcoo-api`（`api 1.0`，GPL-3.0-only）、读取载具实时姿态与飞行参数、注册 `FlightSimControlProvider`、Camera 真实 Roll 同步与联调排错。
-2. [安装与部署指南](Installation-and-Deployment) — 核对 Fabric API / HiOre 最低版本与纯客户端软兼容环境。
-3. [载具包快速入门](Vehicle-Pack-Quickstart) — 准备本地测试用的最小 `flight_simulator.supported = true` 载具包。
+1. [模组开发者接入指南](Mod-Developer-Guide) — 引入独立的 `flymetothemcoo-api`，读取姿态与飞行参数，注册普通飞控，迁移已有 1.0 附属。
+2. [飞行附属开发指南 · API 1.1](Flight-Control-API) — 用自己的开关接管飞行，查询可用能力，分别控制偏航、俯仰、横滚，临时接管镜头。
+3. [载具配置字典](Vehicle-Config-Reference) — 查看 `flight_simulator.supported` 和飞行剖面，为附属准备测试载具。
 
 ---
 
@@ -54,19 +52,22 @@
 | 页面 | 内容 |
 | :--- | :--- |
 | [安装与部署指南](Installation-and-Deployment) | 三端安装、热加载、多包管理、客户端缓存原理 |
-| [游玩与操控指南](Controls-and-Gameplay) | 经济流程、12 个按键、舱门/起落架/灯光、燃料、耐久、维度与 HUD |
+| [游玩与操控指南](Controls-and-Gameplay) | 经济流程、键位、飞控附属、舱门/起落架/灯光、燃料、耐久、维度与 HUD |
 | [载具包快速入门](Vehicle-Pack-Quickstart) | 从零制作一个 `.zip` 载具包（含灯光与音频资产） |
 | [`manifest.json` 清单规范](Manifest-Reference) | 清单字段、错误码、完整示例 |
 | [`vehicle.jsonc` 完整配置字典](Vehicle-Config-Reference) | 全部配置区块，含 `actuators`、`sound`、`render` 与 `physics` |
 | [Blockbench 模型、纹理与动画](Model-and-Animation-Guide) | 格式版本、模型规范、29 个动画变量、灯光与螺旋桨模糊盘 |
 | [物理参数调校与示例模板](Physics-and-Examples) | 33 个物理键、飞行剖面对比、双翼机/竹跃机/直升机模板 |
 | [模组开发者接入指南](Mod-Developer-Guide) | 独立 `flymetothemcoo-api`、实时姿态与飞行参数查询、飞控 Provider 接入与联调 |
-| [指令、热加载与常见问题](Commands-and-FAQ) | 玩家/管理员指令、日志、FAQ |
+| [飞行附属开发指南 · API 1.1](Flight-Control-API) | 自主飞控、独立三轴、镜头跟随、Java 示例与旧服兼容 |
+| [指令、热加载与常见问题](Commands-and-FAQ) | 玩家 `/fmtm`、管理员 `/flymetothemcoo`、定义 ID 与实例 UUID、热加载排错 |
 
 ---
 
 ## 近期亮点
 
+- **`26.36.68+26.2` · [飞控 API 1.1](Flight-Control-API)** 支持附属自主启停、查询当前载具能力和临时接管镜头。固定翼可连续横滚，旋翼机和直升机可分别控制三轴。旧版 HUD 和普通飞控仍能使用原有接口。
+- **`26.35.68+26.2` · [玩家和管理指令分开](Commands-and-FAQ)** 客户端改用 `/fmtm garage`、`/fmtm mouseflight` 和 `/fmtm hud topleft` 等本地指令。管理员可直接执行 `/flymetothemcoo give Steve example_biplane:biplane`，支持 `Tab` 补全定义 ID，带命名空间的 ID 无需引号。
 - **直升机大倾角/惯性手感与 55 m/s 平台极速保护**：`HELICOPTER` 剖面现支持速度绑定动态俯仰
   （低速 `24°` → 高速 `45°`）与大坡度侧摆（最高 `48°`），松杆滑行保留 `0.968` 水平惯性，
   前冲下压、急刹抬头与高速甩弯手感全面升级；全部空中载具新增 `55.0 m/s` 平台极速硬上限与
@@ -81,10 +82,7 @@
   按机体局部坐标计算后置与上下偏移并保留方块碰撞检测。设置页左列新增「摄像机高级设置」弹窗，
   提供第一人称（默认开）与第三人称（默认关防晕）独立的 Camera Roll 同步（Flight Assistant 兼容），
   `VehiclePoseBuffer` 同步升级跨 ±180° 最短弧 Roll 插值。
-- **独立纯 Java `flymetothemcoo-api` 与开放飞控/姿态接口**：拆出零 MC/Fabric 依赖的轻量 API 构件
-  （`api 1.0`，GPL-3.0-only），常驻提供 `VehicleAttitude` 实时姿态与 `VehicleFlightParams`
-  飞行参数（含本地 256 格 `groundY`/`agl`），并解除单一 Mod ID 限制——任意注册了
-  `FlightSimControlProvider` 的附属 Mod 均可接管飞行控制与在机库显示开关。
+- **独立纯 Java `flymetothemcoo-api`** 提供 `VehicleAttitude` 实时姿态与 `VehicleFlightParams` 飞行参数，包含本地 256 格内探测的 `groundY` 和 `agl`。仅显示仪表时无需注册飞控。
 - **第一人称 Camera 真实姿态同步**：新增设置项「载具视角姿态同步」（默认开启），第一人称非
   MouseFlight 时将载具真实 Roll/Pitch 直接写入 `Camera` 内部旋转与方向向量，免改源码兼容
   Flight Assistant 等读取 `Camera.getViewRotationMatrix` 的 HUD 模组；关闭开关可恢复水平视野。

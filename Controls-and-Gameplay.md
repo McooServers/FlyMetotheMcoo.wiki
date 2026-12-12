@@ -8,7 +8,7 @@
 
 ### 1.1 解锁（研发）
 
-1. 打开机库（默认 `V`）。
+1. 按默认键 `V` 或输入 `/fmtm garage` 打开机库，需要客户端安装 HiOre。
 2. 在仓库页点击右上角「全部载具」，选择目标载具并打开解锁弹窗。
 3. 查看所需经验等级与材料清单。
 4. 点击解锁。服务端扣除经验等级；**立即生效，无冷却、无队列、不可取消、不返还经验**。
@@ -104,6 +104,14 @@ ACTIVE 载具会自动收纳。
   保持线性，适合精细对正与悬停。
 - 地面滑行时，转向输入同样按线性映射处理；若载具包配置了 `physics.ground_taxi_speed`，
   零油门的前进/后退速度会精确收敛到该值，不再受地面摩擦随机漂移影响。
+
+驾驶时也可输入 `/fmtm mouseflight on` 或 `/fmtm mouseflight off`。不带参数的 `/fmtm mouseflight` 等同于 `/fmtm mouseflight toggle`。更多用法见[玩家与管理员指令](Commands-and-FAQ)。
+
+**装了飞控附属时**
+
+- 普通飞控在机库仓库页按载具开启「模拟飞行」。自主飞控使用附属自己的开关，想交回键鼠时先关闭附属的接管功能。
+- `K` 只切换镜头跟随。要独立控制偏航、俯仰和横滚，还需要[支持 API 1.1 的飞控附属](Flight-Control-API)、兼容的服务端和载具。
+- 附属临时接管镜头期间，鼠标飞行暂停，仍可用 `Left Alt` 自由观察。附属释放镜头后，平台按你最新的视角设置和鼠标飞行开关恢复。
 
 ### 2.5 舱门、起落架与灯光
 
@@ -254,11 +262,11 @@ HUD 显示速度、燃料、耐久与状态标记（含加力、灯光、起落�
 默认在右下角，可切换到左上、右上、左下或关闭：
 
 ```text
-/flymetothemcoo hud topleft
-/flymetothemcoo hud topright
-/flymetothemcoo hud bottomleft
-/flymetothemcoo hud bottomright
-/flymetothemcoo hud off
+/fmtm hud topleft
+/fmtm hud topright
+/fmtm hud bottomleft
+/fmtm hud bottomright
+/fmtm hud off
 ```
 
 机库「设置 → 显示」中也有同样的四角按钮与 HUD 总开关。

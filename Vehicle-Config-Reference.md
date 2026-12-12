@@ -428,15 +428,14 @@ unifiedH  = top - bottom
 
 | 字段 | 类型 | 默认 | 说明 |
 | :--- | :--- | :--- | :--- |
-| `supported` | boolean | AIR `true` / GROUND `false` | 是否允许显示“模拟飞行”开关 |
+| `supported` | boolean | AIR `true` / GROUND `false` | 允许飞控附属为这类载具提交控制输入 |
 
-只有同时满足以下条件，GUI 才显示该开关：
+`AIR` 载具默认允许接管。设为 `false` 后，普通飞控和自主飞控都无法接管，仅读取姿态的 HUD 仍可工作。`GROUND` 不启用飞控。已有载具包无需新增三轴开关。
 
-1. `type = AIR`；
-2. `supported = true`；
-3. 客户端检测到 Mcoo-Flight-Simulator。
+- **普通飞控**使用机库仓库页的「模拟飞行」开关，按实例保存。客户端支持注册普通 `FlightSimControlProvider` 的附属，也保留对 `elytra_flight_simulator` 的识别。
+- **自主飞控**由 `IndependentFlightSimControlProvider.isActive(...)` 控制，单独安装时不会多出机库开关。两种飞控同时启用时，平台先尝试自主飞控。
 
-平台不内置该 Mod，也不硬依赖它的类。开关关闭后立即恢复平台输入。
+独立三轴还要求客户端与服务端协商成功，剖面为 `AIRPLANE`、`HELICOPTER` 或 `ROTORCRAFT`，且 `yawSpeed`、`pitchSpeed`、`rollFactor` 均为有限正数。`AIRSHIP` 和 `QUADCOPTER` 保持基础输入。详见[飞行附属开发指南](Flight-Control-API)。
 
 ---
 

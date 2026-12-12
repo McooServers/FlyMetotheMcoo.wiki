@@ -430,7 +430,7 @@
     "fuel_multiplier": 2.0
   },
 
-  // 允许 Mcoo-Flight-Simulator 接管输入
+  // 允许普通飞控和自主飞控接管输入，独立三轴能力由平台按剖面与参数判定
   "flight_simulator": {
     "supported": true
   },
