@@ -77,12 +77,14 @@
 - 表中的制动、阻尼和升降速度设置用于普通直升机。普通俯仰与侧倾在按键、反打和松键时限制角速度及其变化，松手后按余速反倾制动并收平。已协商特技通道的附属可单独控制机身轴和左右横移，见[飞控 API](Flight-Control-API#轴单位与能力)。
 - `helicopterStrafeSpeed` 大于零的直升机在工作功率下允许侧移。低速给侧移更多操控量，高速给偏航更多操控量。
 
-### 1.4 2 个 `physics` 专属键
+### 1.4 `physics` 平台扩展键
 
 ```jsonc
 "physics": {
   "engine_reaction_speed": 72.0,
-  "ground_taxi_speed": 4.5
+  "ground_taxi_speed": 4.5,
+  "takeoff_roll_distance": 28,
+  "landing_brake_distance": 42
 }
 ```
 
@@ -90,9 +92,10 @@
 | :--- | ---: | :--- | :--- | :--- |
 | `engine_reaction_speed` | `0` | `0`–`1000` | 系数 | 引擎功率响应速度；`<= 0` 时沿用 `acceleration` 推导公式 |
 | `ground_taxi_speed` | 不配置 | `0`–`20` | m/s | 地面零油门稳态滑行速度；不配置则沿用旧 `pushSpeed` 公式 |
+| `takeoff_roll_distance` | 不配置 | `1`–`1024` | 格 | 固定翼在干燥平地从静止全油门到抬轮的标称距离 |
+| `landing_brake_distance` | 不配置 | `1`–`1024` | 格 | 固定翼以参考速度触地后全刹至停稳的标称距离 |
 
-- 现代 `physics` 只含这两个键是合法新形态，不会触发 `physics` 迁移告警；再加入
-  `engineSpeed`、`rollFactor` 等 IA 旧键才会告警；
+- 表中字段可和原有 `properties` 一起声明。`engineSpeed`、`rollFactor` 等 IA 旧键应写在 `properties`。
 - `engine_reaction_speed` 的读取优先级：`physics.engine_reaction_speed` >
   `properties.engine_reaction_speed`；
 - `ground_taxi_speed` 配置后，地面前进/后退会平滑收敛到该速度，每 tick 最大变化
@@ -306,7 +309,8 @@
 | 转弯更快 | 提高 `yawSpeed`，适度提高 `rollFactor` |
 | 更稳 | 提高 `stabilizer`，降低 `wind` |
 | 滑翔更远 | 提高 `glideFactor`、`lift` |
-| 刹车更猛 | 降低 `brakeFactor` |
+| 固定翼落地后更快停稳 | 缩短 `physics.landing_brake_distance` |
+| 空中收油或沿用 IA 地面刹车时更快减速 | 降低 `brakeFactor` |
 | 惯性更大 | `horizontalDecay` / `verticalDecay` 更接近 1 |
 
 ### 3.3 最后定“容错”
@@ -326,6 +330,17 @@
 
 注意：`properties.fuel` 在启用 `blocks_per_fuel` 后不再影响耗油；真正的耗油由
 `blocks_per_fuel` 决定。
+
+### 3.5 固定翼跑道调校
+
+在干燥平地测试从静止加到全油门的滑跑，并在抬轮参考速度附近接地后持续全刹。可先用 `d = v² / (2a)` 估算距离，其中 `v` 为测试速度，`a` 为目标加减速度。成品需要按游戏内实跑调校。发行附带的示例包使用以下值。
+
+| 示例包 | 起飞滑跑（格） | 落地全刹（格） |
+| :--- | ---: | ---: |
+| `biplane.zip` | 28 | 42 |
+| `sky_hopper.zip` | 20 | 28 |
+
+以更高速度接地时，应留出更长的全刹空间。 [参考速度与热加载规则](Vehicle-Config-Reference#201-固定翼起降距离)
 
 ---
 
@@ -438,10 +453,12 @@
     "supported": true
   },
 
-  // 现代 physics：引擎响应与地面滑行
+  // 引擎响应、地面滑行与固定翼起降距离
   "physics": {
     "engine_reaction_speed": 72.0,
-    "ground_taxi_speed": 4.5
+    "ground_taxi_speed": 4.5,
+    "takeoff_roll_distance": 28,
+    "landing_brake_distance": 42
   },
 
   // 引擎音效：IA 螺旋桨预设（客户端本地播放，服务端零注册）
@@ -624,10 +641,12 @@
 
   "flight_simulator": { "supported": true },
 
-  // 现代 physics：引擎响应与地面滑行
+  // 引擎响应、地面滑行与固定翼起降距离
   "physics": {
     "engine_reaction_speed": 60.0,
-    "ground_taxi_speed": 4.0
+    "ground_taxi_speed": 4.0,
+    "takeoff_roll_distance": 20,
+    "landing_brake_distance": 28
   },
 
   // 引擎音效：竹跃机专用预设
@@ -638,7 +657,7 @@
     "pitch": 1.0
   },
 
-  // 翼尖烟花尾迹（真实翼尖坐标）
+  // 客户端翼尖尾迹，本地坐标贴合翼尖
   "trails": [
     { "x": -6.5, "y": 1.65, "z": 0.35, "min_speed": 4.0, "interval": 1, "lifetime": 20, "spread": 0.04 },
     { "x": 6.5, "y": 1.65, "z": 0.35, "min_speed": 4.0, "interval": 1, "lifetime": 20, "spread": 0.04 }

@@ -3,7 +3,7 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本 **26.40.78+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.40.78%2B26.2) · [飞控 API 1.2](Flight-Control-API) · [指令速查](Commands-and-FAQ)
+- 当前版本 **26.42.79+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.42.79%2B26.2) · [飞控 API 1.2](Flight-Control-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.161.0+26.2**
@@ -66,6 +66,7 @@
 
 ## 近期亮点
 
+- **`26.42.79+26.2`** 固定翼可按载具包设置起飞滑跑和落地刹车距离。客户端翼尖尾迹从细带展开为柔边凝结雾，在高速飞行时向下游卷绕和消散。 [固定翼起降](Controls-and-Gameplay#28-固定翼起降) · [翼尖尾迹配置](Vehicle-Config-Reference#16-trails--翼尖尾迹与车轮粒子)
 - **`26.40.78+26.2` · [鼠标回中手感](Controls-and-Gameplay#24-鼠标飞行与自由视角)** 回中力度用 1 秒平滑增至峰值，准星靠回飞行框的速度上限为 24°/秒。
 - **`26.40.73+26.2` · [Aerobatics 兼容](Flight-Control-API)** 支持协商后的机身轴旋转、直升机独立横移，以及临时镜头偏移和机身俯仰锁定。
 - **`26.38.72+26.2` · [直升机制动与升降](Physics-and-Examples#13-平台扩展键写在-properties)** 普通直升机的侧倾与俯仰在松键和反打时逐步收势。管理员可用 `/fmtm unlockall` 和 `/fmtm restore` 快速试飞。

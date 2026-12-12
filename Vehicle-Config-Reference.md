@@ -666,22 +666,21 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 
 ## 15. `properties` — 物理参数
 
-`properties` 包含 ImmersiveAircraft 的 26 个物理键与直升机扩展键。从 `26.37.70+26.2` 起，普通直升机可配置松杆制动加速度、回摆阻尼以及爬升和下降速度。`ground_taxi_speed` 和 `engine_reaction_speed` 通常写在 `physics`。缺失键使用默认值。参数表与直升机示例见 [物理参数调校与示例模板](Physics-and-Examples)。
+`properties` 包含 ImmersiveAircraft 的 26 个物理键与直升机扩展键。从 `26.37.70+26.2` 起，普通直升机可配置松杆制动加速度、回摆阻尼以及爬升和下降速度。引擎响应、地面滑行和固定翼起降距离见本页[第 20 节](#20-physics--引擎响应与地面滑行)。缺失键使用默认值。参数表与直升机示例见 [物理参数调校与示例模板](Physics-and-Examples)。
 
 规则：
 
 - 只能是数值；字符串、数组、对象会被警告并忽略；
 - 未知键会警告但不会导致拒绝；
 - `physics` 是旧别名；两者同时存在时 `properties` 优先；
-- 现代 `physics` 块只允许平台扩展键 `engine_reaction_speed` 与 `ground_taxi_speed`；
-  写入 IA 旧物理键会触发迁移告警；
+- 现代 `physics` 块承载第 20 节列出的平台扩展键。写入 IA 旧物理键会触发迁移告警。
 - 旧字段 `driftDrag`、`fraction`、`wasterFriction` 等不会报错，但也不会生效。
 
 ---
 
-## 16. `trails` — 烟花尾迹粒子
+## 16. `trails` — 翼尖尾迹与车轮粒子
 
-通过 `trails` 数组可自定义每个尾迹发射点（飞行载具一般放在左右翼尖，地面载具放在轮子位置）。底层统一使用原版 **`minecraft:firework`** 粒子，不注册任何自定义粒子类型：
+`trails` 数组用载具本地坐标定义发射点。固定翼的点放在左右翼尖，装 Mod 的客户端沿历史姿态绘制从窄带扩散、卷绕并渐隐的白色雾迹。其他飞行剖面和地面车轮使用原版 `minecraft:firework` 粒子。
 
 ```jsonc
 "trails": [
@@ -690,9 +689,9 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
     "y": 0.25,       // 相对载具中心上下偏移（格）
     "z": 0.6,        // 相对载具中心前后偏移（格）
     "min_speed": 4.0,// 最低触发速度（格/秒）
-    "interval": 1,   // 发射间隔（tick）
-    "lifetime": 24,  // 粒子存活时间（tick，20 = 1 秒，决定拖尾长度）
-    "spread": 0.04   // 随机扩散半径（格）
+    "interval": 1,   // 采样或发射间隔（tick）
+    "lifetime": 24,  // 尾迹可见寿命（tick，20 = 1 秒）
+    "spread": 0.04   // 尾迹扰动或粒子随机散布（格）
   },
   {
     "x": 3.75, "y": 0.25, "z": 0.6,
@@ -703,18 +702,18 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 
 | 字段 | 类型 | 默认 | 范围 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
-| `x` / `y` / `z` | float | 必填 | `±16.0` 格 | 发射点相对载具中心的局部坐标，随 `yaw`/`pitch`/`roll` 旋转 |
+| `x` / `y` / `z` | float | 必填 | 有限数 | 发射点相对载具中心的局部坐标（格），随 `yaw`/`pitch`/`roll` 旋转 |
 | `min_speed` | float | `AIR: 4.0` / `GROUND: 2.0` | `>= 0`（格/秒） | 低于此速度时不发射 |
-| `interval` | int | `1` | `1`–`20` tick | 每隔多少 tick 发射一次 |
-| `lifetime` | int | `20` | `2`–`100` tick | 烟花粒子存活时间（决定视觉拖尾长度）；省略时兼容 IA 旧字段 `length` |
-| `spread` | float | `0.04` | `0.0`–`1.0` 格 | 粒子生成位置的随机偏移半径 |
+| `interval` | int | `1` | `1`–`20` tick | 采样或粒子发射间隔 |
+| `lifetime` | int | `20` | `2`–`100` tick | 可见寿命，省略时用 IA `length / 2` 回退 |
+| `spread` | float | `0.04` | `0.0`–`1.0` 格 | 固定翼下游扰动幅度，或其他尾迹的粒子散布半径 |
 
 规则：
 
-- 单辆载具最多声明 **16** 个发射点；省略 `trails` 或空数组则不发射粒子；
-- 地面载具仅在着地行驶且速度 ≥ `min_speed` 时发射；
-- 忽略 IA 旧视觉字段 `size`/`rotate`/`gray`，确保 IA 风格配置平滑兼容；
-- 发射点超限、坐标越界或负值 → `TRAILS_INVALID`。
+- 每辆最多声明 **16** 个发射点。省略 `trails` 或留空表示没有尾迹。
+- 固定翼在离地后开始记录，触地后已有雾迹逐渐消散。高速尾迹更长，可见历史最长 72 格。地面载具着地行驶且速度达标时发射车轮粒子。
+- IA 旧视觉字段 `size`、`rotate`、`gray` 保留兼容解析，渲染时忽略。
+- 非对象条目、非有限坐标、负 `min_speed` 或 `spread`、超过 16 条均触发 `TRAILS_INVALID`。
 
 ---
 
@@ -1017,7 +1016,9 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 ```jsonc
 "physics": {
   "engine_reaction_speed": 72.0,
-  "ground_taxi_speed": 4.5
+  "ground_taxi_speed": 4.5,
+  "takeoff_roll_distance": 28,
+  "landing_brake_distance": 42
 }
 ```
 
@@ -1025,15 +1026,23 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | :--- | :--- | :--- | :--- | :--- |
 | `engine_reaction_speed` | float | `0` | `0`–`1000` | 引擎功率响应速度；`<= 0` 时沿用 `acceleration` 推导公式 |
 | `ground_taxi_speed` | float | 不配置 | `0`–`20`（m/s） | 地面零油门稳态滑行速度；不配置则沿用旧 `pushSpeed` 公式 |
+| `takeoff_roll_distance` | number | 不配置 | `1`–`1024` 格 | 固定翼从静止全油门滑跑到抬轮参考速度的标称距离 |
+| `landing_brake_distance` | number | 不配置 | `1`–`1024` 格 | 固定翼以抬轮参考速度触地后全刹到停稳的标称距离 |
 
 - `ground_taxi_speed` 配置后，地面零油门且按前进/后退轴时，水平速度会平滑收敛到该值，
   **稳态不受 `groundFriction` / `horizontalDecay` 影响**；`0.0` 表示地面前后输入严格不产生
   水平位移（直升机在地面工作转速下也不会自行前滑）。
 - `engine_reaction_speed` 的读取优先级：`physics.engine_reaction_speed` >
   `properties.engine_reaction_speed`。
-- 现代 `physics` 只含上述两个键是合法新形态，不会输出 `physics` 迁移警告；若 `physics` 中仍
-  出现 `engineSpeed`、`rollFactor` 等 IA 旧键，则继续按旧别名迁移并告警。
-- 越界、非有限数值 → `PHYSICS_INVALID`。
+- 仅使用表中平台扩展键时可与 `properties` 同时声明。`engineSpeed`、`rollFactor` 等 IA 旧键仍按旧别名迁移并告警。
+
+### 20.1 固定翼起降距离
+
+两个距离字段从服务端 `26.41.78+26.2` 起生效。它们只适用于 `type: AIR` 且 `flight_profile: AIRPLANE` 的定义，可独立设置。省略的字段沿用相应的 IA 行为。
+
+起飞距离以静止、直线、干燥平地和全油门为基准。已有地速、引擎起转和跑道条件会影响实际滑跑。刹车距离以接地后立即全刹为基准，实际距离随接地速度的平方变化。
+
+抬轮参考速度取正常标称极速 `engineSpeed × 500` 的 70% 和 `2.1 / lift` 中较大值，并限制在 8–35 m/s。`lift` 不为正时只参考正常标称极速。非有限值、越界值或在其他剖面填写任一起降距离时，服务端隔离该包。更新 ZIP 后执行 `/flymetothemcoo reload`，已召唤的载具可收纳后重新召唤应用配置。
 
 ---
 
@@ -1091,7 +1100,7 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | `LIGHTS_MISSING` | `actuators.lights.enabled = true` 但 `definition_file` 指向的文件不存在 |
 | `LIGHTS_TOO_LARGE` | 灯光 JSON 超过 64 KiB |
 | `RENDER_INVALID` | `translucent_parts` / `propeller_blurs` 超限、名称为空或阈值不满足 `start < full` |
-| `PHYSICS_INVALID` | `engine_reaction_speed` 或 `ground_taxi_speed` 越界/非有限数 |
+| `PHYSICS_INVALID` | 平台物理字段数值越界或非有限，或在固定翼以外的剖面配置起降距离 |
 | `UNKNOWN_ANIMATION_VARIABLE` | `animation.variables` 或执行器变量使用了白名单外的键 |
 | `ANIMATION_VARIABLE_INVALID` | 动画变量值不是有限数字 |
 | `JSON_TYPE_INVALID` | 字段类型写错（例如对象写成数组） |
