@@ -141,7 +141,7 @@ ACTIVE 载具会自动收纳。
 
 ### 2.6 直升机操控
 
-当载具包声明 `flight_profile = "HELICOPTER"` 时：
+当载具包声明 `flight_profile = "HELICOPTER"` 时，普通键鼠模式提供以下操控。
 
 - `Space` / `Left Shift` 控制旋翼总距（上升/下降），`W` / `S` 控制俯仰，`A` / `D` 控制
   偏航并联动滚转与侧移。
@@ -150,6 +150,12 @@ ACTIVE 载具会自动收纳。
 - 悬停时保持总距即可；前飞需要先建立一定功率，再通过俯仰与
   `helicopterForwardBoost`/`helicopterStrafeSpeed` 调整速度。
 - 地面滑行若配置了 `physics.ground_taxi_speed = 0.0`，即使旋翼达到工作转速也不会自行前滑。
+
+从服务端 `26.37.70+26.2` 起，旋翼达到工作功率后有以下变化。
+
+- 松开 `W` 或 `S` 后，机身会朝行进方向反倾制动，接近悬停时轻微回摆并回正。
+- 支持侧移的直升机在低速点按 `A` 或 `D` 时以横移为主，前飞越快，转向越明显。松开后会反倾收住侧滑。
+- `Space` 和 `Left Shift` 分别控制爬升与下降速度，松键减速至零。手感由[载具包的直升机参数](Physics-and-Examples#13-平台扩展键写在-properties)调整。
 
 ### 2.7 远距可视与骑乘保护
 

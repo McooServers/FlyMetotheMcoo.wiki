@@ -666,12 +666,7 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 
 ## 15. `properties` — 物理参数
 
-`properties` 包含 ImmersiveAircraft 的 26 个物理键，外加 5 个直升机扩展键
-（`helicopterAutoThrottle`、`helicopterSpinUpSeconds`、`helicopterTiltResponse`、
-`helicopterStrafeSpeed`、`helicopterForwardBoost`）与两个平台键 `groundTaxiSpeed`
-（JSON 写作 `ground_taxi_speed`）及 `engine_reaction_speed`；后两者通常写在 `physics`，
-写在 `properties` 也能识别。合计 33 个物理键，缺失键使用默认值。完整表、默认值、调校建议、
-直升机调校片段与示例见 [物理参数调校与示例模板](Physics-and-Examples)。
+`properties` 包含 ImmersiveAircraft 的 26 个物理键与直升机扩展键。从 `26.37.70+26.2` 起，普通直升机可配置松杆制动加速度、回摆阻尼以及爬升和下降速度。`ground_taxi_speed` 和 `engine_reaction_speed` 通常写在 `physics`。缺失键使用默认值。参数表与直升机示例见 [物理参数调校与示例模板](Physics-and-Examples)。
 
 规则：
 

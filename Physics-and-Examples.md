@@ -1,6 +1,6 @@
 # 物理参数调校与示例模板
 
-本页列出 26 个 Immersive Aircraft 物理键、5 个直升机扩展键、2 个平台专属键（地面滑行与
+本页列出 26 个 Immersive Aircraft 物理键、直升机扩展键、2 个平台专属键（地面滑行与
 引擎响应，通常写在 `physics`）、五种飞行剖面的差异，并提供双翼机、竹跃机与直升机的完整
 可复制模板。合计 **33 个物理键**。
 
@@ -58,7 +58,7 @@
 不读取它们（承伤由 `limits` 碰撞参数控制，HUD/仪表盘由平台自己的 HUD 取代）。保留它们不会
 报错，但也不会改变手感。
 
-### 1.3 6 个平台扩展键（写在 `properties`）
+### 1.3 平台扩展键（写在 `properties`）
 
 | 键 | 默认值 | 范围 | 单位 | 含义与调校建议 |
 | :--- | ---: | :--- | :--- | :--- |
@@ -67,12 +67,15 @@
 | `helicopterTiltResponse` | `1.0` | `0.1`–`4` | 倍率 | `HELICOPTER` 的俯仰/滚转姿态响应 |
 | `helicopterStrafeSpeed` | `0.0` | `0`–`1` | 系数 | 横向移动速度；`0` 表示只保留前飞 |
 | `helicopterForwardBoost` | `1.0` | `0.1`–`4` | 倍率 | 直升机前飞推力倍率 |
+| `helicopterBrakeAcceleration` | `10.0` | `2`–`24` | m/s² | 松杆速度反馈的最大制动加速度 |
+| `helicopterAttitudeDamping` | `0.48` | `0.35`–`0.85` | 阻尼比 | 越大，松杆回摆越轻 |
+| `helicopterClimbSpeed` | `5.5` | `0.5`–`16` | m/s | 普通模式满输入目标爬升速度 |
+| `helicopterDescentSpeed` | `4.5` | `0.5`–`16` | m/s | 普通模式满输入目标下降速度 |
 | `groundTaxiSpeed` | 不配置 | `0`–`20` | m/s | 地面零油门稳态滑行速度；JSON 写作 `ground_taxi_speed`，推荐放在 `physics`，放在 `properties` 也会识别 |
 
-- 这些键与 26 个 IA 键同处 `properties`，对固定翼/飞艇/四轴无副作用；
-- 直升机若不需要自动油门，把 `helicopterAutoThrottle` 保持 `0`，油门仍由 `Space` /
-  `Left Shift` 手动控制；
-- `helicopterStrafeSpeed` 只有在较高功率下才产生侧移，低功率时主要用于姿态控制。
+- 直升机未启用 `helicopterAutoThrottle` 时，驾驶员上车后目标转速直接设为满转，实际功率按引擎响应逐步上升。
+- 制动、阻尼和目标升降速度这四个键从 `26.37.70+26.2` 起用于普通直升机。包缺省时采用表中值。独立三轴仍使用原有总距和角速度。
+- `helicopterStrafeSpeed` 大于零的直升机在工作功率下允许侧移。低速给侧移更多操控量，高速给偏航更多操控量。
 
 ### 1.4 2 个 `physics` 专属键
 
