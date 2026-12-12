@@ -67,7 +67,7 @@
 | `helicopterTiltResponse` | `1.0` | `0.1`–`4` | 倍率 | `HELICOPTER` 的俯仰/滚转姿态响应 |
 | `helicopterStrafeSpeed` | `0.0` | `0`–`1` | 系数 | 横向移动速度；`0` 表示只保留前飞 |
 | `helicopterForwardBoost` | `1.0` | `0.1`–`4` | 倍率 | 直升机前飞推力倍率 |
-| `helicopterBrakeAcceleration` | `10.0` | `2`–`24` | m/s² | 松杆速度反馈的最大制动加速度 |
+| `helicopterBrakeAcceleration` | `10.0` | `2`–`24` | m/s² | 松杆速度反馈的最大制动加速度。从 `26.38.71+26.2` 起纵向制动使用该上限的 65% |
 | `helicopterAttitudeDamping` | `0.48` | `0.35`–`0.85` | 阻尼比 | 越大，松杆回摆越轻 |
 | `helicopterClimbSpeed` | `5.5` | `0.5`–`16` | m/s | 普通模式满输入目标爬升速度 |
 | `helicopterDescentSpeed` | `4.5` | `0.5`–`16` | m/s | 普通模式满输入目标下降速度 |

@@ -67,7 +67,18 @@
 
 `store Steve` 收纳 Steve 当前已召唤的载具，也可指定它的 UUID。**`remove` 会删除该实例**，只想暂时收回载具请用 `store`。
 
-### 2.3 管理员操作也会写审计日志
+### 2.3 管理员试飞快捷指令
+
+从 `26.38.71+26.2` 起，游戏内 OP 等级 2 的管理员可用以下指令。
+
+| 客户端命令 | 服务端原命令 | 效果 |
+| :--- | :--- | :--- |
+| `/fmtm unlockall` | `/flymetothemcoo unlockall` | 解锁服务端已加载的所有车型。每种尚未拥有的车型发放一台满状态的收纳实例，打开机库即可选。重复执行不会发放重复载具 |
+| `/fmtm restore` | `/flymetothemcoo restore` | 补满自己正在驾驶或已召唤的载具燃料和耐久。无当前载具时显示提示 |
+
+这些命令只作用于执行者。发放和补满均不消耗经验、物品或维修材料。客户端命令会把请求交给服务端核验。
+
+### 2.4 管理员操作也会写审计日志
 
 所有变更类指令都会输出类似：
 
@@ -76,6 +87,8 @@ event=admin.give actor=Steve target=Alex def=example_biplane:biplane instance=<u
 event=admin.remove actor=Steve target=Alex instance=<uuid> def=... proxy=true
 event=admin.summon actor=Steve target=Alex instance=<uuid> def=... proxy=123
 event=admin.store actor=Steve target=Alex instance=<uuid> def=...
+event=admin.unlockall actor=Steve unlocked=3 granted=2
+event=admin.restore actor=Steve instance=<uuid> def=... fuel=100.0 health=100.0
 ```
 
 ---
