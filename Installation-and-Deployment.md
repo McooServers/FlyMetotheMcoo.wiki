@@ -40,12 +40,12 @@ Vehicle definitions reloaded: 2 definition(s), 8 pack asset(s), 0 removed, 0 err
 发布产物不带 `-standalone` 后缀，例如：
 
 ```text
-flymetothemcoo-26.37.68+26.2.jar
+flymetothemcoo-26.37.69+26.2.jar
 ```
 
 Releases 页面通常还会附带两个开源示例载具包：`biplane.zip`（双翼机，AIR）与
 `sky_hopper.zip`（竹跃机，AIR）。把它们放进 `config/flymetothemcoo/packs/` 即可加载，
-不要解压。请以 Releases 页面实际文件名和校验值为准，不要同时保留多个版本的同名 Mod。
+不要解压。请以 Releases 页面实际文件名和校验值为准，不要同时保留多个版本的同名 Mod。发行附件中的 API、Javadoc 和源码供开发使用。
 
 ---
 
