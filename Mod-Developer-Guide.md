@@ -10,6 +10,7 @@
 | 普通飞控 | `FlightSimControlProvider` | API 1.2 默认采样，未接管时返回 `false` |
 | 用附属自己的开关接管、让出飞控 | `IndependentFlightSimControlProvider` | API 1.1 的 `isActive(context)` 和 `onControlLost()` |
 | 分别控制偏航、俯仰、横滚 | `FlyMeApi.currentControlCapabilities()`、`AdvancedVehicleInputSink.setAxes(...)` | API 1.1 的两类 Provider 都可在采样时检查能力 |
+| 直升机机身轴与独立横移 | `AdvancedVehicleInputSink.setRotorAxes(...)` | 双端协商直升机特技输入后可用，按 [飞控指南](Flight-Control-API#轴单位与能力)检查能力 |
 | 临时跟随机体、释放后恢复玩家设置 | `FlyMeApi.requestCameraOverride(...)`、`CameraOverrideHandle.close()` | API 1.1，在当前实例的 `sample(...)` 中申请 |
 
 刚接入的附属可以先看下方的依赖配置。需要驾驶状态、飞行包线、HUD 替换、独立三轴或镜头跟随的开发者，可直接查看[飞行附属开发指南 · API 1.2](Flight-Control-API)中的完整 Java 示例和各飞行剖面的输入约定。
@@ -30,7 +31,7 @@
 
 ```groovy
 dependencies {
-    compileOnly files("libs/flymetothemcoo-api-26.37.69+26.2.jar")
+    compileOnly files("libs/flymetothemcoo-api-26.40.74+26.2.jar")
 }
 ```
 

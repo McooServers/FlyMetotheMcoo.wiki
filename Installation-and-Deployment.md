@@ -40,7 +40,7 @@ Vehicle definitions reloaded: 2 definition(s), 8 pack asset(s), 0 removed, 0 err
 发布产物不带 `-standalone` 后缀，例如：
 
 ```text
-flymetothemcoo-26.37.69+26.2.jar
+flymetothemcoo-26.40.74+26.2.jar
 ```
 
 Releases 页面通常还会附带两个开源示例载具包：`biplane.zip`（双翼机，AIR）与
@@ -84,6 +84,7 @@ Releases 页面通常还会附带两个开源示例载具包：`biplane.zip`（�
 
 ### 2.3 从旧版升级
 
+- 使用 Aerobatics 的多人服请把服务端和 Mod 客户端都升级到 `26.40.74+26.2`，再在玩家客户端安装兼容的 Aerobatics 附属。机身轴与直升机特技操控会按双方能力协商。
 - 从 `26.35.68+26.2` 起，客户端本地指令使用 `/fmtm`，服务端管理员仍使用 `/flymetothemcoo`。请同步更新聊天宏和快捷指令，见[指令速查](Commands-and-FAQ)。
 - [API 1.2 飞控与 HUD](Flight-Control-API) 建议客户端和服务端都升级至 `26.37.68+26.2` 或以上。主 Mod 已内嵌 API，玩家无需另装 `flymetothemcoo-api`。旧服务器保留原 HUD 和基础操控，不提供新的驾驶状态与包线数据。
 - 升级客户端后，机库不再提供逐实例飞控开关。旧附属若始终提交输入，可能一上机就接管。请先检查附属的启停设置。

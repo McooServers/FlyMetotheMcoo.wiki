@@ -3,7 +3,7 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本 **26.37.69+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.37.69%2B26.2) · [飞控 API 1.2](Flight-Control-API) · [指令速查](Commands-and-FAQ)
+- 当前版本 **26.40.74+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.40.74%2B26.2) · [飞控 API 1.2](Flight-Control-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.161.0+26.2**
@@ -66,6 +66,9 @@
 
 ## 近期亮点
 
+- **`26.40.74+26.2` · [鼠标拖动转向](Controls-and-Gameplay#24-鼠标飞行与自由视角)** 松手后准星逐渐靠回飞行框，转向随之收住。
+- **`26.40.73+26.2` · [Aerobatics 兼容](Flight-Control-API)** 支持协商后的机身轴旋转、直升机独立横移，以及临时镜头偏移和机身俯仰锁定。
+- **`26.38.72+26.2` · [直升机制动与升降](Physics-and-Examples#13-平台扩展键写在-properties)** 普通直升机的侧倾与俯仰在松键和反打时逐步收势。管理员可用 `/fmtm unlockall` 和 `/fmtm restore` 快速试飞。
 - **`26.37.69+26.2` · [机库预览](Model-and-Animation-Guide#24-gui-3d-预览)** 主旋翼和尾桨按模型设定的方向与速度连续转动，固定视角下也能看到动画。
 - **`26.37.68+26.2` · [飞控 API 1.2](Flight-Control-API)** 普通飞控默认参与采样，玩家在附属内控制启停，机库取消逐架「模拟飞行」开关。仪表可读取目标功率、实际功率、燃料、耐久和飞行包线，隐藏五行数值时保留告警与鼠标准星。
 - **`26.36.68+26.2` · [飞控 API 1.1](Flight-Control-API)** 支持附属自主启停、查询当前载具能力和临时接管镜头。固定翼可连续横滚，旋翼机和直升机可分别控制三轴。旧版 HUD 和普通飞控仍能使用原有接口。

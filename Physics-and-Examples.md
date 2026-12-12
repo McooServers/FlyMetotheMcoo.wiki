@@ -67,14 +67,14 @@
 | `helicopterTiltResponse` | `1.0` | `0.1`–`4` | 倍率 | `HELICOPTER` 的俯仰/滚转姿态响应 |
 | `helicopterStrafeSpeed` | `0.0` | `0`–`1` | 系数 | 横向移动速度；`0` 表示只保留前飞 |
 | `helicopterForwardBoost` | `1.0` | `0.1`–`4` | 倍率 | 直升机前飞推力倍率 |
-| `helicopterBrakeAcceleration` | `10.0` | `2`–`24` | m/s² | 松杆速度反馈的最大制动加速度。从 `26.38.71+26.2` 起纵向制动使用该上限的 65% |
-| `helicopterAttitudeDamping` | `0.48` | `0.35`–`0.85` | 阻尼比 | 越大，松杆回摆越轻 |
+| `helicopterBrakeAcceleration` | `10.0` | `2`–`24` | m/s² | 松杆速度反馈的最大制动加速度。纵向使用配置上限的 85%，侧向使用 100% |
+| `helicopterAttitudeDamping` | `0.90` | `0.35`–`0.95` | 阻尼比 | 松杆姿态参考的阻尼比，较低值允许更明显的回摆 |
 | `helicopterClimbSpeed` | `5.5` | `0.5`–`16` | m/s | 普通模式满输入目标爬升速度 |
 | `helicopterDescentSpeed` | `4.5` | `0.5`–`16` | m/s | 普通模式满输入目标下降速度 |
 | `groundTaxiSpeed` | 不配置 | `0`–`20` | m/s | 地面零油门稳态滑行速度；JSON 写作 `ground_taxi_speed`，推荐放在 `physics`，放在 `properties` 也会识别 |
 
 - 直升机未启用 `helicopterAutoThrottle` 时，驾驶员上车后目标转速直接设为满转，实际功率按引擎响应逐步上升。
-- 制动、阻尼和目标升降速度这四个键从 `26.37.70+26.2` 起用于普通直升机。包缺省时采用表中值。独立三轴仍使用原有总距和角速度。
+- 表中的制动、阻尼和升降速度设置用于普通直升机。普通俯仰与侧倾在按键、反打和松键时限制角速度及其变化，松手后按余速反倾制动并收平。已协商特技通道的附属可单独控制机身轴和左右横移，见[飞控 API](Flight-Control-API#轴单位与能力)。
 - `helicopterStrafeSpeed` 大于零的直升机在工作功率下允许侧移。低速给侧移更多操控量，高速给偏航更多操控量。
 
 ### 1.4 2 个 `physics` 专属键
