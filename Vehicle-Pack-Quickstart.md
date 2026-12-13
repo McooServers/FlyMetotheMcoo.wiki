@@ -2,6 +2,8 @@
 
 本页教你从一个空文件夹开始，做一个能被服务器加载、能被客户端看到并驾驶的载具包。
 
+想先试飞，可从 [发行版](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.43.83%2B26.2) 下载 `droplet.zip`，原样放入服务端 `config/flymetothemcoo/packs/` 后执行 `/flymetothemcoo reload`。水滴只可在末地召唤。 [默认操控](Controls-and-Gameplay#29-航天器操控)
+
 > 一个包 = 一个载具 = 一个 `.zip`。不要做“合集包”。
 
 ---

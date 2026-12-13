@@ -77,6 +77,7 @@ DEFINITION_ID_NAMESPACE_MISMATCH
 | `AIRSHIP` | 飞艇 | 垂直浮力 + 缓慢引擎响应；滚转很小 |
 | `QUADCOPTER` | 四轴 | 输入步进更细；偏航与姿态控制独立，低速灵活 |
 | `HELICOPTER` | 直升机 | 自动油门/总距、俯仰与滚转姿态、侧移与前飞增益；支持 `helicopter*` 扩展键 |
+| `SPACESHIP` | 航天器 | 独立升降、前进、倒车与横移，松开推进和升降输入后减速至悬停。 [物理参数](Physics-and-Examples#26-spaceship-配置) |
 
 兼容别名：
 
@@ -434,7 +435,7 @@ unifiedH  = top - bottom
 
 API 1.2 起取消机库逐实例开关。已通过握手、正在驾驶且有新鲜遥测时，平台先尝试启用的自主飞控，再尝试普通飞控。各附属自行决定是否接管，全部让出时同一 tick 恢复原生输入。关闭 `supported` 后仍可读取仪表。
 
-独立三轴还要求客户端与服务端协商成功，剖面为 `AIRPLANE`、`HELICOPTER` 或 `ROTORCRAFT`，且 `yawSpeed`、`pitchSpeed`、`rollFactor` 均为有限正数。`AIRSHIP` 和 `QUADCOPTER` 保持基础输入。详见[飞行附属开发指南](Flight-Control-API)。
+独立三轴要求客户端与服务端协商成功，剖面为 `AIRPLANE`、`HELICOPTER`、`ROTORCRAFT` 或 `SPACESHIP`，且 `yawSpeed`、`pitchSpeed`、`rollFactor` 均为有限正数。关闭飞行附属时，航天器仍可使用协商后的原生横移。`AIRSHIP` 和 `QUADCOPTER` 使用基础输入。 [飞行附属开发指南](Flight-Control-API)
 
 ---
 
@@ -932,6 +933,7 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | :--- | :--- | :--- | :--- |
 | `objectName` | string | 必填 | 模型对象名，精确匹配（大小写不敏感，可含 `&`），≤ 128 字符 |
 | `emissive` | boolean | `false` | 为 `true` 时该对象（或其骨骼子树）的灯面用纯色加色重绘，并设为全亮 |
+| `independent` | boolean | `false` | 关闭机身灯开关时，该灯具仍可按自身亮度动画显示 |
 | `color` | string | `FFFFFF` | 6 位 RGB；支持 `"RRGGBB"` 或 `"#RRGGBB"`；也可写 `color_rgb` 整数 |
 | `center` | float[3] | 可省略 | 组件 `pos` 的参照中心（模型空间）；省略时使用灯具对象局部中心 |
 | `brightnessAnimations[]` | array | 空 | ≤ 8 项亮度/可见性条件 |

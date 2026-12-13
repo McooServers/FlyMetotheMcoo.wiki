@@ -1,8 +1,6 @@
 # 物理参数调校与示例模板
 
-本页列出 26 个 Immersive Aircraft 物理键、直升机扩展键、2 个平台专属键（地面滑行与
-引擎响应，通常写在 `physics`）、五种飞行剖面的差异，并提供双翼机、竹跃机与直升机的完整
-可复制模板。合计 **33 个物理键**。
+本页列出 26 个 Immersive Aircraft 物理键、平台扩展键和六种飞行剖面的差异，并提供双翼机、竹跃机、直升机与航天器的配置示例。
 
 > 物理方程来自 ImmersiveAircraft 26.2（GPL-3.0）的移植。平台只把差异参数化，不会按载具 ID
 > 写特判。
@@ -105,7 +103,7 @@
 
 ---
 
-## 2. 五种飞行剖面
+## 2. 六种飞行剖面
 
 `flight_profile` 只作用于 `type = AIR`：
 
@@ -116,6 +114,7 @@
 | `AIRSHIP` | 垂直浮力 + 极慢引擎响应；滚转小 | 飞艇、浮空船 | IA `airship` |
 | `QUADCOPTER` | 输入步进更细；姿态控制独立；低速灵活 | 四轴、无人机 | IA `quadrocopter` |
 | `HELICOPTER` | 自动油门/总距、姿态响应、侧移与前飞增益；低速悬停稳定 | 直升机 | 平台 `HELICOPTER` 剖面 + `helicopter*` 扩展键 |
+| `SPACESHIP` | 独立升降、推进、倒车与横移，松开输入后减速悬停 | 航天器 | 水滴样例 |
 
 ### 2.1 `AIRPLANE` 推荐起手
 
@@ -277,6 +276,23 @@
 
 > 以上数据中，2.1–2.4 来自 IA 26.2 官方数据，2.5 是平台扩展的通用起手值。先复制一份能飞的
 > 参数，再一次只改一个值，每次改完都进游戏试飞。
+
+### 2.6 `SPACESHIP` 配置
+
+在 `type: AIR` 的载具定义中设置 `flight_profile: SPACESHIP`，并在 `properties` 中配置以下数值。
+
+| 键 | 默认 | 范围 | 单位 |
+| --- | ---: | ---: | --- |
+| `spaceshipForwardSpeed` | 45 | 0.5–55 | m/s |
+| `spaceshipReverseSpeed` | 10 | 0.5–55 | m/s |
+| `spaceshipStrafeSpeed` | 10 | 0.5–55 | m/s |
+| `spaceshipVerticalSpeed` | 8 | 0.5–30 | m/s |
+| `spaceshipAcceleration` | 42 | 1–100 | m/s² |
+| `spaceshipBraking` | 36 | 1–100 | m/s² |
+
+加力只提高正向推进目标。多方向输入会先合成速度向量，再按平台 55 m/s 上限等比缩放。为扩展操控设置有限且为正的 `yawSpeed`、`pitchSpeed` 和 `rollFactor`。航空器速度灯可使用亮度变量 `flight_speed`，它在地面或遥测无效时为 0，离地速度从 0 到 8 m/s 时从 0 线性增至 1。模型可用 `meta.fly_hide_in_first_person: true` 在驾驶员第一人称隐藏机身、灯和尾迹。
+
+水滴的完整配置和可编辑模型见[对应源码](https://github.com/McooServers/Fly-Me-to-the-Mcoo/tree/v26.43.83%2B26.2/examples/droplet)。
 
 ---
 

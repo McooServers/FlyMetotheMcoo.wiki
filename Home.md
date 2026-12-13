@@ -3,7 +3,7 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本 **26.42.79+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.42.79%2B26.2) · [飞控 API 1.2](Flight-Control-API) · [指令速查](Commands-and-FAQ)
+- 当前版本 **26.43.83+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.43.83%2B26.2) · [飞控 API 1.2](Flight-Control-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.161.0+26.2**
@@ -37,7 +37,7 @@
 2. [`manifest.json` 清单规范](Manifest-Reference) — 包清单的每个字段与错误码。
 3. [`vehicle.jsonc` 完整配置字典](Vehicle-Config-Reference) — 最详尽的字段参考。
 4. [Blockbench 模型、纹理与动画](Model-and-Animation-Guide) — 导出、朝向、动画变量与表达式。
-5. [物理参数调校与示例模板](Physics-and-Examples) — 33 个物理键（26 IA + 7 平台扩展）、五种飞行剖面、完整可复制模板。
+5. [物理参数调校与示例模板](Physics-and-Examples) — IA 和平台物理键、六种飞行剖面及可复制模板。
 
 ### 我是模组开发者
 
@@ -57,7 +57,7 @@
 | [`manifest.json` 清单规范](Manifest-Reference) | 清单字段、错误码、完整示例 |
 | [`vehicle.jsonc` 完整配置字典](Vehicle-Config-Reference) | 全部配置区块，含 `actuators`、`sound`、`render` 与 `physics` |
 | [Blockbench 模型、纹理与动画](Model-and-Animation-Guide) | 格式版本、模型规范、29 个动画变量、灯光与螺旋桨模糊盘 |
-| [物理参数调校与示例模板](Physics-and-Examples) | 33 个物理键、飞行剖面对比、双翼机/竹跃机/直升机模板 |
+| [物理参数调校与示例模板](Physics-and-Examples) | 物理键、飞行剖面对比、双翼机/竹跃机/直升机/航天器配置 |
 | [模组开发者接入指南](Mod-Developer-Guide) | 独立 `flymetothemcoo-api`、实时姿态与飞行参数查询、飞控 Provider 接入与联调 |
 | [飞行附属开发指南 · API 1.2](Flight-Control-API) | 驾驶状态、飞行包线、HUD、独立三轴、临时镜头与 Java 示例 |
 | [指令、热加载与常见问题](Commands-and-FAQ) | 玩家 `/fmtm`、管理员 `/flymetothemcoo`、定义 ID 与实例 UUID、热加载排错 |
@@ -66,6 +66,7 @@
 
 ## 近期亮点
 
+- **`26.43.83+26.2`** 新增原生航天器操控和末地水滴示例。普通驾驶支持垂直起降、悬停、倒车和横移。兼容的 Aerobatics 附属可接管三轴特技。 [水滴操控](Controls-and-Gameplay#29-航天器操控) · [航天器物理](Physics-and-Examples#26-spaceship-配置)
 - **`26.42.79+26.2`** 固定翼可按载具包设置起飞滑跑和落地刹车距离。客户端翼尖尾迹从细带展开为柔边凝结雾，在高速飞行时向下游卷绕和消散。 [固定翼起降](Controls-and-Gameplay#28-固定翼起降) · [翼尖尾迹配置](Vehicle-Config-Reference#16-trails--翼尖尾迹与车轮粒子)
 - **`26.40.78+26.2` · [鼠标回中手感](Controls-and-Gameplay#24-鼠标飞行与自由视角)** 回中力度用 1 秒平滑增至峰值，准星靠回飞行框的速度上限为 24°/秒。
 - **`26.40.73+26.2` · [Aerobatics 兼容](Flight-Control-API)** 支持协商后的机身轴旋转、直升机独立横移，以及临时镜头偏移和机身俯仰锁定。

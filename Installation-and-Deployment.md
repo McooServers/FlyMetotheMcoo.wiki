@@ -40,12 +40,10 @@ Vehicle definitions reloaded: 2 definition(s), 8 pack asset(s), 0 removed, 0 err
 发布产物不带 `-standalone` 后缀，例如：
 
 ```text
-flymetothemcoo-26.42.79+26.2.jar
+flymetothemcoo-26.43.83+26.2.jar
 ```
 
-Releases 页面通常还会附带两个开源示例载具包：`biplane.zip`（双翼机，AIR）与
-`sky_hopper.zip`（竹跃机，AIR）。把它们放进 `config/flymetothemcoo/packs/` 即可加载，
-不要解压。请以 Releases 页面实际文件名和校验值为准，不要同时保留多个版本的同名 Mod。发行附件中的 API、Javadoc 和源码供开发使用。
+本版附带 `biplane.zip`（双翼机）、`sky_hopper.zip`（竹跃机）和 `droplet.zip`（末地水滴航天器）。把 ZIP 原样放进 `config/flymetothemcoo/packs/`，运行 `/flymetothemcoo reload`。请以 Releases 页面实际文件名和校验值为准，不要同时保留多个版本的同名 Mod。发行附件中的 API、Javadoc 和源码供开发使用。
 
 ---
 
@@ -85,6 +83,7 @@ Releases 页面通常还会附带两个开源示例载具包：`biplane.zip`（�
 
 ### 2.3 从旧版升级
 
+- 服务端和装 Mod 的客户端更新至 `26.43.83+26.2`，即可使用水滴航天器的原生横移和模型效果。水滴的载具包只需部署到服务端。
 - 更新客户端至 `26.42.79+26.2` 可看到新版翼尖凝结雾，沿用现有载具包的 `trails` 配置。已验证该客户端可以连接 `26.41.78+26.2` 服务端。
 - 固定翼起降距离由服务端 `26.41.78+26.2` 起读取。替换到新版示例包或编辑自己的固定翼包后，执行 `/flymetothemcoo reload`，再收纳并重新召唤已在世界中的载具。 [配置起降距离](Vehicle-Config-Reference#201-固定翼起降距离)
 - 使用 Aerobatics 的多人服请把服务端和 Mod 客户端都升级到 `26.40.74+26.2` 或以上，再在玩家客户端安装兼容的 Aerobatics 附属。机身轴与直升机特技操控会按双方能力协商。
