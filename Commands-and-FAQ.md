@@ -98,7 +98,7 @@ event=admin.restore actor=Steve instance=<uuid> def=... fuel=100.0 health=100.0
 ### 3.1 正常加载
 
 ```text
-event=pack.loaded pack=biplane.zip id=example_biplane:biplane type=AIR assets=4
+event=pack.loaded pack=双翼机.zip id=example_biplane:biplane type=AIR assets=4
 Vehicle definitions reloaded: 2 definition(s), 8 pack asset(s), 0 removed, 0 error(s), version 1765...
 ```
 

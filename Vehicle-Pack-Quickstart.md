@@ -2,7 +2,7 @@
 
 本页教你从一个空文件夹开始，做一个能被服务器加载、能被客户端看到并驾驶的载具包。
 
-想先试飞，可从 [发行版](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.43.83%2B26.2) 下载 `droplet.zip`，原样放入服务端 `config/flymetothemcoo/packs/` 后执行 `/flymetothemcoo reload`。水滴只可在末地召唤。 [默认操控](Controls-and-Gameplay#29-航天器操控)
+想先试飞，可从[发行附件](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.44.83%2B26.2) 下载 `public-example-packs.zip`，解压外层后取得 `水滴.zip`。将 `水滴.zip` 原样放入服务端 `config/flymetothemcoo/packs/`，再执行 `/flymetothemcoo reload`。水滴只可在末地召唤。 [默认操控](Controls-and-Gameplay#29-航天器操控)
 
 > 一个包 = 一个载具 = 一个 `.zip`。不要做“合集包”。
 
@@ -21,7 +21,7 @@
 ## 2. 标准目录结构
 
 ```text
-biplane.zip
+双翼机.zip
 ├─ manifest.json              # 必需：包清单（或 manifest.jsonc，二选一）
 ├─ vehicle.jsonc              # 必需：载具定义（或 vehicle.json，由 manifest.entry 指定）
 ├─ models/
@@ -294,19 +294,19 @@ lang/<当前语言>.json 的 name_key
 **Windows PowerShell（在包目录内执行）：**
 
 ```powershell
-Compress-Archive -Path .\* -DestinationPath ..\example_biplane.zip -Force
+Compress-Archive -Path .\* -DestinationPath '..\双翼机.zip' -Force
 ```
 
 **macOS / Linux（在包目录内执行）：**
 
 ```bash
-zip -r ../example_biplane.zip . -x '.*' -x '__MACOSX/*'
+zip -r '../双翼机.zip' . -x '.*' -x '__MACOSX/*'
 ```
 
-然后把 `example_biplane.zip` 放入服务端：
+将 `双翼机.zip` 放到服务端的载具包目录。
 
 ```text
-config/flymetothemcoo/packs/example_biplane.zip
+config/flymetothemcoo/packs/双翼机.zip
 ```
 
 执行：
@@ -318,7 +318,7 @@ config/flymetothemcoo/packs/example_biplane.zip
 看到以下日志即表示成功：
 
 ```text
-event=pack.loaded pack=example_biplane.zip id=example_biplane:biplane type=AIR assets=4
+event=pack.loaded pack=双翼机.zip id=example_biplane:biplane type=AIR assets=4
 ```
 
 进服后按 `V` 打开机库，应该能看到新载具。
@@ -329,18 +329,20 @@ event=pack.loaded pack=example_biplane.zip id=example_biplane:biplane type=AIR a
 
 | 对象 | 规则 | 示例 |
 | :--- | :--- | :--- |
-| 压缩包文件名 | `^[a-z0-9_.-]+\.zip$` | `example_biplane.zip` |
+| 压缩包外部文件名 | 汉字、小写英文字母、数字、点、下划线、连字符，后缀为 `.zip` | `双翼机.zip` |
 | `pack_id` | `^[a-z0-9_.-]+$`，≤ 64 字符 | `example_biplane` |
 | 定义 ID | `^[a-z0-9_.-]+:[a-z0-9_./-]+$`，≤ 128 字符 | `example_biplane:biplane` |
 | 定义 ID 的命名空间 | 必须等于 `manifest.pack_id` | `example_biplane:` |
 | 模型/纹理文件名 | `^[a-z0-9_.-]+$`，≤ 128 字符，必须小写 | `biplane.bbmodel` |
 | 语言文件名 | `<locale>.json`，locale 为 `^[a-z0-9_]+$` | `zh_cn.json` |
 
+中文外部文件名需要 `26.44.83+26.2` 或更新服务端。模型、纹理及包内路径继续使用表中的格式。
+
 禁止事项：
 
 - 命名空间不能是 `minecraft`。
 - 第三方包不能使用 `flymetothemcoo` 命名空间（平台保留）。
-- 不能使用大写字母、空格、中文文件名、反斜杠、`..`、绝对路径。
+- 文件名避免大写字母、空格和反斜杠，路径不能包含 `..` 段或使用绝对路径。
 - `vehicle_id` 不能以 `/` 开头或结尾，不能出现空路径段或 `//`。
 
 ---
@@ -350,8 +352,8 @@ event=pack.loaded pack=example_biplane.zip id=example_biplane:biplane type=AIR a
 ### 5.1 最常见的三个错误
 
 1. **多套了一层父文件夹**
-   - 错误：`example_biplane.zip/example_biplane/manifest.json`
-   - 正确：`example_biplane.zip/manifest.json`
+   - 错误：`双翼机.zip/example_biplane/manifest.json`
+   - 正确：`双翼机.zip/manifest.json`
 2. **同时放了 `manifest.json` 和 `manifest.jsonc`**
    - 会整包拒绝，错误码 `AMBIGUOUS_MANIFEST`。
 3. **同时放了 `vehicle.jsonc` 和 `vehicle.json`**
