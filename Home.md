@@ -3,10 +3,10 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本 **26.44.87+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.44.87%2B26.2) · [飞控 API 1.2](Flight-Control-API) · [指令速查](Commands-and-FAQ)
+- 当前版本 **26.44.88+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.44.88%2B26.2) · [飞控 API 1.2](Flight-Control-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
-- Fabric API：**>= 0.161.0+26.2**
+- Fabric API：**>= 0.153.0+26.2**
 - Java：**25**
 - 可选客户端 GUI 前置：**HiOre >= 26.53.62+26.2**（独立依赖，从不内置）
 
@@ -66,6 +66,7 @@
 
 ## 近期亮点
 
+- **`26.44.88+26.2`** 将 Fabric API 最低运行版本放宽至 `>= 0.153.0+26.2`，兼容仍在运行旧版 Fabric API 的 26.2 生存服；包含 `26.44.87+26.2` 全部灯光、操纵杆与性能优化。
 - **`26.44.87+26.2`** 飞行载具着陆灯与滑行灯现按离地高度自动开关（高于 20 格自动熄灭、低于 15 格自动亮回），航行灯与防撞灯仅受 `L` 键控制并正常频闪；修复直升机与固定翼操纵杆动画轴互换问题；完成服务端 100 实例碰撞/姿态写回性能优化（`< 1 ms/tick`）与单载具 tick/渲染故障隔离加固。 [舱门、起落架与灯光](Controls-and-Gameplay#25-舱门起落架与灯光)
 - **`26.44.83+26.2`** 服务端可直接加载 `水滴.zip` 等中文命名的载具包，兼容旧英文包。 [载具包命名规则](Vehicle-Pack-Quickstart#4-命名规则)
 - **`26.43.83+26.2`** 新增原生航天器操控和末地水滴示例。普通驾驶支持垂直起降、悬停、倒车和横移。兼容的 Aerobatics 附属可接管三轴特技。 [水滴操控](Controls-and-Gameplay#29-航天器操控) · [航天器物理](Physics-and-Examples#26-spaceship-配置)

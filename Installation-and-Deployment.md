@@ -13,7 +13,7 @@
 | :--- | :--- |
 | Minecraft Java Edition | 26.2 |
 | Fabric Loader | >= 0.19.3 |
-| Fabric API | >= 0.161.0+26.2 |
+| Fabric API | >= 0.153.0+26.2 |
 | Java | 25 |
 | 本 Mod | `flymetothemcoo-<version>.jar` |
 
@@ -40,7 +40,7 @@ Vehicle definitions reloaded: 2 definition(s), 8 pack asset(s), 0 removed, 0 err
 发布产物不带 `-standalone` 后缀，例如：
 
 ```text
-flymetothemcoo-26.44.87+26.2.jar
+flymetothemcoo-26.44.88+26.2.jar
 ```
 
 从发行附件下载 `public-example-packs.zip`，解压一层即可得到 `双翼机.zip`、`竹跃机.zip` 和 `水滴.zip`。将里面需要使用的独立 ZIP 原样放进 `config/flymetothemcoo/packs/`，运行 `/flymetothemcoo reload`。发行附件中的 API、Javadoc 和源码供开发使用。
@@ -83,6 +83,7 @@ flymetothemcoo-26.44.87+26.2.jar
 
 ### 2.3 从旧版升级
 
+- `26.44.88+26.2` 将 Fabric API 最低运行要求放宽至 `>= 0.153.0+26.2`，兼容未升级至 `0.161.0+26.2` 的 26.2 服务端与客户端。
 - 升级服务端与装 Mod 客户端至 `26.44.87+26.2` 即可获得着陆/滑行灯按离地高度自动开关、防撞灯频闪、操纵杆动画修正、100 实例性能优化与单载具故障隔离加固；现有载具包无需修改。
 - 升级服务端至 `26.44.83+26.2` 后可使用中文 ZIP 文件名。既有英文文件名仍可用。若为同一载具改名，先移走原名文件，再把中文名文件放入 `packs/`，最后执行一次 reload。
 - 服务端和装 Mod 的客户端更新至 `26.43.83+26.2`，即可使用水滴航天器的原生横移和模型效果。水滴的载具包只需部署到服务端。
