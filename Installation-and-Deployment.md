@@ -43,7 +43,7 @@ Vehicle definitions reloaded: 2 definition(s), 8 pack asset(s), 0 removed, 0 err
 flymetothemcoo-26.47.95+26.2.jar
 ```
 
-从发行附件下载 `public-example-packs.zip`，解压一层即可得到 `双翼机.zip`、`竹跃机.zip` 和 `水滴.zip`。将里面需要使用的独立 ZIP 原样放进 `config/flymetothemcoo/packs/`，运行 `/flymetothemcoo reload`。发行附件中的 API、Javadoc 和源码供开发使用。
+从发行附件下载 `public-example-packs.zip`，解压一层即可得到 `双翼机.zip`、`竹跃机.zip`、`水滴.zip` 和地面示例包 `福特野马65.zip`（CC-BY-4.0 模型 by `@9greenworks` + MIT 音效 by Polaris-Vehicle）。将里面需要使用的独立 ZIP 原样放进 `config/flymetothemcoo/packs/`，运行 `/flymetothemcoo reload`。发行附件中的 API、Javadoc 和源码供开发使用。
 
 ---
 
