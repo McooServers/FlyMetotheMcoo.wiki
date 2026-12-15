@@ -40,7 +40,7 @@ Vehicle definitions reloaded: 2 definition(s), 8 pack asset(s), 0 removed, 0 err
 发布产物不带 `-standalone` 后缀，例如：
 
 ```text
-flymetothemcoo-26.48.97+26.2.jar
+flymetothemcoo-26.48.99+26.2.jar
 ```
 
 从发行附件下载 `public-example-packs.zip`，解压一层即可得到 `双翼机.zip`、`竹跃机.zip`、`水滴.zip` 和地面示例包 `福特野马65.zip`（CC-BY-4.0 模型 by `@9greenworks` + MIT 音效 by Polaris-Vehicle）。将里面需要使用的独立 ZIP 原样放进 `config/flymetothemcoo/packs/`，运行 `/flymetothemcoo reload`。发行附件中的 API、Javadoc 和源码供开发使用。
@@ -83,7 +83,7 @@ flymetothemcoo-26.48.97+26.2.jar
 
 ### 2.3 从旧版升级
 
-- 升级服务端与装 Mod 客户端至 `26.48.97+26.2` 可获得地面载具高速撞墙二分贴边与自动防卡死推离优化（完整包含 `26.48.96+26.2` 的 `ground.body_length` 纵列足迹与严格越障上限修复，以及 `26.48.95+26.2` 的 [API 1.3 地面载具客户端接口](Ground-Vehicle-API)），现有飞行与地面载具包均无需修改。
+- 升级服务端与装 Mod 客户端至 `26.48.99+26.2` 可获得 `OFFROAD` 严禁翻越 2 格墙修复、越野软悬挂弹簧-阻尼与客户端垂向吸震、夹角防穿模旋转护栏以及地面载具入水即损（完整包含 `26.48.97+26.2` 的撞墙二分贴边/自动推离、`26.48.96+26.2` 的 `ground.body_length` 纵列足迹与 `26.48.95+26.2` 的 [API 1.3 地面载具客户端接口](Ground-Vehicle-API)），现有飞行与地面载具包均无需修改。
 - `26.47.95+26.2` 完成地面载具平台：`GROUND` 三剖面物理、台阶跨越、弹射起步、长按动态轰油门、自动转向灯与低耐久双闪，以及机库列表平滑滚动；地面包建议显式列出 `fuel_system.accepted`，维护页才能显示真实燃料图标。
 - `26.44.88+26.2` 将 Fabric API 最低运行要求放宽至 `>= 0.153.0+26.2`，兼容未升级至 `0.161.0+26.2` 的 26.2 服务端与客户端。
 - 升级服务端与装 Mod 客户端至 `26.44.87+26.2` 即可获得着陆/滑行灯按离地高度自动开关、防撞灯频闪、操纵杆动画修正、100 实例性能优化与单载具故障隔离加固；现有载具包无需修改。

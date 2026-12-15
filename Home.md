@@ -3,7 +3,7 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本 **26.48.97+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.48.97%2B26.2) · [飞控 API 1.2](Flight-Control-API) · [地面 API 1.3](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
+- 当前版本 **26.48.99+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.48.99%2B26.2) · [飞控 API 1.2](Flight-Control-API) · [地面 API 1.3](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.153.0+26.2**
@@ -68,6 +68,8 @@
 
 ## 近期亮点
 
+- **`26.48.99+26.2`（热修与手感优化）** 修复 `OFFROAD`（`step_height=1.0`）越野车翻越 2 格实心墙问题（支撑面扫描不再穿透顶块接受埋藏面，1.5/2.0 格墙 100% 阻挡、真 1.0 台阶与 1.0→2.0 阶梯保持顺畅），并落地弹簧-阻尼软悬挂（新增 `ground.suspension_stiffness`/`suspension_damping`、`OFFROAD` 长行程软阻尼）与客户端世界 Y 纯视觉垂向吸震（车身与一/三人称相机同步吸震、平地归零、100 实例稳态 `0.127 ms/tick`）。
+- **`26.48.98+26.2`（热修）** 修复地面载具倒车抵 90° 夹角反复按 `A`/`D` 挤入方块/地下（平移前多子盒旋转护栏 + 连续 `escapeDepth` 严格防加深 + 路径/地板支撑推离与冻结兜底）以及地面载具水下可开车问题（以真实水方块判定底盘浸水，入水耐久立即归零并转 `ACTIVE_DISABLED`、切断动力与水平速度，雨天/岸边不误判，`AIR` 浮力逻辑不变）。
 - **`26.48.97+26.2`（热修）** 优化地面载具高速撞墙与贴墙转向防卡死：低台阶尾悬放行补齐高墙守卫、受阻子步 3 次二分贴边、新增 12 方向零伤害自动最小推离（Depenetration）与全向脱困，再无需收纳重召（100 实例稳态 `0.112–0.140 ms/tick`）。
 - **`26.48.96+26.2`（热修）** 修复地面载具撞墙扎入方块与 `0.5` 越障车误跨 `1.0` 格障碍问题：强制碰撞写回、严格越障上限，并引入数据驱动 `ground.body_length` 纵列多子盒碰撞足迹（100 实例稳态 `0.181 ms/tick`），同时更新地面示例包 `福特野马65.zip` 车长参数。
 - **`26.48.95+26.2` · [地面载具 API 1.3](Ground-Vehicle-API)** 在 `flymetothemcoo-api` 1.3 补齐地面载具客户端公开契约：`GroundVehicleStatus`（本机与附近追踪车辆的车速/漂移/悬挂/转向/双闪/弹射蓄力）、`GroundVehicleParams`（经独立可选 v4 通道 `proxy_ground_config` 下发）、`GroundControlProvider`/`GroundInputSink` 操控接管与独立地面相机租约，并打通地面 HUD 对 `setVehicleHudPanelVisible(false)` 的支持；对 API 1.0–1.2 100% 向后兼容。

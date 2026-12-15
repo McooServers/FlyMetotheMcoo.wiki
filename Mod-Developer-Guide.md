@@ -33,7 +33,7 @@
 
 ```groovy
 dependencies {
-    compileOnly files("libs/flymetothemcoo-api-26.48.97+26.2.jar")
+    compileOnly files("libs/flymetothemcoo-api-26.48.99+26.2.jar")
 }
 ```
 
@@ -65,7 +65,7 @@ dependencies {
 | Java | `25` | 编译与运行工具链 |
 | HiOre（可选） | `>= 26.53.62+26.2` | **仅机库 GUI 需要**；未装 HiOre 时载具渲染、驾驶、HUD 与全部 API 均可正常工作 |
 
-当前最新平台版本为 **`26.48.97+26.2`**，对外 API 版本已升至 **`1.3`**（新增 `GROUND` 地面载具状态/包线查询、操控接管与地面 HUD 协同，详见[地面载具附属开发指南 · API 1.3](Ground-Vehicle-API)），对原有 1.0–1.2 接口保持 100% 源码与二进制向后兼容。
+当前最新平台版本为 **`26.48.99+26.2`**，对外 API 版本已升至 **`1.3`**（新增 `GROUND` 地面载具状态/包线查询、操控接管与地面 HUD 协同，详见[地面载具附属开发指南 · API 1.3](Ground-Vehicle-API)），对原有 1.0–1.2 接口保持 100% 源码与二进制向后兼容。
 
 ### 2.4 稳定性与 ABI 兼容承诺
 

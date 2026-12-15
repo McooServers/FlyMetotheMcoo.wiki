@@ -313,8 +313,9 @@
 | `grip` | 0.90 | 0.88 | 0.82 | 正常横向抓地 |
 | `drift_grip` | 0.52 | 0.34 | 0.48 | 手刹横向抓地 |
 | `drift_yaw_gain` | 1.25 | 1.45 | 1.18 | 漂移转向增益（纯耗散） |
-| `suspension_travel` | 0.14 | 0.08 | 0.24 | 悬挂行程（格） |
-| `body_pitch_factor` / `body_roll_factor` | 0.45 / 0.55 | 0.35 / 0.40 | 0.65 / 0.75 | 动态俯仰 / 侧倾 |
+| `suspension_travel` | 0.14 | 0.08 | 0.36 | 悬挂行程（格） |
+| `suspension_stiffness` / `suspension_damping` | 0.55 / 0.78 | 0.85 / 0.92 | 0.28 / 0.66 | 悬挂弹簧刚度 / 阻尼（`[0.05, 1]`） |
+| `body_pitch_factor` / `body_roll_factor` | 0.45 / 0.55 | 0.35 / 0.40 | 0.36 / 0.42 | 动态俯仰 / 侧倾 |
 | `mass_kg` | 1300 | 1150 | 1650 | kg |
 | `rolling_resistance` / `drag_coefficient` | 0.018 / 0.42 | 0.015 / 0.35 | 0.025 / 0.55 | 滚阻 / 风阻 |
 | `surface_friction_sensitivity` | 0.85 | 1.0 | 0.45 | 方块摩擦差异敏感度 |
@@ -326,7 +327,7 @@
 - **台阶高度**：`step_height` 是权威 step-up 上限。`RACE` 的 `0.0` 表示完全不能上台阶；`STREET` 可上 0.5 格半砖/楼梯；`OFFROAD` 可上 1.0 格整格。高速越障由求解器的子步进保证，不靠放大碰撞箱。
 - **抓地与漂移**：`grip` 越低越容易侧滑；`drift_grip` 只在手刹时生效，`drift_yaw_gain` 只放大漂移转向，不提供额外推力。想让手刹漂移更明显，优先降低 `drift_grip` 并适度提高 `drift_yaw_gain`。
 - **极速与转向**：提高 `max_forward_speed` 时，建议同步降低 `turn_rate_high_speed_factor` 或提高 `grip`，避免高速转向过于敏感。
-- **悬挂与动态姿态**：`suspension_travel` 控制车轮上下行程；`body_pitch_factor` / `body_roll_factor` 只改变加速抬头、刹车点头和过弯侧倾的视觉载荷，不改变轨迹。
+- **悬挂与动态姿态**：`suspension_travel` 控制车轮上下行程，`suspension_stiffness` 与 `suspension_damping` 控制二阶弹簧-阻尼的软硬与回弹（`OFFROAD` 偏软吸震、`RACE` 紧致硬朗，`STREET` 居中）；跨台阶时客户端还会按剖面同步叠加纯视觉世界 Y 吸震；`body_pitch_factor` / `body_roll_factor` 只改变加速抬头、刹车点头和过弯侧倾的视觉载荷，不改变轨迹。
 - **弹射起步**：`launch_speed_ratio` 建议保持在 0.30–0.50；超过 0.7 会被拒绝。`launch_charge_seconds` 默认 1.5 秒，缩短会让弹射更突然。
 - **地形与摩擦**：`surface_friction_sensitivity` 放大不同方块摩擦系数的影响；`OFFROAD` 较低，铺装路与草地的差异更柔和。
 - **调校流程**：一次只改一个值，`/flymetothemcoo reload` 后收纳并重新召唤载具，再实测直线加速、刹停倒车、半砖/整格台阶、手刹漂移与弹射起步。

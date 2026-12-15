@@ -1108,9 +1108,11 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | `drift_grip` | 手刹横向抓地 | 0.52 / 0.34 / 0.48 | `[0.05, 1]` |
 | `drift_yaw_gain` | 漂移转向增益（纯耗散，无 Boost） | 1.25 / 1.45 / 1.18 | `[0.5, 3]` |
 | `surface_friction_sensitivity` | 方块摩擦敏感度 | 0.85 / 1.0 / 0.45 | `[0, 1.5]` |
-| `suspension_travel` | 悬挂行程（格） | 0.14 / 0.08 / 0.24 | `[0, 1]` |
-| `body_pitch_factor` | 动态俯仰载荷系数 | 0.45 / 0.35 / 0.65 | `[0, 2]` |
-| `body_roll_factor` | 动态横滚载荷系数 | 0.55 / 0.40 / 0.75 | `[0, 2]` |
+| `suspension_travel` | 悬挂行程（格） | 0.14 / 0.08 / 0.36 | `[0, 1]` |
+| `suspension_stiffness` | 悬挂弹簧刚度（越低越软、吸震越慢） | 0.55 / 0.85 / 0.28 | `[0.05, 1]` |
+| `suspension_damping` | 悬挂弹簧阻尼（抑制回弹振荡） | 0.78 / 0.92 / 0.66 | `[0.05, 1]` |
+| `body_pitch_factor` | 动态俯仰载荷系数 | 0.45 / 0.35 / 0.36 | `[0, 2]` |
+| `body_roll_factor` | 动态横滚载荷系数 | 0.55 / 0.40 / 0.42 | `[0, 2]` |
 | `mass_kg` | 质量（kg） | 1300 / 1150 / 1650 | `[100, 10000]` |
 | `rolling_resistance` | 滚动阻力 | 0.018 / 0.015 / 0.025 | `[0, 0.2]` |
 | `drag_coefficient` | 风阻系数 | 0.42 / 0.35 / 0.55 | `[0, 2]` |
