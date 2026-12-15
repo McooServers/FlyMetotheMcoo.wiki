@@ -3,7 +3,7 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本 **26.47.95+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.47.95%2B26.2) · [飞控 API 1.2](Flight-Control-API) · [指令速查](Commands-and-FAQ)
+- 当前版本 **26.48.95+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.48.95%2B26.2) · [飞控 API 1.2](Flight-Control-API) · [地面 API 1.3](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.153.0+26.2**
@@ -43,6 +43,7 @@
 
 1. [模组开发者接入指南](Mod-Developer-Guide) — 引入独立的 `flymetothemcoo-api`，读取姿态与飞行参数，注册普通飞控，迁移已有 1.0 附属。
 2. [飞行附属开发指南 · API 1.2](Flight-Control-API) — 读取驾驶状态和包线，替换数值面板，按需接管飞控与镜头。
+3. [地面载具附属开发指南 · API 1.3](Ground-Vehicle-API) — 读取本机与附近地面车辆状态/包线，接管地面操控与镜头，协同隐藏地面 HUD 数值面板。
 3. [载具配置字典](Vehicle-Config-Reference) — 查看 `flight_simulator.supported` 和飞行剖面，为附属准备测试载具。
 
 ---
@@ -60,12 +61,14 @@
 | [物理参数调校与示例模板](Physics-and-Examples) | 物理键、飞行剖面与地面三剖面对比、双翼机/竹跃机/直升机/航天器配置 |
 | [模组开发者接入指南](Mod-Developer-Guide) | 独立 `flymetothemcoo-api`、实时姿态与飞行参数查询、飞控 Provider 接入与联调 |
 | [飞行附属开发指南 · API 1.2](Flight-Control-API) | 驾驶状态、飞行包线、HUD、独立三轴、临时镜头与 Java 示例 |
+| [地面载具附属开发指南 · API 1.3](Ground-Vehicle-API) | 地面遥测状态、剖面/包线参数、地面操控接管、临时镜头与 Java 示例 |
 | [指令、热加载与常见问题](Commands-and-FAQ) | 玩家 `/fmtm`、管理员 `/flymetothemcoo`、定义 ID 与实例 UUID、热加载排错 |
 
 ---
 
 ## 近期亮点
 
+- **`26.48.95+26.2` · [地面载具 API 1.3](Ground-Vehicle-API)** 在 `flymetothemcoo-api` 1.3 补齐地面载具客户端公开契约：`GroundVehicleStatus`（本机与附近追踪车辆的车速/漂移/悬挂/转向/双闪/弹射蓄力）、`GroundVehicleParams`（经独立可选 v4 通道 `proxy_ground_config` 下发）、`GroundControlProvider`/`GroundInputSink` 操控接管与独立地面相机租约，并打通地面 HUD 对 `setVehicleHudPanelVisible(false)` 的支持；对 API 1.0–1.2 100% 向后兼容。
 - **`26.47.95+26.2`** 完成 `GROUND` 地面载具平台：`STREET`/`RACE`/`OFFROAD` 三剖面物理、四轮地形贴合与台阶跨越，`W/Space + Shift` 服务端弹射起步、长按动态轰油门、`A`/`D` 自动转向灯与耐久严格 `< 20%` 自动双闪（无人停放也保持）。模型侧支持 Blockbench 5.0 顶层 `groups[]` 与骨骼局部灯锚点；机库全部/收藏列表改为平滑滚轮滚动与可拖拽滚动条。平台继续保持零同步注册表污染，Fabric API 最低要求为 `>= 0.153.0+26.2`。 [地面操控](Controls-and-Gameplay#210-地面载具操控) · [地面物理](Physics-and-Examples#27-地面载具三剖面)
 - **`26.44.88+26.2`** 将 Fabric API 最低运行版本放宽至 `>= 0.153.0+26.2`，兼容仍在运行旧版 Fabric API 的 26.2 生存服；包含 `26.44.87+26.2` 全部灯光、操纵杆与性能优化。
 - **`26.44.87+26.2`** 飞行载具着陆灯与滑行灯现按离地高度自动开关（高于 20 格自动熄灭、低于 15 格自动亮回），航行灯与防撞灯仅受 `L` 键控制并正常频闪；修复直升机与固定翼操纵杆动画轴互换问题；完成服务端 100 实例碰撞/姿态写回性能优化（`< 1 ms/tick`）与单载具 tick/渲染故障隔离加固。 [舱门、起落架与灯光](Controls-and-Gameplay#25-舱门起落架与灯光)

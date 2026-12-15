@@ -10,4 +10,5 @@
 - **我是模组开发者**
   - [模组开发者接入指南](Mod-Developer-Guide)
   - [飞行附属开发指南 · API 1.2](Flight-Control-API)
+  - [地面载具附属开发指南 · API 1.3](Ground-Vehicle-API)
 - [指令、热加载与常见问题](Commands-and-FAQ)
