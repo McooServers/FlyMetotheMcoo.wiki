@@ -1119,6 +1119,7 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | `wheel_radius` | 车轮半径（格） | 0.45 | `[0.1, 2]` |
 | `wheelbase` | 轴距（格） | 2.6 | `[0.5, 10]` |
 | `track_width` | 轮距（格） | 1.5 | `[0.5, 10]` |
+| `body_length` | 碰撞足迹整车长度（格），用于多子盒纵列防车头穿墙；`0` 或省略时按四轮外缘自动推导 | 0（自动） | `[0, 16]` |
 | `max_pitch_deg` | 最终俯仰限幅（°） | 32 | `[1, 89]` |
 | `max_roll_deg` | 最终横滚限幅（°） | 26 | `[1, 89]` |
 | `launch_control_enabled` | 启用原地拉转弹射起步 | `true` | 布尔 |

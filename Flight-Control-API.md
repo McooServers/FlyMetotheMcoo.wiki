@@ -1,6 +1,6 @@
 # 飞行附属开发指南 · API 1.2
 
-适用于 Fly Me to the Mcoo `26.37.68+26.2` 起的 Minecraft Java 26.2 客户端，使用 Java 25；当前最新兼容版本为 **`26.48.95+26.2`**（API 1.3 完全向后兼容 1.0–1.2；地面载具接入请见[地面载具附属开发指南 · API 1.3](Ground-Vehicle-API)）。
+适用于 Fly Me to the Mcoo `26.37.68+26.2` 起的 Minecraft Java 26.2 客户端，使用 Java 25；当前最新兼容版本为 **`26.48.96+26.2`**（API 1.3 完全向后兼容 1.0–1.2；地面载具接入请见[地面载具附属开发指南 · API 1.3](Ground-Vehicle-API)）。
 
 **从 1.0 或 1.1 迁移时先检查普通飞控的启停逻辑。** API 1.2 取消机库的逐实例「模拟飞行」开关。只要驾驶允许飞控的载具，普通 `FlightSimControlProvider` 就能收到采样。自动驾驶断开时请返回 `false`。若以前依靠机库开关来避免接管，现在需要由附属自行判断。旧接口签名和控制帧保持兼容。
 
@@ -12,7 +12,7 @@
 
 ```groovy
 dependencies {
-    compileOnly files('libs/flymetothemcoo-api-26.48.95+26.2.jar')
+    compileOnly files('libs/flymetothemcoo-api-26.48.96+26.2.jar')
 }
 ```
 

@@ -3,7 +3,7 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本 **26.48.95+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.48.95%2B26.2) · [飞控 API 1.2](Flight-Control-API) · [地面 API 1.3](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
+- 当前版本 **26.48.96+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.48.96%2B26.2) · [飞控 API 1.2](Flight-Control-API) · [地面 API 1.3](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.153.0+26.2**
@@ -68,6 +68,7 @@
 
 ## 近期亮点
 
+- **`26.48.96+26.2`（热修）** 修复地面载具撞墙扎入方块与 `0.5` 越障车误跨 `1.0` 格障碍问题：强制碰撞写回、严格越障上限，并引入数据驱动 `ground.body_length` 纵列多子盒碰撞足迹（100 实例稳态 `0.181 ms/tick`），同时更新地面示例包 `福特野马65.zip` 车长参数。
 - **`26.48.95+26.2` · [地面载具 API 1.3](Ground-Vehicle-API)** 在 `flymetothemcoo-api` 1.3 补齐地面载具客户端公开契约：`GroundVehicleStatus`（本机与附近追踪车辆的车速/漂移/悬挂/转向/双闪/弹射蓄力）、`GroundVehicleParams`（经独立可选 v4 通道 `proxy_ground_config` 下发）、`GroundControlProvider`/`GroundInputSink` 操控接管与独立地面相机租约，并打通地面 HUD 对 `setVehicleHudPanelVisible(false)` 的支持；对 API 1.0–1.2 100% 向后兼容。
 - **`26.47.95+26.2`** 完成 `GROUND` 地面载具平台：`STREET`/`RACE`/`OFFROAD` 三剖面物理、四轮地形贴合与台阶跨越，`W/Space + Shift` 服务端弹射起步、长按动态轰油门、`A`/`D` 自动转向灯与耐久严格 `< 20%` 自动双闪（无人停放也保持）。模型侧支持 Blockbench 5.0 顶层 `groups[]` 与骨骼局部灯锚点；机库全部/收藏列表改为平滑滚轮滚动与可拖拽滚动条。平台继续保持零同步注册表污染，Fabric API 最低要求为 `>= 0.153.0+26.2`。 [地面操控](Controls-and-Gameplay#210-地面载具操控) · [地面物理](Physics-and-Examples#27-地面载具三剖面)
 - **`26.44.88+26.2`** 将 Fabric API 最低运行版本放宽至 `>= 0.153.0+26.2`，兼容仍在运行旧版 Fabric API 的 26.2 生存服；包含 `26.44.87+26.2` 全部灯光、操纵杆与性能优化。
