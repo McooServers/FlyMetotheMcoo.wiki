@@ -31,7 +31,7 @@
 
 ```groovy
 dependencies {
-    compileOnly files("libs/flymetothemcoo-api-26.44.88+26.2.jar")
+    compileOnly files("libs/flymetothemcoo-api-26.47.95+26.2.jar")
 }
 ```
 
@@ -59,9 +59,11 @@ dependencies {
 | `flymetothemcoo-api` | 当前 `1.2` | 保留 1.0、1.1 的公开签名，普通飞控的激活条件有变化 |
 | Minecraft Java Edition | `26.2` | 单一目标版本 |
 | Fabric Loader | `>= 0.19.3` | 客户端与服务端一致 |
-| Fabric API | `>= 0.161.0+26.2` | 网络 / 事件 / 命令 / HUD |
+| Fabric API | `>= 0.153.0+26.2` | 网络 / 事件 / 命令 / HUD |
 | Java | `25` | 编译与运行工具链 |
 | HiOre（可选） | `>= 26.53.62+26.2` | **仅机库 GUI 需要**；未装 HiOre 时载具渲染、驾驶、HUD 与全部 API 均可正常工作 |
+
+当前最新平台版本为 **`26.47.95+26.2`**，包含完整 `GROUND` 地面载具平台；对外 API 版本仍是 `1.2`，原有 1.0–1.2 接口签名不变。
 
 ### 2.4 稳定性与 ABI 兼容承诺
 
@@ -76,6 +78,19 @@ dependencies {
   - `dev.flymetothemcoo.api.VehicleAttitude` / `VehicleFlightParams` / `ProviderMetadata`（均为不可变 `final class`，非 `record`，后续 `1.x` 仅做向后兼容的新增 getter，不破坏二进制 ABI）
 - 旧版注册入口 `dev.flymetothemcoo.adapter262.client.compat.McooFlightSimCompat#registerProvider` 与 `unregisterProvider` 继续保留并直接委托至 `FlyMeApi`，新接入请优先使用 `FlyMeApi`。
 - 任何破坏性变更只会在 Major 升级时发生，且至少提前一个版本通过 `@Deprecated` 预告。
+
+### 2.5 协议 v4 地面通道（向后兼容）
+
+地面载具复用协议 v4，新增通道全部由 `ServerPlayNetworking.canSend` 门禁；未安装本 Mod 的客户端不接收任何载具 payload，旧版装 Mod 客户端也不会解码失败。
+
+| 通道 | 方向 | 用途与兼容策略 |
+| :--- | :--- | :--- |
+| `v4/control_ground` | 客户端 → 服务端 | 承载地面 `handbrake` 位；旧客户端继续发 `v4/control`，服务端默认 `handbrake=false` |
+| `v4/horn` | 客户端 → 服务端 | 喇叭请求；服务端校验 owner、驾驶位与 8 tick 冷却 |
+| `v4/proxy_ground_telemetry` | 服务端 → 客户端 | ≤10 Hz 地面遥测，帧仍是 11 float + varint；`launchCharge` 位于 `flags` bit 5..12，自动转向/双闪位于 bit 13..15，旧客户端忽略未知高位 |
+| `v4/proxy_sound_rev` | 服务端 → 客户端 | 声明包内 `rev` OGG 的 key、音量与冷却；音频本身走既有内容寻址音效资产，不新增 `SoundEvent` |
+
+地面载具不注册飞控能力：`currentControlCapabilities()` 对 `GROUND` 返回无独立三轴，附属应让出控制并保留平台原生油门/刹车/转向/手刹。读取姿态、飞行参数与驾驶状态的既有 API 对地面载具仍可用（与飞行参数相关的字段可能为 `NaN`）。
 
 ---
 

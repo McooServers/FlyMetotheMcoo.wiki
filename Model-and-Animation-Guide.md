@@ -9,15 +9,16 @@
 
 | 项目 | 要求 |
 | :--- | :--- |
-| `meta.format_version` | **4.0–4.10**；推荐 **4.9 / 4.10** |
+| `meta.format_version` | **4.0–5.0**；推荐 **4.10** 或 **5.0** |
 | `meta.model_format` | 必须为 **`"free"`** |
 | 导出类型 | Blockbench **Free Model**（不是 Java Block/Item、不是 Bedrock 几何） |
 | 文件扩展名 | `.bbmodel` |
 | 文件大小 | ≤ 4 MiB |
 
 - `4.0–4.8` 可以加载，但服务端会记录兼容警告：`event=model.compat`。
-- 低于 `4.0`、高于 `4.10`，或 `model_format` 不是 `free`，整包隔离：`FORMAT_UNSUPPORTED`。
-- Blockbench 的 `4.10` 与 `4.9` 是当前主推荐版本。
+- 低于 `4.0`、高于 `5.0`，或 `model_format` 不是 `free`，整包隔离：`FORMAT_UNSUPPORTED`。
+- **Blockbench 5.0** 允许把骨骼元数据放在顶层 `groups[]`，`outliner[]` 节点可以只含 `uuid` / `isOpen` / `children`；平台按 UUID 合并 `groups[]` 后再构建骨骼树，不需要手动降级模型。
+- 4.9 / 4.10 仍是兼容性最好的导出目标；使用 5.0 时请确认没有超出平台的元素、骨骼与面数上限。
 
 ### 1.1 必需结构
 
@@ -33,6 +34,7 @@
   ],
   "elements": [ ... ],
   "outliner": [ ... ],
+  "groups": [ ... ],           // Blockbench 5.0 可选：顶层骨骼元数据
   "animations": [ ... ]        // 可选
 }
 ```
@@ -44,7 +46,7 @@
 - `textures[]` 每项必须有 `uuid`、`id`、`name`；
 - `textures[].source`（base64 内嵌纹理）**允许存在但会被忽略**，外部 PNG 才是事实源；
 - `elements[]` 的 `type` 只能是 `cube` 或 `mesh`；未知类型会警告并跳过；
-- `outliner[]` 是骨骼/元素树；
+- `outliner[]` 是骨骼/元素树；5.0 的 `groups[]` 按 UUID 合并进对应 outliner 节点；
 - `animations[]` 可选，格式遵循 Blockbench 动画结构。
 
 ---
@@ -91,6 +93,25 @@
 说明：`preview_scale` 与 `preview_offset` 会被解析器接受并保存在定义中，但不会改变当前预览
 画面。模型在预览与世界中复用同一份 `.bbmodel` 与纹理；如果模型在预览框里占比仍不合适，请优先
 调整 Blockbench 中的模型尺寸。
+
+### 2.5 地面载具建模规范
+
+- **朝向**：车头朝 **`+Z`**，车身 **`+X`** 为左侧（`yaw = 0` 面向 `+Z` 时的驾驶员左手侧）。社区
+  模型常见车头朝 `-Z`，可用 `model.yaw_offset = 180` 修正，或在 Blockbench 中烘焙后保持 `0`。
+- **高度基准**：轮胎**底面**对齐到 `y = 0`。`ground.wheel_positions[].y` 是**轮轴中心**高度（实际载具包通常取 `wheel_radius`），不是轮底；两者不要混用。整体偏高/偏低时优先用 `model.origin_offset`
+  平移模型，再重算座位、碰撞箱与轮位。
+- **车轮**：四个轮组建议命名为 `wheel_fl` / `wheel_fr` / `wheel_rl` / `wheel_rr` 并挂在独立骨骼下，
+  由 `wheel_spin` 驱动连续转动；前轮另用 `wheel_steer` 驱动转向，悬挂上下位移使用
+  `suspension_fl` / `suspension_fr` / `suspension_rl` / `suspension_rr`。
+- **2 层方向盘**：方向盘必须拆成两层骨骼——父骨骼承载转向柱倾角与盘面法线，子骨骼只做绕盘面
+  法线的平转。平转子骨骼用 `steering_wheel`（×180°）驱动；单骨骼直接把整盘绕世界轴转动会在
+  倾斜方向盘上产生错误进动。
+- **骨骼灯锚点**：每个灯面、灯条或灯具做成独立骨骼/mesh，对象名与 `lights/*.json` 的
+  `objectName` 完全一致。命中骨骼时，平台在 `BBModelRenderer.ObjectRenderHook#onBone` 回调内
+  按**骨骼局部坐标**挂载光斑/光锥：`blendableComponents[].pos` 不要填模型世界坐标，也不随
+  `model.scale` 缩放；若声明 `center`，实际偏移为 `pos - center`。
+- **安全灯与转向灯**：刹车灯、倒车灯、左右转向灯与双闪灯条建议配置 `independent: true`，让它们在
+  `L` 大灯关闭时仍能点亮；周期闪烁使用 `8_8_0_cycle` 亮度变量。
 
 ---
 
@@ -145,13 +166,16 @@ textures/
 
 ### 4.1 变量清单
 
-平台在每帧渲染前写入以下 **29 个变量**，Blockbench 关键帧表达式可以用它们驱动动画：
+平台在每帧渲染前写入以下 **52 个变量**，Blockbench 关键帧表达式可以用它们驱动动画：
 
 - **11 个活动变量**：由遥测与客户端插值每帧写入；
 - **6 个保留变量**：IA 兼容，当前恒为 0；
-- **12 个执行器/操纵杆变量**：每帧先清零，再由服务端权威状态与本地输入插值写入。
+- **12 个执行器/操纵杆变量**：每帧先清零，再由服务端权威状态与本地输入插值写入；
+- **20 个地面物理变量**：由 10 Hz 地面遥测经客户端平滑后写入，非地面载具每帧归零；
+- **3 个自动信号变量**：`turn_left` / `turn_right` / `hazard`，由服务端自动转向与双闪状态驱动，只读。
 
-下表把成对变量合并展示；实际注册名共 29 个。
+下表把成对变量合并展示；实际注册名共 **52 个**。其中 `vehicle.jsonc` 的 `animation.variables`
+只允许覆盖前 **49 个**（29 个基础变量 + 20 个地面变量），3 个自动信号变量不接受常量覆盖。
 
 | 变量 | 来源 | 说明 |
 | :--- | :--- | :--- |
@@ -180,13 +204,35 @@ textures/
 | `lever_stick` / `lever_stick_z` | 驾驶杆横向/纵向位移 | 动态，输入插值 |
 | `stick` / `stick_animation` | 驾驶杆姿态/动画总线 | 动态，输入插值 |
 | `throttle` | 油门杆位移 | 动态，输入插值 |
+| `wheel_spin` | 车轮累计旋转角 | 地面，度，连续外推 |
+| `wheel_steer` | 前轮标准化转向 | 地面，`[-1, 1]`；A 左转为正、D 右转为负 |
+| `steering_wheel` | 方向盘标准化转向 | 地面，`[-1, 1]`；乘 180 得盘面转角（度） |
+| `speed` | 总速度 | 地面，m/s，非负 |
+| `forward_speed` | 纵向速度 | 地面，m/s，倒车为负 |
+| `brake` / `handbrake` | 脚刹 / 手刹状态 | 地面，`0` / `1` |
+| `drift_angle` | 侧滑角 | 地面，度 |
+| `body_pitch_dyn` | 加速抬头 / 刹车点头 | 地面，度 |
+| `body_roll_dyn` | 过弯动态侧倾 | 地面，度 |
+| `suspension_fl` / `suspension_fr` | 前左 / 前右悬挂行程 | 地面 |
+| `suspension_rl` / `suspension_rr` | 后左 / 后右悬挂行程 | 地面 |
+| `on_ground` | 接地状态 | 地面，`0` / `1` |
+| `headlights` | 大灯总开关 | 地面/灯光，`0` / `1`，仅跟随 `L`，不依赖 AGL |
+| `brake_lights` | 刹车灯 | 地面/灯光，脚刹或手刹点亮 |
+| `reverse_lights` | 倒车灯 | 地面/灯光，倒车点亮 |
+| `turn_left` / `turn_right` | 自动左 / 右转向灯 | 地面/灯光，只读；双闪时两侧同时为 1 |
+| `hazard` | 低耐久自动双闪 | 地面/灯光，只读；耐久严格 `< 20%` |
+| `hood` / `trunk` | 机盖 / 后备箱预留 | 地面，默认 0 |
 
 说明：
 
-- 29 个变量全部可用；炮塔、气球、宝箱相关变量当前恒为 0，动画会静止。
+- 52 个变量全部可用于关键帧表达式；炮塔、气球、宝箱相关变量当前恒为 0，动画会静止。
+- `animation.variables` 的白名单只有 49 个：3 个自动信号变量由服务端位标志驱动，写入常量会以
+  `UNKNOWN_ANIMATION_VARIABLE` 拒绝整包。
 - 变量名区分大小写，必须完全一致。
 - 执行器/操纵杆变量由 `ClientActuatorController` 与输入插值每帧写入，不来自
   `animation.variables` 常量；每帧渲染前会先清零，避免上一位载具的数值泄漏到下一辆。
+- 地面变量由 `ProxyGroundTelemetryPayload`（≤10 Hz）经 `GroundTelemetrySmoother` 插值后写入；
+  飞行载具每帧归零，禁止跨载具复用上一帧值。
 - 如果在 `vehicle.jsonc` 的 `animation.variables` 中覆盖变量，值必须是有限数字；未知变量在
   schema v4 下会整包拒绝（`UNKNOWN_ANIMATION_VARIABLE`）。
 
@@ -368,16 +414,18 @@ sin(time * 360) * (0.2 + pressing_interpolated_y * 0.8)
 导出前逐项确认：
 
 - [ ] Blockbench 模型类型是 **Free**；
-- [ ] `format_version` 在 **4.0–4.10**；
-- [ ] 正面朝 **+Z**；
-- [ ] 原点在旋转中心，底部大致对齐 `y = 0`；
+- [ ] `format_version` 在 **4.0–5.0**（5.0 的顶层 `groups[]` 已受支持）；
+- [ ] 正面朝 **+Z**，地面模型车身 **+X** 为左侧；
+- [ ] 原点在旋转中心，底部（地面模型为轮胎底面）大致对齐 `y = 0`；
 - [ ] 纹理是 PNG，宽高 ≤ 2048；
 - [ ] 所有纹理文件都在包内且文件名小写；
 - [ ] 总面数 ≤ 3000，elements ≤ 512，骨骼 ≤ 256（三角化后的面也计入）；
 - [ ] 坐标绝对值 ≤ 4096；
-- [ ] 动画变量名与白名单完全一致（共 29 个）；
+- [ ] 动画变量名与 52 个注册变量完全一致；`animation.variables` 只覆盖 49 个可写变量；
 - [ ] 活动舱门/起落架是独立骨骼，pivot 在铰链处，mesh 不自行旋转；
 - [ ] 灯具对象名与 `lights/*.json` 的 `objectName` 完全一致，且未与机身共用 mesh；
+- [ ] 地面灯锚点使用骨骼局部坐标（`onBone`），未混用模型世界坐标；
+- [ ] 方向盘为两层骨骼（倾角父骨 + 平转子骨）；
 - [ ] 螺旋桨模糊盘与半透明部件名称与 `render` 配置一致；
-- [ ] 螺旋桨、副翼、方向舵的轴向与正负号已在游戏里验证；
+- [ ] 螺旋桨、副翼、方向舵、前轮的轴向与正负号已在游戏里验证；
 - [ ] 如果使用 IA 资产，已保留 GPL-3.0 与署名。

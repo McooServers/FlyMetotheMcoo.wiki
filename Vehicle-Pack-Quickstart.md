@@ -2,7 +2,7 @@
 
 本页教你从一个空文件夹开始，做一个能被服务器加载、能被客户端看到并驾驶的载具包。
 
-想先试飞，可从[发行附件](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.44.88%2B26.2) 下载 `public-example-packs.zip`，解压外层后取得 `水滴.zip`。将 `水滴.zip` 原样放入服务端 `config/flymetothemcoo/packs/`，再执行 `/flymetothemcoo reload`。水滴只可在末地召唤。 [默认操控](Controls-and-Gameplay#29-航天器操控)
+想先试飞，可从[发行附件](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.47.95%2B26.2) 下载 `public-example-packs.zip`，解压外层后取得 `水滴.zip`。将 `水滴.zip` 原样放入服务端 `config/flymetothemcoo/packs/`，再执行 `/flymetothemcoo reload`。水滴只可在末地召唤。 [默认操控](Controls-and-Gameplay#29-航天器操控)
 
 > 一个包 = 一个载具 = 一个 `.zip`。不要做“合集包”。
 
@@ -63,8 +63,16 @@
 4. 把模型放到 `models/`，纹理放到 `textures/`。
 5. 文件名只用小写字母、数字、下划线、点与短横线，例如 `biplane.bbmodel`、`biplane.png`。
 
-模型格式版本必须在 **4.0–4.10**，推荐 **4.9 / 4.10**，且 `meta.model_format` 必须为 `"free"`。
+模型格式版本必须在 **4.0–5.0**，推荐 **4.10** 或 **5.0**，且 `meta.model_format` 必须为 `"free"`。
 详细要求见 [Blockbench 模型、纹理与动画](Model-and-Animation-Guide)。
+
+地面载具包建议先用仓库内的离线清洗脚本检查模型：
+
+```text
+python tools/prepare_ground_bbmodel.py <输入.bbmodel> --out-dir <输出目录> --ground-center --bind-ground-vars
+```
+
+脚本会 `--ground-center` 把轮胎底面拉到 `y = 0` 并水平居中，`--bind-ground-vars` 绑定前轮并生成 `ground_drive` 地面驾驶动画；可选 `--downgrade-410` 把 Blockbench 5.0 顶层 `groups[]` 合并为 4.10 outliner，`--rotate-y-180` 把车头修正烘焙进几何与动画。先干跑确认没有面数、骨骼或坐标超限，再打包。使用自定义模型时，仍需保证车头朝 `+Z`、轮位与 `ground.wheel_positions` 一致。
 
 ### 第 2 步：写 `manifest.json`
 
@@ -257,6 +265,35 @@
 - `lights/*.json` 中的 `objectName` 必须与模型中独立的灯具对象名一致；
 - `sound.assets` 的每个 `file` 必须位于 `sounds/` 下、以 `.ogg` 结尾；
 - 想完全使用自定义 OGG 时，把 `engine` / `engine_start` 设为 `""`，避免叠加内置预设音。
+
+#### 地面载具包要点
+
+地面包与飞行包共用同一套清单和定义格式，区别在于：
+
+- `manifest.vehicle_type` 与定义 `type` 都写 `"GROUND"`；`flight_profile` 只允许缺省的 `GROUND_BASIC`，不要写 `AIRPLANE` / `HELICOPTER`。
+- `proxy.entity` 必须是 `minecraft:minecart`（`baby` 忽略，`glow_color` 用 `yellow`）。
+- 用 `ground` 节声明物理与四轮；未声明时按 `STREET` 模板运行。示例：
+
+```jsonc
+"ground": {
+  "profile": "OFFROAD",
+  "max_forward_speed": 22.0,
+  "step_height": 1.0,
+  "wheel_positions": [
+    [-0.75, 0.45, 1.3],
+    [ 0.75, 0.45, 1.3],
+    [-0.75, 0.45, -1.3],
+    [ 0.75, 0.45, -1.3]
+  ]
+}
+```
+
+- `wheel_positions` 顺序为 FL/FR/RL/RR，`y` 是轮轴中心高度；四个轮位与模型轮组、`wheel_radius`、`wheelbase`、`track_width` 应对齐。
+- 驾驶键位由平台统一：`W`/`Space` 前进、`S` 刹停后倒车、`A`/`D` 转向、`Left Shift` 手刹、`W/Space + Shift` 弹射起步、`L` 大灯、`G` 喇叭。包内无需再声明键位。
+- 灯光用 `headlight`、`brake_light`、`reverse_light`、`turn_left_light`、`turn_right_light`、`hazard_light` 与 `8_8_0_cycle` 亮度变量；安全灯建议 `independent: true`，详见[灯光定义](Vehicle-Config-Reference#182-lights--载具灯光)。
+- 需要轰油门时在 `sound.loop_profile` 中设置 `rev` 指向 `sound.assets` 的 OGG；越野吉普等不需要轰油门的车型留空即可。
+- **燃料建议显式列出 `fuel_system.accepted` 物品数组**（如煤、木炭、煤块），维护页才能显示真实图标与准确件数；`"vanilla_furnace_fuel"` 预设仍兼容，但只会以煤炭图标兜底。
+- 地面包不需要 `altitude`、`afterburner`、`flight_simulator` 或 `trails`；这些键只为同一套 schema 的飞行包保留。
 
 ### 第 4 步：写 `lang/zh_cn.json`
 

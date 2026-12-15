@@ -194,7 +194,7 @@ event=audio.dynamic_play_failed sha256=<hash> loop=<key> msg=...
 
 - 客户端未安装本 Mod（纯原版只显示代理实体）；
 - 模型文件不存在或文件名与 `model.file` 不一致；
-- 模型不是 `free` 格式、格式版本不在 4.0–4.10；
+- 模型不是 `free` 格式、格式版本不在 4.0–5.0；
 - 模型面数/骨骼/坐标超限；
 - 纹理缺失或超过 2048×2048；
 - 客户端资产还没同步完成。
@@ -344,6 +344,10 @@ config/flymetothemcoo/cache/<serverCacheKey>/
 - 按键被其他 Mod 或原版功能占用：到「选项 → 控制」或机库设置页重新绑定；
 - 服务端与客户端协议不匹配，客户端没有进入可操作会话；
 - 服务端拒绝了请求，查看 `event=actuator.reject` 的 `reason`。
+
+**地面载具例外**：`G` 在地面载具上是喇叭（原版山羊号角，8 tick 冷却），不受
+`actuators.landing_gear` 影响；`L` 仍是大灯总开关，需要包内启用 `actuators.lights.enabled`。
+喇叭请求还会校验 owner 与驾驶位，非车主或不在驾驶位时会被拒绝。
 
 ### 4.24 材料可以超过 10 种吗？
 

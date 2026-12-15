@@ -1,6 +1,6 @@
 # 飞行附属开发指南 · API 1.2
 
-适用于 Fly Me to the Mcoo `26.37.68+26.2` 起的 Minecraft Java 26.2 客户端，使用 Java 25。
+适用于 Fly Me to the Mcoo `26.37.68+26.2` 起的 Minecraft Java 26.2 客户端，使用 Java 25；当前最新兼容版本为 **`26.47.95+26.2`**。
 
 **从 1.0 或 1.1 迁移时先检查普通飞控的启停逻辑。** API 1.2 取消机库的逐实例「模拟飞行」开关。只要驾驶允许飞控的载具，普通 `FlightSimControlProvider` 就能收到采样。自动驾驶断开时请返回 `false`。若以前依靠机库开关来避免接管，现在需要由附属自行判断。旧接口签名和控制帧保持兼容。
 
@@ -12,7 +12,7 @@
 
 ```groovy
 dependencies {
-    compileOnly files('libs/flymetothemcoo-api-26.44.88+26.2.jar')
+    compileOnly files('libs/flymetothemcoo-api-26.47.95+26.2.jar')
 }
 ```
 
@@ -151,7 +151,7 @@ public final class DemoControls implements IndependentFlightSimControlProvider {
 | ROTORCRAFT | ±48° | ±48° | 未满转时用正油门预旋，持续满油门约 67 tick 达到目标满转。油门同时控制总距，brake 无效 |
 | SPACESHIP | 机身轴连续俯仰 | 机身轴连续横滚 | 独立输入沿世界 Y 轴升降，推进和横移沿机身轴 |
 | AIRSHIP、QUADCOPTER | 基础输入 | 基础输入 | 维持原有控制 |
-| GROUND、未知剖面 | 无独立三轴 | 无独立三轴 | 不提供高级 Sink |
+| GROUND、未知剖面 | 无独立三轴 | 无独立三轴 | 不提供高级 Sink；地面驾驶使用平台原生油门/刹车/转向/手刹 |
 
 `yawRate()`、`pitchRate()`、`rollRate()` 分别为载具包的 yawSpeed、pitchSpeed、rollFactor / 10，单位为度/服务端 tick。三者都必须有限且为正。`pitchLimit()`、`rollLimit()` 与 `continuousRoll()` 可用于界面提示。地面保留转向、滑行和接地回正保护，空中零角输入不主动旋转。风、碰撞、动力、燃料、55 m/s 极速和绝对高度上限由服务端处理。
 

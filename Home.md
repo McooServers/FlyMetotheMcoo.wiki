@@ -3,7 +3,7 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本 **26.44.88+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.44.88%2B26.2) · [飞控 API 1.2](Flight-Control-API) · [指令速查](Commands-and-FAQ)
+- 当前版本 **26.47.95+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.47.95%2B26.2) · [飞控 API 1.2](Flight-Control-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.153.0+26.2**
@@ -37,7 +37,7 @@
 2. [`manifest.json` 清单规范](Manifest-Reference) — 包清单的每个字段与错误码。
 3. [`vehicle.jsonc` 完整配置字典](Vehicle-Config-Reference) — 最详尽的字段参考。
 4. [Blockbench 模型、纹理与动画](Model-and-Animation-Guide) — 导出、朝向、动画变量与表达式。
-5. [物理参数调校与示例模板](Physics-and-Examples) — IA 和平台物理键、六种飞行剖面及可复制模板。
+5. [物理参数调校与示例模板](Physics-and-Examples) — IA 和平台物理键、六种飞行剖面、三种地面剖面及可复制模板。
 
 ### 我是模组开发者
 
@@ -52,12 +52,12 @@
 | 页面 | 内容 |
 | :--- | :--- |
 | [安装与部署指南](Installation-and-Deployment) | 三端安装、热加载、多包管理、客户端缓存原理 |
-| [游玩与操控指南](Controls-and-Gameplay) | 经济流程、键位、飞控附属、舱门/起落架/灯光、燃料、耐久、维度与 HUD |
-| [载具包快速入门](Vehicle-Pack-Quickstart) | 从零制作一个 `.zip` 载具包（含灯光与音频资产） |
+| [游玩与操控指南](Controls-and-Gameplay) | 经济流程、键位、飞控附属、舱门/起落架/灯光、地面载具操控、燃料、耐久、维度与 HUD |
+| [载具包快速入门](Vehicle-Pack-Quickstart) | 从零制作一个 `.zip` 载具包（含地面载具、灯光与音频资产） |
 | [`manifest.json` 清单规范](Manifest-Reference) | 清单字段、错误码、完整示例 |
-| [`vehicle.jsonc` 完整配置字典](Vehicle-Config-Reference) | 全部配置区块，含 `actuators`、`sound`、`render` 与 `physics` |
-| [Blockbench 模型、纹理与动画](Model-and-Animation-Guide) | 格式版本、模型规范、29 个动画变量、灯光与螺旋桨模糊盘 |
-| [物理参数调校与示例模板](Physics-and-Examples) | 物理键、飞行剖面对比、双翼机/竹跃机/直升机/航天器配置 |
+| [`vehicle.jsonc` 完整配置字典](Vehicle-Config-Reference) | 全部配置区块，含 `ground`、`actuators`、`sound`、`render` 与 `physics` |
+| [Blockbench 模型、纹理与动画](Model-and-Animation-Guide) | 格式版本、模型规范、52 个动画变量、地面建模、灯光与螺旋桨模糊盘 |
+| [物理参数调校与示例模板](Physics-and-Examples) | 物理键、飞行剖面与地面三剖面对比、双翼机/竹跃机/直升机/航天器配置 |
 | [模组开发者接入指南](Mod-Developer-Guide) | 独立 `flymetothemcoo-api`、实时姿态与飞行参数查询、飞控 Provider 接入与联调 |
 | [飞行附属开发指南 · API 1.2](Flight-Control-API) | 驾驶状态、飞行包线、HUD、独立三轴、临时镜头与 Java 示例 |
 | [指令、热加载与常见问题](Commands-and-FAQ) | 玩家 `/fmtm`、管理员 `/flymetothemcoo`、定义 ID 与实例 UUID、热加载排错 |
@@ -66,6 +66,7 @@
 
 ## 近期亮点
 
+- **`26.47.95+26.2`** 完成 `GROUND` 地面载具平台：`STREET`/`RACE`/`OFFROAD` 三剖面物理、四轮地形贴合与台阶跨越，`W/Space + Shift` 服务端弹射起步、长按动态轰油门、`A`/`D` 自动转向灯与耐久严格 `< 20%` 自动双闪（无人停放也保持）。模型侧支持 Blockbench 5.0 顶层 `groups[]` 与骨骼局部灯锚点；机库全部/收藏列表改为平滑滚轮滚动与可拖拽滚动条。平台继续保持零同步注册表污染，Fabric API 最低要求为 `>= 0.153.0+26.2`。 [地面操控](Controls-and-Gameplay#210-地面载具操控) · [地面物理](Physics-and-Examples#27-地面载具三剖面)
 - **`26.44.88+26.2`** 将 Fabric API 最低运行版本放宽至 `>= 0.153.0+26.2`，兼容仍在运行旧版 Fabric API 的 26.2 生存服；包含 `26.44.87+26.2` 全部灯光、操纵杆与性能优化。
 - **`26.44.87+26.2`** 飞行载具着陆灯与滑行灯现按离地高度自动开关（高于 20 格自动熄灭、低于 15 格自动亮回），航行灯与防撞灯仅受 `L` 键控制并正常频闪；修复直升机与固定翼操纵杆动画轴互换问题；完成服务端 100 实例碰撞/姿态写回性能优化（`< 1 ms/tick`）与单载具 tick/渲染故障隔离加固。 [舱门、起落架与灯光](Controls-and-Gameplay#25-舱门起落架与灯光)
 - **`26.44.83+26.2`** 服务端可直接加载 `水滴.zip` 等中文命名的载具包，兼容旧英文包。 [载具包命名规则](Vehicle-Pack-Quickstart#4-命名规则)

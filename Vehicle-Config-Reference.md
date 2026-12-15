@@ -65,6 +65,7 @@ DEFINITION_ID_NAMESPACE_MISMATCH
 | `GROUND` | 地面求解器 | `minecraft:minecart` | 黄色 |
 
 `GROUND` 不与 `AIR` 混用飞行参数；`flight_simulator`、加力等飞行相关配置在 GROUND 上不会启用。
+地面专用参数在 [`ground` 节](#21-ground--地面物理) 声明；`properties` / `physics` 的飞行键在地面载具上不生效。
 
 ### 2.3 `flight_profile`
 
@@ -156,6 +157,8 @@ lang/<当前语言>.json 中 name_key 的值
 | `lod_distance` | float | 否 | `48.0` | LOD 切换距离（格）；`0` 表示禁用 LOD |
 | `preview_scale` | float | 否 | `1.0` | 兼容保留；3D 预览已按真实包围球自动缩放，无需手动设置 |
 | `preview_offset` | array[3] | 否 | `[0,0,0]` | 兼容保留；3D 预览已自动居中，无需手动设置 |
+| `yaw_offset` | float | 否 | `0.0` | 模型局部偏航修正（度），范围 `-360`–`360`；社区 `-Z` 车头模型填 `180`，几何顶点保持不动 |
+| `origin_offset` | array[3] | 否 | `[0,0,0]` | 模型局部原点平移（格），每分量 `-16`–`16`；在偏航修正前应用 |
 
 ```jsonc
 "model": {
@@ -164,7 +167,9 @@ lang/<当前语言>.json 中 name_key 的值
     { "name": "biplane.png", "file": "biplane.png" }
   ],
   "scale": 1.0,
-  "lod_distance": 48.0
+  "lod_distance": 48.0,
+  "yaw_offset": 0.0,
+  "origin_offset": [0.0, 0.0, 0.0]
 }
 ```
 
@@ -175,6 +180,8 @@ lang/<当前语言>.json 中 name_key 的值
 - 文件名只能包含 `a-z0-9_.-`，≤ 128 字符；
 - 路径会按包内安全文件名解析，不允许子目录穿越；
 - `model.texture`（单字符串）是旧字段，仍兼容但会警告，建议改用 `textures`。
+
+`yaw_offset` 与 `origin_offset` 只修正模型渲染与 3D 预览，**不会**旋转或平移碰撞箱、座位、相机和灯光定义坐标；它们用于把社区模型（常见车头朝 `-Z`）对齐到平台约定（车头 `+Z`），或把轮胎底面精确对齐到实体 `y = 0`。`origin_offset` 在偏航修正之前应用。
 
 自 `26.27.41+26.2` 起，机库卡片与主舞台的 3D 预览会按 `.bbmodel` 的真实包围球自动居中并
 自适应缩放，大翼展模型不会偏移或裁切。`preview_scale` / `preview_offset` 只为兼容旧包保留，
@@ -191,10 +198,14 @@ lang/<当前语言>.json 中 name_key 的值
 
 | 字段 | 类型 | 必需 | 默认 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
+| `name` | string | 否 | 空（首个动画） | 选择 `.bbmodel` 的 `animations[].name`，≤ 128 字符；找不到时回退首个动画 |
+| `speed` | float | 否 | `1.0` | 动画时间倍率，范围 `0.1`–`10.0` |
 | `variables` | object | 否 | 空 | 变量名 → 有限数字常量；用于调试 |
 
 ```jsonc
 "animation": {
+  "name": "ground_drive",
+  "speed": 1.0,
   "variables": {
     "engine_rotation": 0.0
   }
@@ -203,14 +214,14 @@ lang/<当前语言>.json 中 name_key 的值
 
 规则：
 
-- 键必须在 29 个白名单变量内（见[动画指南](Model-and-Animation-Guide#4-物理动画变量)）；
-- 值必须是有限数字；
-- 未知变量在 schema v4 下会整包拒绝：`UNKNOWN_ANIMATION_VARIABLE`；
-- 非数字值：`ANIMATION_VARIABLE_INVALID`。
+- 平台按 `animation.name` 选择动画（未声明或找不到时用 `animations[0]`），按 `speed` 缩放时间；
+- 动画自身的循环方式写在 `.bbmodel` 的 `animations[].loop`：`loop` 或空值循环播放，`once` / `hold` 在 `length` 后保持末帧；
+- `animation.variables` 的键必须在**可覆盖白名单**内（29 个基础变量 + 20 个地面物理变量，共 49 个，见 [动画指南](Model-and-Animation-Guide#4-物理动画变量)）；
+- 3 个自动信号变量 `turn_left` / `turn_right` / `hazard` 由服务端遥测驱动，可被模型表达式读取，但**不**接受 `animation.variables` 常量覆盖；
+- 值必须是有限数字；未知变量在 schema v4 下会整包拒绝：`UNKNOWN_ANIMATION_VARIABLE`；
+- 非数字值或 `speed` 越界：`ANIMATION_VARIABLE_INVALID` / `ANIMATION_INVALID`。
 
-当前实现按模型 `animations[0]` 播放动画，并由物理遥测每帧写入变量。`animation.name`
-与 `animation.speed` 是规格保留字段，当前不改变采样结果；真正即时生效的是 `variables`
-常量覆盖与模型内的关键帧表达式。
+当前实现按选定动画播放，并由物理遥测每帧写入变量。执行器变量由服务端权威状态与本地插值驱动，地面变量由 10 Hz 地面遥测经客户端平滑后写入，**不要**期望用 `animation.variables` 手动驱动它们。
 
 ---
 
@@ -527,23 +538,27 @@ API 1.2 起取消机库逐实例开关。已通过握手、正在驾驶且有新
 
 ### 13.1 `accepted` 两种写法
 
-**预设：**
+**推荐：显式物品数组**
+
+```jsonc
+"accepted": [
+  { "item": "minecraft:coal", "count": 1, "fuel_value": 1.0 },
+  { "item": "minecraft:charcoal", "count": 1, "fuel_value": 1.0 },
+  { "item": "minecraft:coal_block", "count": 1, "fuel_value": 9.0 }
+]
+```
+
+显式数组让维护页的燃料槽显示**真实物品图标**、悬停 Tooltip 与准确件数；三款地面载具包在本地验证中均采用这种写法。公开发布的示例包仍为 `双翼机.zip`、`竹跃机.zip` 与 `水滴.zip` 三个飞行包。
+
+**预设（兼容）：**
 
 ```jsonc
 "accepted": "vanilla_furnace_fuel"
 ```
 
 展开为 MC 26.2 原版熔炉燃料表。每个有效燃料物品 **+1 点燃料**（按 `burnDuration > 0`
-判断是否为合法熔炉燃料）。
-
-**数组：**
-
-```jsonc
-"accepted": [
-  { "item": "minecraft:coal", "count": 1, "fuel_value": 1.0 },
-  { "tag": "#minecraft:coals", "count": 1, "fuel_value": 1.0 }
-]
-```
+判断是否为合法熔炉燃料）。预设字符串仍被接受，客户端会以煤炭图标和「任意熔炉燃料」名称兜底，
+但无法逐项显示真实燃料图标，因此新包建议显式列出数组。
 
 | 字段 | 类型 | 默认 | 说明 |
 | :--- | :--- | :--- | :--- |
@@ -813,6 +828,9 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | 字段 | 类型 | 默认 | 约束 | 说明 |
 | :--- | :--- | :--- | :--- | :--- |
 | `loop_profile.start_key` / `stop_key` / `sputter_key` / `crank_key` / `crank_inside_key` | string | 空 | 必须存在于 `sound.assets` 的 key | 启动/停止/熄火/启动机（外/内）单发音 |
+| `loop_profile.rev` | string | 空 | 必须存在于 `sound.assets` 的 key；仅 `GROUND` 生效 | `Space`（或 `W + Shift` 蓄力）驱动的轰油门循环 OGG；空表示该车型不轰油门 |
+| `loop_profile.rev_volume` | float | `1.0` | `[0, 2]` | 轰油门音量乘数 |
+| `loop_profile.rev_cooldown_ticks` | integer | `24` | `[1, 200]` | 两次轰油门的最小间隔，默认 24 tick ≈ 1.2 秒 |
 | `loop_profile.bands[]` | array | 空 | ≤ **16** 层 | 按 RPM 层混合的循环音 |
 | `bands[].exterior` / `interior` / `distant` / `far_distant` | string | 空 | 资产 key；缺失层回退 `exterior` | 外/内/远/更远四距离层 |
 | `bands[].center` / `width` | float | `0.5` / `0.5` | `[0,1]`；`width > 0` | 该层生效的 RPM 中心与三角带宽 |
@@ -835,6 +853,10 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
   预设音；
 - 缺失引用的 key 回退为空或预设音，不会让物理或渲染失败；越界数值、重复 key、非 `.ogg`
   路径会以 `SOUND_INVALID` 拒绝整个包。
+- **地面轰油门（`rev`）**：`Space`（或手刹蓄力时的 `W + Shift`）在驾驶员座上驱动一段循环 OGG。
+  点按完成一次短轰并淡出；长按持续拉转，在约 3.5 秒的红线附近保持呼吸，松开后平滑淡出。
+  未配置 `rev` 的车型（如越野吉普）按 `Space` 安静加速。`rev` 的 key 仍走 `sound.assets` 的内容寻址
+  分发，服务端只通过 `proxy_sound_rev` 声明 key、音量和冷却，不注册任何 `SoundEvent`。
 
 ---
 
@@ -949,6 +971,23 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | `axis` | float[3] | `[0,1,0]` | `translation` 类型的移动轴 |
 | `offset` | float | `0` | 平移或阈值偏移 |
 
+**地面灯光变量（`brightnessAnimations[].variable`）**
+
+| 变量 | 点亮条件 |
+| :--- | :--- |
+| `headlight` / `headlights` | `L` 大灯总开关；不依赖离地高度 |
+| `brake_light` / `brake_lights` | 脚刹或手刹 |
+| `reverse_light` / `reverse_lights` | 正在倒车 |
+| `turn_left_light` / `turn_right_light`（别名 `turn_signal_left/right`、`left/right_turn_light`） | 自动左/右转向；双闪时两侧同时为 1 |
+| `hazard_light` / `hazard_lights` | 耐久严格 `< 20%` 的自动双闪 |
+| `8_8_0_cycle` | 周期修饰：8 tick 亮、8 tick 灭、相位偏移 0 |
+
+以 `_cycle` 结尾的变量按名称末三段解析为 `on_off_offset`（单位 tick），例如 `8_8_0_cycle` 表示亮 8 tick、灭 8 tick、无相位偏移。缺失或非法段求值为 0，不会向渲染器注入 `NaN`。转向灯与双闪灯条应配置 `independent: true`，否则机身大灯关闭时不会闪烁；左右与前后灯条共用同一周期变量即可保证绝对同相。
+
+**骨骼灯锚点**
+
+`objectName` 既可命中 cube/mesh，也可命中**骨骼组名**（如 `mustang2`、`jeep-body`）。命中骨骼时，灯光渲染器通过 `BBModelRenderer.ObjectRenderHook#onBone` 在骨骼局部变换内挂载光斑/光锥，`blendableComponents[].pos` 按**骨骼局部坐标**解释；若声明 `center`，则按 `pos - center` 换算，未声明时直接使用 `pos`。因此灯锚点坐标不要混用模型世界坐标，也不随 `model.scale` 缩放。
+
 `blendableComponents[]` 每项：
 
 | 字段 | 类型 | 默认 | 说明 |
@@ -1048,7 +1087,67 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 
 ---
 
-## 21. 兼容字段与迁移
+## 21. `ground` — 地面物理
+
+`type: "GROUND"` 的 `vehicle.jsonc` 可声明根键 `ground`。整节省略时使用 `STREET` 模板，旧包保持 100% 向后兼容；`AIR` 不消费本节。`profile` 只选择默认模板，任意字段都可在同一节内覆盖。非法枚举、`NaN`/`Infinity`、越界值或非 4 个三元组的 `wheel_positions` 会以 `GROUND_INVALID` 拒绝该包。
+
+| 字段 | 含义 | STREET / RACE / OFFROAD 默认 | 合法范围 |
+| :--- | :--- | :--- | :--- |
+| `profile` | 默认模板 | `STREET` | `STREET` / `RACE` / `OFFROAD` |
+| `step_height` | 可跨越台阶高度（格） | 0.5 / 0.0 / 1.0 | `[0, 1.5]` |
+| `max_forward_speed` | 前进极速（m/s） | 28 / 36 / 21 | `[1, 80]` |
+| `max_reverse_speed` | 倒车极速（m/s） | 8 / 9 / 7.5 | `[0, 40]` |
+| `acceleration` | 驱动加速度（m/s²） | 7.5 / 9.5 / 5.8 | `[0.5, 40]` |
+| `braking` | 脚刹减速度（m/s²） | 14 / 17 / 12.5 | `[0.5, 60]` |
+| `engine_braking` | 松油门发动机制动（m/s²） | 1.6 / 2.0 / 1.8 | `[0, 20]` |
+| `handbrake_decel` | 手刹减速度（m/s²） | 11 / 10 / 12 | `[0, 60]` |
+| `turn_rate_max` | 最大转向角速度（°/s） | 90 / 105 / 78 | `[5, 360]` |
+| `turn_rate_high_speed_factor` | 高速转向衰减系数 | 0.55 / 0.60 / 0.48 | `[0, 0.95]` |
+| `steering_smoothing` | 转向平滑系数 | 0.35 / 0.42 / 0.28 | `[0.01, 1]` |
+| `grip` | 正常横向抓地 | 0.90 / 0.88 / 0.82 | `[0.05, 1]` |
+| `drift_grip` | 手刹横向抓地 | 0.52 / 0.34 / 0.48 | `[0.05, 1]` |
+| `drift_yaw_gain` | 漂移转向增益（纯耗散，无 Boost） | 1.25 / 1.45 / 1.18 | `[0.5, 3]` |
+| `surface_friction_sensitivity` | 方块摩擦敏感度 | 0.85 / 1.0 / 0.45 | `[0, 1.5]` |
+| `suspension_travel` | 悬挂行程（格） | 0.14 / 0.08 / 0.24 | `[0, 1]` |
+| `body_pitch_factor` | 动态俯仰载荷系数 | 0.45 / 0.35 / 0.65 | `[0, 2]` |
+| `body_roll_factor` | 动态横滚载荷系数 | 0.55 / 0.40 / 0.75 | `[0, 2]` |
+| `mass_kg` | 质量（kg） | 1300 / 1150 / 1650 | `[100, 10000]` |
+| `rolling_resistance` | 滚动阻力 | 0.018 / 0.015 / 0.025 | `[0, 0.2]` |
+| `drag_coefficient` | 风阻系数 | 0.42 / 0.35 / 0.55 | `[0, 2]` |
+| `steering_deadzone` | 转向死区 | 0.03 | `[0, 0.5]` |
+| `climb_speed` | 台阶/贴地最大抬升（格/tick） | 0.28 | `[0.02, 1]` |
+| `wheel_radius` | 车轮半径（格） | 0.45 | `[0.1, 2]` |
+| `wheelbase` | 轴距（格） | 2.6 | `[0.5, 10]` |
+| `track_width` | 轮距（格） | 1.5 | `[0.5, 10]` |
+| `max_pitch_deg` | 最终俯仰限幅（°） | 32 | `[1, 89]` |
+| `max_roll_deg` | 最终横滚限幅（°） | 26 | `[1, 89]` |
+| `launch_control_enabled` | 启用原地拉转弹射起步 | `true` | 布尔 |
+| `launch_charge_seconds` | `W/Space + Shift` 满蓄力所需秒数 | 1.5 | `[0.3, 5.0]` |
+| `launch_speed_ratio` | 满蓄力释放时获得的极速比例 | 0.38 / 0.48 / 0.30 | `[0.0, 0.7]` |
+| `wheel_positions` | 4 个 `[x,y,z]`，顺序 FL/FR/RL/RR，车头 `+Z` | 前轴 `z=+wheelbase/2`、后轴 `-wheelbase/2`；左右轮对称分布在 `±track_width/2` | 恰 4 个三元组，坐标 `[-32, 32]` |
+
+```jsonc
+"ground": {
+  "profile": "OFFROAD",
+  "max_forward_speed": 22.0,
+  "step_height": 1.0,
+  "wheel_positions": [
+    [-0.75, 0.45, 1.3],
+    [ 0.75, 0.45, 1.3],
+    [-0.75, 0.45, -1.3],
+    [ 0.75, 0.45, -1.3]
+  ]
+}
+```
+
+- `wheel_positions[].y` 是**轮轴中心高度**，不是地面高度；实际载具包通常取 `wheel_radius`，地面接触由求解器按 `wheel_radius` 与地形采样计算。四个轮位必须与模型轮组逐一对应。
+- 未声明 `wheel_positions` 时，平台按 `wheelbase` / `track_width` 生成对称四轮。
+- `launch_control_enabled = false` 时，`W/Space + Shift` 只保留普通手刹，不蓄力、不弹射。
+- 地面物理参数只影响 `GROUND`；飞行载具仍使用 `properties` 与 `physics`。地面包不需要也不应声明 `altitude`、`afterburner`、`flight_simulator` 或 `trails`（保留仅用于同 schema 兼容）。
+
+---
+
+## 22. 兼容字段与迁移
 
 | 旧字段 | 新写法 | 行为 |
 | :--- | :--- | :--- |
@@ -1066,7 +1165,7 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 
 ---
 
-## 22. 常见校验错误速查
+## 23. 常见校验错误速查
 
 | 错误码 | 常见原因 |
 | :--- | :--- |
@@ -1080,7 +1179,7 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | `ASSET_FILE_INVALID` | 资源文件名含大写/路径/超长 |
 | `texture_missing` / `texture_invalid` | 纹理不存在、不是 PNG、尺寸超过 2048 |
 | `MODEL_TOO_MANY_FACES` / `ELEMENTS` / `BONES` | 模型过于复杂 |
-| `FORMAT_UNSUPPORTED` | 模型格式不在 4.0–4.10，或 `model_format` 不是 `free` |
+| `FORMAT_UNSUPPORTED` | 模型格式不在 4.0–5.0，或 `model_format` 不是 `free` |
 | `PROXY_ENTITY_INVALID` | 代理实体与载具类型不匹配 |
 | `PROXY_BABY_REQUIRED` | AIR 载具的 `baby` 不是 `true` |
 | `PROXY_OWNER_ONLY_REQUIRED` | `owner_only` 不是 `true` |
@@ -1092,6 +1191,8 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | `LIMITS_INVALID` | `allowed_dimensions` 空数组/非法元素，或碰撞参数为负/非数字 |
 | `TRAILS_INVALID` | `trails` 不是数组、超过 16 个发射点、坐标超出 ±16 或参数为负 |
 | `SOUND_INVALID` | 内置预设不存在、`volume` / `pitch` 越界、`bands`/`assets` 超限、音频 key 重复或 `.ogg` 非法 |
+| `GROUND_INVALID` | `ground` 字段越界/非有限、`profile` 非法、`wheel_positions` 不是恰好 4 个三元组 |
+| `ANIMATION_INVALID` | `animation.name` 超过 128 字符，或 `animation.speed` 不在 `0.1`–`10.0` |
 | `REPAIR_INVALID` | `health_per_batch` 缺失或 ≤ 0 |
 | `MATERIAL_INVALID` | 材料条目同时有 `item` 和 `tag`，或两者都为空，或 `count` < 1 |
 | `MATERIALS_TOO_MANY` | `craft.materials` 或 `repair.materials` 超过 10 项 |
@@ -1103,7 +1204,7 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | `LIGHTS_TOO_LARGE` | 灯光 JSON 超过 64 KiB |
 | `RENDER_INVALID` | `translucent_parts` / `propeller_blurs` 超限、名称为空或阈值不满足 `start < full` |
 | `PHYSICS_INVALID` | 平台物理字段数值越界或非有限，或在固定翼以外的剖面配置起降距离 |
-| `UNKNOWN_ANIMATION_VARIABLE` | `animation.variables` 或执行器变量使用了白名单外的键 |
+| `UNKNOWN_ANIMATION_VARIABLE` | `animation.variables` 或执行器变量使用了 49 个可覆盖白名单之外的键（3 个自动信号变量只读） |
 | `ANIMATION_VARIABLE_INVALID` | 动画变量值不是有限数字 |
 | `JSON_TYPE_INVALID` | 字段类型写错（例如对象写成数组） |
 | `JSON_DEPTH_EXCEEDED` | JSON 嵌套过深（vehicle 最大 32） |

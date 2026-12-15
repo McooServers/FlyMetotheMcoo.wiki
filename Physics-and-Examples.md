@@ -1,6 +1,6 @@
 # 物理参数调校与示例模板
 
-本页列出 26 个 Immersive Aircraft 物理键、平台扩展键和六种飞行剖面的差异，并提供双翼机、竹跃机、直升机与航天器的配置示例。
+本页列出 26 个 Immersive Aircraft 物理键、平台扩展键、六种飞行剖面与三种地面剖面的差异，并提供双翼机、竹跃机、直升机、航天器与地面载具的配置示例。
 
 > 物理方程来自 ImmersiveAircraft 26.2（GPL-3.0）的移植。平台只把差异参数化，不会按载具 ID
 > 写特判。
@@ -103,9 +103,9 @@
 
 ---
 
-## 2. 六种飞行剖面
+## 2. 飞行与地面剖面
 
-`flight_profile` 只作用于 `type = AIR`：
+`flight_profile` 只作用于 `type = AIR`；地面载具使用独立的 `ground.profile`：
 
 | 剖面 | 核心差异 | 适合 | 起手参数来源 |
 | :--- | :--- | :--- | :--- |
@@ -293,6 +293,43 @@
 加力只提高正向推进目标。多方向输入会先合成速度向量，再按平台 55 m/s 上限等比缩放。为扩展操控设置有限且为正的 `yawSpeed`、`pitchSpeed` 和 `rollFactor`。航空器速度灯可使用亮度变量 `flight_speed`，它在地面或遥测无效时为 0，离地速度从 0 到 8 m/s 时从 0 线性增至 1。模型可用 `meta.fly_hide_in_first_person: true` 在驾驶员第一人称隐藏机身、灯和尾迹。
 
 水滴的完整配置和可编辑模型见[对应源码](https://github.com/McooServers/Fly-Me-to-the-Mcoo/tree/v26.43.83%2B26.2/examples/droplet)。
+
+### 2.7 地面载具三剖面
+
+`type = "GROUND"` 使用 `ground` 节，整节省略时按 `STREET` 模板。下表是 `GroundPhysicsConfig.java` 的默认值对比；任意字段都可以在同一节内覆盖，完整字段见[配置字典](Vehicle-Config-Reference#21-ground--地面物理)。
+
+| 参数 | `STREET` | `RACE` | `OFFROAD` | 说明 |
+| :--- | ---: | ---: | ---: | :--- |
+| `step_height` | 0.5 | 0.0 | 1.0 | 半砖/楼梯、平地、整格攀爬 |
+| `max_forward_speed` | 28 | 36 | 21 | m/s |
+| `max_reverse_speed` | 8 | 9 | 7.5 | m/s |
+| `acceleration` | 7.5 | 9.5 | 5.8 | m/s² |
+| `braking` | 14 | 17 | 12.5 | m/s² |
+| `engine_braking` | 1.6 | 2.0 | 1.8 | m/s² |
+| `handbrake_decel` | 11 | 10 | 12 | m/s² |
+| `turn_rate_max` | 90 | 105 | 78 | °/s |
+| `turn_rate_high_speed_factor` | 0.55 | 0.60 | 0.48 | 高速转向衰减 |
+| `steering_smoothing` | 0.35 | 0.42 | 0.28 | 转向平滑 |
+| `grip` | 0.90 | 0.88 | 0.82 | 正常横向抓地 |
+| `drift_grip` | 0.52 | 0.34 | 0.48 | 手刹横向抓地 |
+| `drift_yaw_gain` | 1.25 | 1.45 | 1.18 | 漂移转向增益（纯耗散） |
+| `suspension_travel` | 0.14 | 0.08 | 0.24 | 悬挂行程（格） |
+| `body_pitch_factor` / `body_roll_factor` | 0.45 / 0.55 | 0.35 / 0.40 | 0.65 / 0.75 | 动态俯仰 / 侧倾 |
+| `mass_kg` | 1300 | 1150 | 1650 | kg |
+| `rolling_resistance` / `drag_coefficient` | 0.018 / 0.42 | 0.015 / 0.35 | 0.025 / 0.55 | 滚阻 / 风阻 |
+| `surface_friction_sensitivity` | 0.85 | 1.0 | 0.45 | 方块摩擦差异敏感度 |
+| `launch_speed_ratio` | 0.38 | 0.48 | 0.30 | 满蓄力弹射初速占极速比例 |
+
+调校建议：
+
+- **先对齐模型与轮位**：`wheel_positions` 的 `y` 是轮轴中心高度，实际载具包通常取 `wheel_radius`；四轮顺序为 FL/FR/RL/RR，车头 `+Z`。轮位与实际轮组偏差过大会让姿态、悬挂和接地判定失真。
+- **台阶高度**：`step_height` 是权威 step-up 上限。`RACE` 的 `0.0` 表示完全不能上台阶；`STREET` 可上 0.5 格半砖/楼梯；`OFFROAD` 可上 1.0 格整格。高速越障由求解器的子步进保证，不靠放大碰撞箱。
+- **抓地与漂移**：`grip` 越低越容易侧滑；`drift_grip` 只在手刹时生效，`drift_yaw_gain` 只放大漂移转向，不提供额外推力。想让手刹漂移更明显，优先降低 `drift_grip` 并适度提高 `drift_yaw_gain`。
+- **极速与转向**：提高 `max_forward_speed` 时，建议同步降低 `turn_rate_high_speed_factor` 或提高 `grip`，避免高速转向过于敏感。
+- **悬挂与动态姿态**：`suspension_travel` 控制车轮上下行程；`body_pitch_factor` / `body_roll_factor` 只改变加速抬头、刹车点头和过弯侧倾的视觉载荷，不改变轨迹。
+- **弹射起步**：`launch_speed_ratio` 建议保持在 0.30–0.50；超过 0.7 会被拒绝。`launch_charge_seconds` 默认 1.5 秒，缩短会让弹射更突然。
+- **地形与摩擦**：`surface_friction_sensitivity` 放大不同方块摩擦系数的影响；`OFFROAD` 较低，铺装路与草地的差异更柔和。
+- **调校流程**：一次只改一个值，`/flymetothemcoo reload` 后收纳并重新召唤载具，再实测直线加速、刹停倒车、半砖/整格台阶、手刹漂移与弹射起步。
 
 ---
 
@@ -758,7 +795,9 @@
 - [ ] 极速、爬升、转弯、滑翔、刹车逐项验证；
 - [ ] 直升机额外验证自动油门升速、悬停、侧移与前飞；
 - [ ] 确认 `physics.ground_taxi_speed` 的稳态速度符合预期，且不受地面摩擦漂移；
-- [ ] 确认 `allowed_dimensions` 与目标服务器一致；
+- [ ] 地面包已确认 `ground.profile`、`step_height`、四轮 `wheel_positions` 与模型轮组一致；
+- [ ] 地面包已实测直线加速、刹停倒车、台阶跨越、手刹漂移与弹射起步；
+- [ ] `allowed_dimensions` 与目标服务器一致；
 - [ ] 确认 `fuel_system.capacity × blocks_per_fuel` 满足续航需求；
 - [ ] 确认 `collision_safe_speed` 与 `collision_damage_scale` 符合难度预期；
 - [ ] 确认 `model.scale`、`hitbox`、`passengerPositions` 三者视觉一致；
