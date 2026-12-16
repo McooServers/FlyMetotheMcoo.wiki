@@ -3,7 +3,7 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本 **26.48.99+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.48.99%2B26.2) · [飞控 API 1.2](Flight-Control-API) · [地面 API 1.3](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
+- 当前版本 **26.57.110+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.57.110%2B26.2) · [飞控与喷口 API 1.2–1.4](Flight-Control-API) · [地面 API 1.5](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.153.0+26.2**
@@ -42,9 +42,9 @@
 ### 我是模组开发者
 
 1. [模组开发者接入指南](Mod-Developer-Guide) — 引入独立的 `flymetothemcoo-api`，读取姿态与飞行参数，注册普通飞控，迁移已有 1.0 附属。
-2. [飞行附属开发指南 · API 1.2](Flight-Control-API) — 读取驾驶状态和包线，替换数值面板，按需接管飞控与镜头。
-3. [地面载具附属开发指南 · API 1.3](Ground-Vehicle-API) — 读取本机与附近地面车辆状态/包线，接管地面操控与镜头，协同隐藏地面 HUD 数值面板。
-3. [载具配置字典](Vehicle-Config-Reference) — 查看 `flight_simulator.supported` 和飞行剖面，为附属准备测试载具。
+2. [飞行附属开发指南 · API 1.2–1.4](Flight-Control-API) — 读取驾驶状态、飞行包线与引擎固定喷口，替换数值面板或尾焰渲染，按需接管飞控与镜头。
+3. [地面载具附属开发指南 · API 1.5](Ground-Vehicle-API) — 读取本机与附近地面车辆状态/包线，接管地面操控/漂移/独立踏板与跟随镜头，协同隐藏地面 HUD 数值面板。
+4. [载具配置字典](Vehicle-Config-Reference) — 查看 `flight_simulator.supported`、`ground.tire_type` 与飞行/地面剖面，为附属准备测试载具。
 
 ---
 
@@ -60,14 +60,15 @@
 | [Blockbench 模型、纹理与动画](Model-and-Animation-Guide) | 格式版本、模型规范、52 个动画变量、地面建模、灯光与螺旋桨模糊盘 |
 | [物理参数调校与示例模板](Physics-and-Examples) | 物理键、飞行剖面与地面三剖面对比、双翼机/竹跃机/直升机/航天器配置 |
 | [模组开发者接入指南](Mod-Developer-Guide) | 独立 `flymetothemcoo-api`、实时姿态与飞行参数查询、飞控 Provider 接入与联调 |
-| [飞行附属开发指南 · API 1.2](Flight-Control-API) | 驾驶状态、飞行包线、HUD、独立三轴、临时镜头与 Java 示例 |
-| [地面载具附属开发指南 · API 1.3](Ground-Vehicle-API) | 地面遥测状态、剖面/包线参数、地面操控接管、临时镜头与 Java 示例 |
+| [飞行附属开发指南 · API 1.2–1.4](Flight-Control-API) | 驾驶状态、飞行包线、固定喷口与加力尾焰接管、HUD、独立三轴、临时镜头与 Java 示例 |
+| [地面载具附属开发指南 · API 1.5](Ground-Vehicle-API) | 地面遥测状态、剖面/包线参数、地面操控/漂移/独立踏板接管、跟随镜头与 Java 示例 |
 | [指令、热加载与常见问题](Commands-and-FAQ) | 玩家 `/fmtm`、管理员 `/flymetothemcoo`、定义 ID 与实例 UUID、热加载排错 |
 
 ---
 
 ## 近期亮点
 
+- **`26.57.110+26.2` · P6-15 轮式转向、漂移物理与 [API 1.4/1.5](Ground-Vehicle-API)** 新增机库「设置 → 操作」原生轮式转向开关（默认关闭；开启后地面车按 `wheelbase` 积分弧线、40° 前轮满舵、高速渐进回中、停车不自转、`W/Space + Shift` 烧胎绕前轴支点甩尾弹射，固定翼支持干地滑行轮式转向）、地面漂移物理（摩擦圆、轴荷转移、逐轮降雨修正与顶棚复干、独立比例踏板、半油门比例巡航）、可选 `ground.tire_type`（`ROAD`/`RACE`/`OFFROAD`/`SNOW`）与车身中心地面第三人称视角；公开 API 升级至 1.5（API 1.4 固定喷口与加力尾焰接管 + API 1.5 漂移/独立踏板/跟随镜头），并完成频控、停服清理与静止无人车采样优化（全量 793 单测全绿）。
 - **`26.48.99+26.2`（热修与手感优化）** 修复 `OFFROAD`（`step_height=1.0`）越野车翻越 2 格实心墙问题（支撑面扫描不再穿透顶块接受埋藏面，1.5/2.0 格墙 100% 阻挡、真 1.0 台阶与 1.0→2.0 阶梯保持顺畅），并落地弹簧-阻尼软悬挂（新增 `ground.suspension_stiffness`/`suspension_damping`、`OFFROAD` 长行程软阻尼）与客户端世界 Y 纯视觉垂向吸震（车身与一/三人称相机同步吸震、平地归零、100 实例稳态 `0.127 ms/tick`）。
 - **`26.48.98+26.2`（热修）** 修复地面载具倒车抵 90° 夹角反复按 `A`/`D` 挤入方块/地下（平移前多子盒旋转护栏 + 连续 `escapeDepth` 严格防加深 + 路径/地板支撑推离与冻结兜底）以及地面载具水下可开车问题（以真实水方块判定底盘浸水，入水耐久立即归零并转 `ACTIVE_DISABLED`、切断动力与水平速度，雨天/岸边不误判，`AIR` 浮力逻辑不变）。
 - **`26.48.97+26.2`（热修）** 优化地面载具高速撞墙与贴墙转向防卡死：低台阶尾悬放行补齐高墙守卫、受阻子步 3 次二分贴边、新增 12 方向零伤害自动最小推离（Depenetration）与全向脱困，再无需收纳重召（100 实例稳态 `0.112–0.140 ms/tick`）。

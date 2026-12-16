@@ -1,6 +1,8 @@
-# 飞行附属开发指南 · API 1.2
+# 飞行附属开发指南 · API 1.2–1.4
 
-适用于 Fly Me to the Mcoo `26.37.68+26.2` 起的 Minecraft Java 26.2 客户端，使用 Java 25；当前最新兼容版本为 **`26.48.99+26.2`**（API 1.3 完全向后兼容 1.0–1.2；地面载具接入请见[地面载具附属开发指南 · API 1.3](Ground-Vehicle-API)）。
+适用于 Fly Me to the Mcoo `26.37.68+26.2` 起的 Minecraft Java 26.2 客户端，使用 Java 25。
+
+> API 1.3 起新增地面载具契约（状态/包线查询与 `GroundControlProvider` 输入接管），见[地面载具附属开发指南](Ground-Vehicle-API)。飞行契约保持 1.2 行为不变，飞行与地面 Provider 列表相互独立。API 1.4 新增只读引擎喷口遥测与尾焰渲染接管（见下文），API 1.5 的地面漂移驾驶与跟随镜头同样记录在地面指南。
 
 **从 1.0 或 1.1 迁移时先检查普通飞控的启停逻辑。** API 1.2 取消机库的逐实例「模拟飞行」开关。只要驾驶允许飞控的载具，普通 `FlightSimControlProvider` 就能收到采样。自动驾驶断开时请返回 `false`。若以前依靠机库开关来避免接管，现在需要由附属自行判断。旧接口签名和控制帧保持兼容。
 
@@ -12,7 +14,7 @@
 
 ```groovy
 dependencies {
-    compileOnly files('libs/flymetothemcoo-api-26.48.99+26.2.jar')
+    compileOnly files('libs/flymetothemcoo-api-26.57.110+26.2.jar')
 }
 ```
 
@@ -63,6 +65,23 @@ public final class PilotOverlay {
 ```
 
 `setVehicleHudPanelVisible(false)` 仅隐藏当前驾驶会话的五行数值，顶部警报、提示音与 MouseFlight 准星保持原有行为。传入 `true` 解除隐藏，仍尊重玩家的 HUD 开关和位置。换车、下机或断线自动释放，无需写配置。同一会话多个附属调用时以最后一次为准。
+
+## 引擎喷口与尾焰（API 1.4）
+
+`FlyMeApi.currentEngineStatus()` 返回本机驾驶载具的引擎视觉遥测；`FlyMeApi.engineStatus(instanceId)` 查询任意已追踪实例；`FlyMeApi.engineNozzles(instanceId)` 只取喷口列表。没有有效驾驶员、旧服或未收到配置时返回空。
+
+`EngineStatus` 提供 `enginePower()`/`engineTarget()`/`boostActive()` 与 `nozzles()`。每个 `Nozzle` 含模型局部 `position()`、世界 `worldPosition()`、向外 `direction()`、正交 `right()`/`up()`、`radiusX()`/`radiusY()`、`afterburnerActive()` 与 `afterburnerIntensity()`。只有 `AFTERBURNING_JET` 喷口可能产生正强度；`afterburnerActive()` 与 `afterburnerIntensity() > 0` 严格一致。
+
+尾焰渲染接管在客户端初始化时注册一次：
+
+```java
+AutoCloseable lease = FlyMeApi.registerExhaustRenderer(status -> {
+    // 绘制整机尾焰；返回 true 表示本次接管，false 回退内置渲染
+    return true;
+});
+```
+
+关闭 `lease` 即恢复内置渲染；重复注册会抛 `IllegalStateException`。内部每帧通过 `submitExhaust(status)` 提交，附属不要手动调用。`hasExhaustRenderer()` 可用于避免重复注册。
 
 ## 飞行包线
 
@@ -151,7 +170,7 @@ public final class DemoControls implements IndependentFlightSimControlProvider {
 | ROTORCRAFT | ±48° | ±48° | 未满转时用正油门预旋，持续满油门约 67 tick 达到目标满转。油门同时控制总距，brake 无效 |
 | SPACESHIP | 机身轴连续俯仰 | 机身轴连续横滚 | 独立输入沿世界 Y 轴升降，推进和横移沿机身轴 |
 | AIRSHIP、QUADCOPTER | 基础输入 | 基础输入 | 维持原有控制 |
-| GROUND、未知剖面 | 无独立三轴 | 无独立三轴 | 不提供高级 Sink；地面驾驶使用平台原生油门/刹车/转向/手刹 |
+| GROUND、未知剖面 | 无独立三轴 | 无独立三轴 | 不提供高级 Sink |
 
 `yawRate()`、`pitchRate()`、`rollRate()` 分别为载具包的 yawSpeed、pitchSpeed、rollFactor / 10，单位为度/服务端 tick。三者都必须有限且为正。`pitchLimit()`、`rollLimit()` 与 `continuousRoll()` 可用于界面提示。地面保留转向、滑行和接地回正保护，空中零角输入不主动旋转。风、碰撞、动力、燃料、55 m/s 极速和绝对高度上限由服务端处理。
 
