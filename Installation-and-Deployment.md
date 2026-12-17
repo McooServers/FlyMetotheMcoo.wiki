@@ -40,7 +40,7 @@ Vehicle definitions reloaded: 2 definition(s), 8 pack asset(s), 0 removed, 0 err
 发布产物不带 `-standalone` 后缀，例如：
 
 ```text
-flymetothemcoo-26.57.112+26.2.jar
+flymetothemcoo-26.62.125+26.2.jar
 ```
 
 从发行附件下载 `public-example-packs.zip`，解压一层即可得到 `双翼机.zip`、`竹跃机.zip`、`水滴.zip` 和地面示例包 `福特野马65.zip`（CC-BY-4.0 模型 by `@9greenworks` + MIT 音效 by Polaris-Vehicle）。将里面需要使用的独立 ZIP 原样放进 `config/flymetothemcoo/packs/`，运行 `/flymetothemcoo reload`。发行附件中的 API、Javadoc 和源码供开发使用。
@@ -83,6 +83,7 @@ flymetothemcoo-26.57.112+26.2.jar
 
 ### 2.3 从旧版升级
 
+- 升级服务端与装 Mod 客户端至 `26.62.125+26.2` 可获得航天器机身坐标系三轴推进/临时加力/擦地保持飞行/撞墙切油/`Alt` 机身相对环顾/21 格动态后拉、起降程序旁观者同步与原生流光喷口尾焰、扩展着色器顶点格式兼容修复、轮式转向高速比例分配与反打优化，以及 [API 1.6](Flight-Control-API)；使用水滴示例包的服主可一并替换新版 `水滴.zip` 并执行 `/flymetothemcoo reload`。
 - 升级服务端与装 Mod 客户端至 `26.57.112+26.2` 可获得普通地面前进驾驶反打过渡优化（反打先卸掉原舵量再反向建立转向，避免首拍越过中线生硬换向；同时完整包含 `26.57.111+26.2` 的松舵余转惯性与特技抓地力调校），直接替换本体 JAR 即可，现有载具包无需修改。
 - 升级服务端与装 Mod 客户端至 `26.57.111+26.2` 可获得地面高速小幅转向响应与松舵回中惯性优化（普通驾驶分离入弯/回中速度、特技驾驶平顺过弯侧向抓地提升 `18%` 并保留逐 tick 渐进偏航衰减、主动反打优先、碰撞/读档清除残余旋转），直接替换本体 JAR 即可，现有载具包无需修改。
 - 升级服务端与装 Mod 客户端至 `26.57.110+26.2` 可获得原生轮式转向（机库「设置 → 操作」开启，默认关闭）、烧胎前轴支点、固定翼干地滑行轮式转向、车身中心地面第三人称相机、地面漂移物理/可选 `ground.tire_type`，以及 [API 1.4 固定喷口](Flight-Control-API) 与 [API 1.5 漂移/跟随镜头](Ground-Vehicle-API)；多人模式使用轮式转向、漂移驾驶或独立踏板时需双端同步升级，现有载具包无需修改。

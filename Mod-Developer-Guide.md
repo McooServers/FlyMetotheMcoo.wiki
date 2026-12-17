@@ -34,7 +34,7 @@
 
 ```groovy
 dependencies {
-    compileOnly files("libs/flymetothemcoo-api-26.57.112+26.2.jar")
+    compileOnly files("libs/flymetothemcoo-api-26.62.125+26.2.jar")
 }
 ```
 
@@ -66,7 +66,7 @@ dependencies {
 | Java | `25` | 编译与运行工具链 |
 | HiOre（可选） | `>= 26.53.62+26.2` | **仅机库 GUI 需要**；未装 HiOre 时载具渲染、驾驶、HUD 与全部 API 均可正常工作 |
 
-当前最新平台版本为 **`26.57.112+26.2`**，对外 API 版本已升至 **`1.5`**（在 1.3 地面 API 基础上新增 API 1.4 固定喷口/尾焰接管与 API 1.5 地面漂移/独立踏板/跟随镜头，详见[飞行附属开发指南 · API 1.2–1.4](Flight-Control-API)与[地面载具附属开发指南 · API 1.5](Ground-Vehicle-API)），对原有 1.0–1.3 接口保持 100% 源码与二进制向后兼容。
+当前最新平台版本为 **`26.62.125+26.2`**，对外 API 版本已升至 **`1.6`**（在 1.5 基础上新增航天器起降程序 `ShipProgram`、喷口 `Type.SPACESHIP` 与 `colorRgb`、航天器临时加力/擦地/撞墙切油通知与 `setShipLook` 环顾接口，详见[飞行附属开发指南 · API 1.2–1.6](Flight-Control-API)与[地面载具附属开发指南 · API 1.5–1.6](Ground-Vehicle-API)），对原有 1.0–1.5 接口保持 100% 源码与二进制向后兼容。
 
 ### 2.4 稳定性与 ABI 兼容承诺
 

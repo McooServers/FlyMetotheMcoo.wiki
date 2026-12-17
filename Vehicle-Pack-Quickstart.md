@@ -2,7 +2,7 @@
 
 本页教你从一个空文件夹开始，做一个能被服务器加载、能被客户端看到并驾驶的载具包。
 
-想先试飞或试驾，可从[发行附件](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.57.112%2B26.2) 下载 `public-example-packs.zip`，解压外层后取得 `双翼机.zip`、`竹跃机.zip`、`水滴.zip` 与地面示例包 `福特野马65.zip`。将需要的 `.zip` 原样放入服务端 `config/flymetothemcoo/packs/`，再执行 `/flymetothemcoo reload`（其中 `水滴.zip` 仅可在末地召唤）。 [飞行与航天器操控](Controls-and-Gameplay#29-航天器操控) · [地面载具操控](Controls-and-Gameplay#210-地面载具操控)
+想先试飞或试驾，可从[发行附件](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.62.125%2B26.2) 下载 `public-example-packs.zip`，解压外层后取得 `双翼机.zip`、`竹跃机.zip`、`水滴.zip` 与地面示例包 `福特野马65.zip`。将需要的 `.zip` 原样放入服务端 `config/flymetothemcoo/packs/`，再执行 `/flymetothemcoo reload`（其中 `水滴.zip` 仅可在末地召唤）。 [飞行与航天器操控](Controls-and-Gameplay#29-航天器操控) · [地面载具操控](Controls-and-Gameplay#210-地面载具操控)
 
 > 一个包 = 一个载具 = 一个 `.zip`。不要做“合集包”。
 
