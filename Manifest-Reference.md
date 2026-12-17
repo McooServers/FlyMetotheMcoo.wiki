@@ -197,7 +197,7 @@ MC_VERSION_MISMATCH: 1.21.1
   "minecraft_version": "26.2",
   "min_platform_version": "26.31.63+26.2",
   "description": "Sample biplane AIR vehicle pack.",
-  "homepage": "https://github.com/McooServers/Fly-Me-to-the-Mcoo",
+  "homepage": "https://github.com/McooServers/FlyMetotheMcoo",
   "credits": "ImmersiveAircraft by Luke100000 (GPL-3.0)."
 }
 ```

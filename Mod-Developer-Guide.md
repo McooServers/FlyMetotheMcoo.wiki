@@ -30,7 +30,7 @@
 
 ### 2.2 Gradle 引入示例
 
-把对应版本的 `flymetothemcoo-api-<version>.jar` 放进附属项目的 `libs/` 目录。可查看 [GitHub Releases](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases) 的实际附件，或在主模组源码根目录运行 `./gradlew :flymetothemcoo-api:build`，从 `flymetothemcoo-api/build/libs/` 取用。IDE 可以关联同版本的 `-sources.jar` 和 `-javadoc.jar`。
+把对应版本的 `flymetothemcoo-api-<version>.jar` 放进附属项目的 `libs/` 目录。可查看 [GitHub Releases](https://github.com/McooServers/FlyMetotheMcoo/releases) 的实际附件，或在主模组源码根目录运行 `./gradlew :flymetothemcoo-api:build`，从 `flymetothemcoo-api/build/libs/` 取用。IDE 可以关联同版本的 `-sources.jar` 和 `-javadoc.jar`。
 
 ```groovy
 dependencies {

@@ -3,7 +3,7 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本 **26.62.125+26.2** · [发行版下载](https://github.com/McooServers/Fly-Me-to-the-Mcoo/releases/tag/v26.62.125%2B26.2) · [飞控与航天器 API 1.2–1.6](Flight-Control-API) · [地面 API 1.5–1.6](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
+- 当前版本 **26.62.125+26.2** · [发行版下载](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.62.125%2B26.2) · [飞控与航天器 API 1.2–1.6](Flight-Control-API) · [地面 API 1.5–1.6](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.153.0+26.2**

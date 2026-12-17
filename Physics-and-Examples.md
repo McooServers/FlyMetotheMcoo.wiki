@@ -292,7 +292,7 @@
 
 加力只提高正向推进目标。多方向输入会先合成速度向量，再按平台 55 m/s 上限等比缩放。为扩展操控设置有限且为正的 `yawSpeed`、`pitchSpeed` 和 `rollFactor`。航空器速度灯可使用亮度变量 `flight_speed`，它在地面或遥测无效时为 0，离地速度从 0 到 8 m/s 时从 0 线性增至 1。模型可用 `meta.fly_hide_in_first_person: true` 在驾驶员第一人称隐藏机身、灯和尾迹。
 
-水滴的完整配置和可编辑模型见[对应源码](https://github.com/McooServers/Fly-Me-to-the-Mcoo/tree/v26.43.83%2B26.2/examples/droplet)。
+水滴的完整配置和可编辑模型见[对应源码](https://github.com/McooServers/FlyMetotheMcoo/tree/v26.43.83%2B26.2/examples/droplet)。
 
 ### 2.7 地面载具三剖面
 
