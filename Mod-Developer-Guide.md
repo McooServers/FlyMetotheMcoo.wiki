@@ -14,6 +14,7 @@
 | 用附属自己的开关接管、让出飞控 | `IndependentFlightSimControlProvider` | API 1.1 的 `isActive(context)` 和 `onControlLost()` |
 | 分别控制偏航、俯仰、横滚 | `FlyMeApi.currentControlCapabilities()`、`AdvancedVehicleInputSink.setAxes(...)` | API 1.1 的两类 Provider 都可在采样时检查能力 |
 | 直升机机身轴与独立横移 | `AdvancedVehicleInputSink.setRotorAxes(...)` | 双端协商直升机特技输入后可用，按 [飞控指南](Flight-Control-API#轴单位与能力)检查能力 |
+| 直升机绝对总距、旋翼遥测与自由观察 | `FlyMeApi.collectiveAvailable()`、`currentRotorStatus()`、`rotorStatus(id)`、`setCollectiveAxes(...)`、`setRotorLook(...)` | API 1.7，双端协商 `v4/control_rotor_collective` 与 `v4/rotor_status` 后可用，见[飞行附属 API 1.2–1.7](Flight-Control-API) |
 | 临时跟随机体、释放后恢复玩家设置 | `FlyMeApi.requestCameraOverride(...)`、`CameraOverrideHandle.close()` | API 1.1，在当前实例的 `sample(...)` 中申请 |
 
 刚接入的附属可以先看下方的依赖配置。需要驾驶状态、飞行包线、HUD 替换、独立三轴或镜头跟随的开发者，可直接查看[飞行附属开发指南 · API 1.2](Flight-Control-API)中的完整 Java 示例和各飞行剖面的输入约定。
@@ -34,7 +35,7 @@
 
 ```groovy
 dependencies {
-    compileOnly files("libs/flymetothemcoo-api-26.62.125+26.2.jar")
+    compileOnly files("libs/flymetothemcoo-api-26.64.126+26.2.jar")
 }
 ```
 
@@ -66,7 +67,7 @@ dependencies {
 | Java | `25` | 编译与运行工具链 |
 | HiOre（可选） | `>= 26.53.62+26.2` | **仅机库 GUI 需要**；未装 HiOre 时载具渲染、驾驶、HUD 与全部 API 均可正常工作 |
 
-当前最新平台版本为 **`26.62.125+26.2`**，对外 API 版本已升至 **`1.6`**（在 1.5 基础上新增航天器起降程序 `ShipProgram`、喷口 `Type.SPACESHIP` 与 `colorRgb`、航天器临时加力/擦地/撞墙切油通知与 `setShipLook` 环顾接口，详见[飞行附属开发指南 · API 1.2–1.6](Flight-Control-API)与[地面载具附属开发指南 · API 1.5–1.6](Ground-Vehicle-API)），对原有 1.0–1.5 接口保持 100% 源码与二进制向后兼容。
+当前最新平台版本为 **`26.64.126+26.2`**，对外 API 版本已升至 **`1.7`**（在 1.6 基础上新增特技直升机绝对总距 `setCollectiveAxes`、旋翼自由观察 `setRotorLook`、通道检测 `collectiveAvailable` 与只读 `RotorStatus` 遥测查询，详见[飞行附属开发指南 · API 1.2–1.7](Flight-Control-API)与[地面载具附属开发指南 · API 1.5–1.7](Ground-Vehicle-API)），对原有 1.0–1.6 接口保持 100% 源码与二进制向后兼容。
 
 ### 2.4 稳定性与 ABI 兼容承诺
 

@@ -9,6 +9,6 @@
   - [物理参数调校与示例模板](Physics-and-Examples)
 - **我是模组开发者**
   - [模组开发者接入指南](Mod-Developer-Guide)
-  - [飞行附属开发指南 · API 1.2–1.6](Flight-Control-API)
-  - [地面载具附属开发指南 · API 1.5–1.6](Ground-Vehicle-API)
+  - [飞行附属开发指南 · API 1.2–1.7](Flight-Control-API)
+  - [地面载具附属开发指南 · API 1.5–1.7](Ground-Vehicle-API)
 - [指令、热加载与常见问题](Commands-and-FAQ)
