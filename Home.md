@@ -3,7 +3,7 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本 **26.65.127+26.2** · [发行版下载](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.65.127%2B26.2) · [飞控与旋翼/航天器 API 1.2–1.7](Flight-Control-API) · [地面 API 1.5–1.7](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
+- 当前版本 **26.65.133+26.2** · [发行版下载](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.65.133%2B26.2) · [飞控与旋翼/航天器 API 1.2–1.7](Flight-Control-API) · [地面 API 1.5–1.7](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.153.0+26.2**
@@ -68,6 +68,7 @@
 
 ## 近期亮点
 
+- **`26.65.133+26.2` · 健康度全量加固、存档备份、渲染与车轮稳定性修复** 完成 `26.65.128`–`26.65.133` 稳定性与性能收口：100 实例专用服三场景（50/50、100 空中、100 地面）优化后平均均 `< 0.50 ms/tick`；`VehicleStore` 新增 MC 26.2 主世界目录（`dimensions/minecraft/overworld/data/flymetothemcoo/vehicles.dat.bak`）每会话原子备份轮转、显式 `schema_version` 迁移与未来版本只读保护；客户端渲染缓冲改用每线程有界池化扁平数组（50 车耗时 −63%~−73%）；客户端模型磁盘缓存新增 256 MiB 全局配额与旧服务器 LRU 自动清理；修复地面车轮角速度在 TCP 合批/抖动下正反馈发散导致的转速失真与停车后数秒高速空转；`fabric-api >= 0.153.0+26.2` 完成 45 类/40 成员字节码兼容实证。
 - **`26.65.127+26.2` · 普通航天器起飞与降落确认程序（PR #8 与合并后加固）** 普通航天器（非特技机身轴模式，覆盖原生 `spaceship_axes` 与旧版控制通道）新增服务端权威起降确认状态机：地面长按上升 10 tick 才启动升空（1–9 tick 屏蔽推进与加力并同步 `TAKEOFF_CONFIRM`，满 10 tick 切 `LIFT_OFF` 放行），空中离地 ≤10 格（真实实体支撑面，末地虚空不误判）长按下降 10 tick 进入降落确认（1–9 tick 同步 `LANDING_CONFIRM`，满 10 tick 进入 `DESCENDING` 按离地高度平滑推进至触地复位 `IDLE`）；复用 `ShipProgram` 同步给载具包动画与附属并补齐追踪首帧快照与清帧锁存；无动力/停机态安全门控，特技航天器流程完全不受影响（全量 842 单测全绿，Javadoc 0 警告）。
 - **`26.64.126+26.2` · 特技直升机绝对总距、调速旋翼遥测、原生仪表与 [API 1.7](Flight-Control-API)** 新增可选 `v4/control_rotor_collective` 绝对总距通道（`0–1` 绝对总距，沿机身上轴施力，倒飞方向正确；75% 额定悬停基准、调速器/起转、平移升力、地效、涡环损失与断油自转近似模型，普通驾驶与旧旋翼通道零回归）及 `v4/rotor_status` 旋翼遥测；原生空中 HUD 在收到旋翼遥测时展示总距、旋翼转速（%）、负载与有符号升降速度，并同步提升正飞垂向净加速度与阻尼响应；公开客户端 API 升级至 **1.7**（新增 `RotorStatus`、`collectiveAvailable`/`currentRotorStatus`/`rotorStatus`、`setCollectiveAxes`、`setRotorLook`），完成合并后加固（地面绝对总距偏航修复、`RotorDrive` 封装、通道边界校验、追踪首帧同步与清帧锁存、HUD 非有限值防护，全量 833 单测全绿，Javadoc 0 警告）。
 - **`26.62.125+26.2` · 航天器飞控、起降动画/喷口渲染、轮式转向优化与 [API 1.6](Flight-Control-API)** 新增航天器机身坐标系三轴推进、临时加力、擦地保持飞行、撞墙自动切油通知、`Alt` 机身相对环顾（保留横滚跟随与垂直环顾）与 21 格动态后拉插值；新增 `SPACESHIP` 喷口与载具包 RGB 配色、默认流光尾焰及扩展着色器顶点格式兼容修复，翼尖凝结雾仅主世界显示；新增起降阶段/进度旁观者同步与渲染帧插值并更新 `水滴.zip` 示例包；优化轮式转向高速比例分配与线性反打过渡；公开 API 升级至 **1.6** 并完成 `setShipLook` 门禁、第一人称视图同步、尾焰防护与切油清理加固（全量 821 单测全绿，Javadoc 0 警告）。
