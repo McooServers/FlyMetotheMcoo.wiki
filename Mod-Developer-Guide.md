@@ -35,7 +35,7 @@
 
 ```groovy
 dependencies {
-    compileOnly files("libs/flymetothemcoo-api-26.64.126+26.2.jar")
+    compileOnly files("libs/flymetothemcoo-api-26.65.127+26.2.jar")
 }
 ```
 
@@ -67,7 +67,7 @@ dependencies {
 | Java | `25` | 编译与运行工具链 |
 | HiOre（可选） | `>= 26.53.62+26.2` | **仅机库 GUI 需要**；未装 HiOre 时载具渲染、驾驶、HUD 与全部 API 均可正常工作 |
 
-当前最新平台版本为 **`26.64.126+26.2`**，对外 API 版本已升至 **`1.7`**（在 1.6 基础上新增特技直升机绝对总距 `setCollectiveAxes`、旋翼自由观察 `setRotorLook`、通道检测 `collectiveAvailable` 与只读 `RotorStatus` 遥测查询，详见[飞行附属开发指南 · API 1.2–1.7](Flight-Control-API)与[地面载具附属开发指南 · API 1.5–1.7](Ground-Vehicle-API)），对原有 1.0–1.6 接口保持 100% 源码与二进制向后兼容。
+当前最新平台版本为 **`26.65.127+26.2`**，对外 API 版本为 **`1.7`**（在 1.6 基础上新增特技直升机绝对总距 `setCollectiveAxes`、旋翼自由观察 `setRotorLook`、通道检测 `collectiveAvailable` 与只读 `RotorStatus` 遥测查询，详见[飞行附属开发指南 · API 1.2–1.7](Flight-Control-API)与[地面载具附属开发指南 · API 1.5–1.7](Ground-Vehicle-API)），对原有 1.0–1.6 接口保持 100% 源码与二进制向后兼容。
 
 ### 2.4 稳定性与 ABI 兼容承诺
 
