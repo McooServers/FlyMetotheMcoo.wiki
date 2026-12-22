@@ -31,7 +31,7 @@
 成功时控制台会出现类似日志：
 
 ```text
-event=pack.loaded pack=双翼机.zip id=example_biplane:biplane type=AIR assets=4
+event=pack.loaded pack=双翼机_v1.1.0.zip id=example_biplane:biplane type=AIR assets=4
 Vehicle definitions reloaded: 2 definition(s), 8 pack asset(s), 0 removed, 0 error(s), version 1765...
 ```
 
@@ -40,10 +40,53 @@ Vehicle definitions reloaded: 2 definition(s), 8 pack asset(s), 0 removed, 0 err
 发布产物不带 `-standalone` 后缀，例如：
 
 ```text
-flymetothemcoo-26.65.133+26.2.jar
+flymetothemcoo-26.70.137+26.2.jar
 ```
 
-从发行附件下载 `public-example-packs.zip`，解压一层即可得到 `双翼机.zip`、`竹跃机.zip`、`水滴.zip` 和地面示例包 `福特野马65.zip`（CC-BY-4.0 模型 by `@9greenworks` + MIT 音效 by Polaris-Vehicle）。将里面需要使用的独立 ZIP 原样放进 `config/flymetothemcoo/packs/`，运行 `/flymetothemcoo reload`。发行附件中的 API、Javadoc 和源码供开发使用。
+从发行附件下载 `public-example-packs.zip`，解压一层即可得到 4 个公开示例包。**所有示例包的外部文件名都带版本号，并与包内 `manifest.json` 的 `"version"` 严格一致**：
+
+```text
+双翼机_v1.1.0.zip        # GPL-3.0-only
+竹跃机_v1.1.0.zip        # GPL-3.0-only
+水滴_v1.0.5.zip          # GPL-3.0-only，含 #68DFFF 推进喷口
+福特野马65_v1.1.0.zip    # CC-BY-4.0 模型 by @9greenworks + MIT 音效 by Polaris-Vehicle；新增 body_length 5.48 与 RWD 限滑差速 drivetrain
+```
+
+将里面需要使用的独立 ZIP 原样放进 `config/flymetothemcoo/packs/`，运行 `/flymetothemcoo reload`。发行附件中的 API、Javadoc 和源码供开发使用。
+
+**版本化命名规则（重要）**：新制与公开发布的载具包一律使用 `<包名>_v<version>.zip`，例如 `双翼机_v1.1.0.zip`。文件名中的版本必须与 `manifest.json` 的 `"version"` 完全一致。升级同一个包时：
+
+1. 先删除 `packs/` 中的旧版本文件（如 `双翼机_v1.1.0.zip`）；
+2. 再放入新版本文件（如 `双翼机_v1.2.0.zip`）；
+3. 执行 `/flymetothemcoo reload`。
+
+不要同时保留同一 `pack_id` 的两个版本号 ZIP：它们会声明同一个定义 ID，后加载的包被重复 ID 隔离，看起来像“新包没生效”。旧式无版本号文件名（如 `水滴.zip`）仍可被运行时识别，但新包与公开发布物不再使用这种命名。
+
+### 1.4 服务端配置文件（`config/flymetothemcoo/server.json`）
+
+服务端第一次启动时会自动生成格式化 JSON 配置文件：
+
+```text
+<服务端根目录>/config/flymetothemcoo/server.json
+```
+
+默认内容：
+
+```json
+{
+  "broadcastVehicleDestroyed": true
+}
+```
+
+| 字段 | 类型 | 默认值 | 说明 |
+| :--- | :--- | :--- | :--- |
+| `broadcastVehicleDestroyed` | boolean | `true` | 是否向全服播报载具被摧毁。玩家**驾驶**的载具耐久从 `> 1%` 跌至 `≤ 1%`（包含高速撞毁，以及地面载具掉水后瞬间归零 `0%`）时，向所有在线玩家（**含纯原版客户端**）播报一次 `<玩家名> 的载具 [<载具名>] 被摧毁了`。只按边沿触发一次；维修恢复到 `> 1%` 后重置，之后再次跌破会重新播报，不会持续刷屏。 |
+| `broadcast_vehicle_destroyed` | boolean | — | 兼容别名（旧拼写）。与驼峰键同时存在时驼峰键优先。 |
+
+- 写入 `false` 即完全关闭全服摧毁播报；纯原版客户端也会因此收不到该消息。
+- 修改后执行 `/flymetothemcoo reload` 即可热重载，同时刷新载具包与该配置，**无需重启服务器**。
+- JSON 损坏或字段类型非法时回退默认值并输出 `[server-config]` 警告，不会中断服务器。
+- 这里是**展示策略**，不是载具事实源：耐久、归属、燃料与经济仍由世界存档裁决，客户端无法远程修改该文件。
 
 ---
 
@@ -83,6 +126,7 @@ flymetothemcoo-26.65.133+26.2.jar
 
 ### 2.3 从旧版升级
 
+- **升级服务端与装 Mod 客户端至 `26.70.137+26.2`** 可获得：独立 `680×380` 高级改装工坊与 29 轴地面 / 5 轴航空性能调校（含 `FMTM2:` 分享码与服务端权威应用）、`W`/`Space`/`Left Shift` 重定义的地面脚刹与连续漂移、松手刹侧向惯性延续、4 类工况自动轰油门、本地驾驶员 70 ms 低延迟转向、载具被方块掩埋时不再掉虚空且车身恢复自然光照，以及新的 [`config/flymetothemcoo/server.json`](Installation-and-Deployment) 全服摧毁播报（默认开启）。`/flymetothemcoo reload` 同时刷新载具包与该配置，并改为逐行汉化分色输出。公开 API 升至 **1.9**（100% 兼容 1.0–1.8）。**同时请替换为版本化示例包文件名，并删除旧版本号 ZIP。** 直接替换本体 JAR 即可；旧载具包无需修改，但需在 `ground`/`physics` 中声明 `tuning_bounds`（可选）与 `ground.drivetrain`（可选）才能开放对应调校轴。
 - 升级服务端与装 Mod 客户端至 `26.65.133+26.2` 可获得 100 实例碰撞性能优化、存档自动 `.dat.bak` 备份与未来版本写保护、客户端渲染缓冲池化降分配、256 MiB 全局客户端磁盘缓存 LRU 配额以及地面车轮转速与停车即停修复；直接替换本体 JAR 即可，现有载具包无需修改。
 - 升级服务端与装 Mod 客户端至 `26.65.127+26.2` 可获得普通航天器服务端权威起飞/降落确认程序（地面长按上升 10 tick 起飞，离地 ≤10 格长按下降 10 tick 进入降落确认并转入 `DESCENDING`，复用 `ShipProgram` 同步动画与追踪首帧状态，特技航天器保持原样）；直接替换本体 JAR 即可，现有载具包无需修改。
 - 升级服务端与装 Mod 客户端至 `26.64.126+26.2` 可获得特技直升机可选绝对总距通道（`v4/control_rotor_collective`）、调速旋翼动力学（悬停/平移升力/地效/涡环/自转）、原生旋翼仪表（总距/转速/负载/有符号升降速度）及 [API 1.7](Flight-Control-API)（配合兼容的 Aerobatics 1.6.1+ 附属使用，普通直升机驾驶零回归）；直接替换本体 JAR 即可，现有载具包无需修改。
@@ -124,22 +168,27 @@ flymetothemcoo-26.65.133+26.2.jar
 
 需要 OP Level 2。reload 的行为：
 
-1. 按文件名小写字典序扫描 `packs/*.zip`；
+1. 按文件名小写字典序扫描 `packs/*.zip` 并刷新载具包；
 2. 逐个完整解析 manifest、定义、模型、纹理、语言文件、灯光 JSON 与音频资产；
 3. 全部校验通过后，原子替换该包的快照；
 4. 单个包失败时只隔离该包，**保留它上一个有效快照**；首次加载失败则跳过；
 5. 已删除的包会触发对应定义、实例、代理实体与玩家进度清理；
-6. 向在线客户端下发新的 Manifest 与缺失资产。协议 v4 的资产索引按 SHA-256 去重：
+6. 重新读取 `config/flymetothemcoo/server.json`（缺失时补写默认值），使新的 `broadcastVehicleDestroyed` 立即生效；
+7. 向在线客户端下发新的 Manifest 与缺失资产。协议 v4 的资产索引按 SHA-256 去重：
    `model`、`texture`、`lang`、`sound` 与 `lights` 五类资产各只登记一次，多个包共享同款
    引擎音轨或灯光配置时只传输一次。
+
+命令回复改为**每行一个状态的中文输出**（英文客户端自动显示英文，控制台与纯原版客户端显示中文）：数量为 `0` 的整行显示灰色；已加载为绿色、加载错误为红色并附最多 5 条摘要、已移除为黄色、清理代理/实例为橙金色、修正调校为青色。逐项规则见[指令、热加载与常见问题](Commands-and-FAQ#32-单包隔离)。
 
 **不会出现“定义换了但资产还是旧的”的中间状态。**
 
 ### 3.3 多包管理
 
 - 加载顺序：文件名小写字典序升序，跨平台确定。
+- **每个包使用 `<包名>_v<version>.zip`，文件名版本与 `manifest.version` 严格一致。**
 - 1 包 1 载具；一个包声明多个载具不是受支持的形式。
 - 两个包声明同一个定义 ID 时，字典序最前的包胜出，后续冲突包被隔离。
+- **升级包时先删旧版本 ZIP 再放新版本 ZIP**；否则新旧两个归档声明同一 `pack_id`，会触发重复 ID 隔离，旧版本可能因字典序靠前而继续生效。
 - 更新一个包不会影响其他包。
 - 新增/删除载具**不需要改 Java 代码**。
 
@@ -193,6 +242,7 @@ config/flymetothemcoo/cache/serverkeys/<服务器地址哈希>.key
 | 现象 | 排查 |
 | :--- | :--- |
 | reload 后 `0 definition(s)` | `packs/` 为空、文件名不是 `.zip`、或文件不在服务端根目录的 `config/flymetothemcoo/packs/` |
+| 替换成新版本包后游戏里仍是旧载具 | 旧版本号 ZIP 未删除，两个归档声明同一 `pack_id`；删除旧文件、保留 `<包名>_v<新版本>.zip` 后再次 reload |
 | 单个包一直不加载 | 看控制台 `event=pack.isolated ... detail=...`；按 [指令、热加载与常见问题](Commands-and-FAQ) 对照错误码 |
 | 客户端看不到模型 | 客户端未安装本 Mod，或该包模型被隔离；纯原版只能看到代理实体 |
 | 看不到灯光 / 听不到引擎音 | 灯光与音频都由客户端 Mod 本地处理；纯原版客户端没有这些能力。装了 Mod 仍异常时看 [常见问题](Commands-and-FAQ) |

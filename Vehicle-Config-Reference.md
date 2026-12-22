@@ -548,7 +548,7 @@ API 1.2 起取消机库逐实例开关。已通过握手、正在驾驶且有新
 ]
 ```
 
-显式数组让维护页的燃料槽显示**真实物品图标**、悬停 Tooltip 与准确件数；三款地面载具包均采用这种写法。公开发布的示例包包含 `双翼机.zip`、`竹跃机.zip`、`水滴.zip`（飞行）与 `福特野马65.zip`（地面 `STREET` 示例）。
+显式数组让维护页的燃料槽显示**真实物品图标**、悬停 Tooltip 与准确件数；三款地面载具包均采用这种写法。公开发布的示例包包含 `双翼机_v1.1.0.zip`、`竹跃机_v1.1.0.zip`、`水滴_v1.0.5.zip`（飞行）与 `福特野马65_v1.1.0.zip`（地面 `STREET` 示例）。
 
 **预设（兼容）：**
 
@@ -1059,7 +1059,11 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
   "engine_reaction_speed": 72.0,
   "ground_taxi_speed": 4.5,
   "takeoff_roll_distance": 28,
-  "landing_brake_distance": 42
+  "landing_brake_distance": 42,
+  "tuning_bounds": {
+    "gear_ratio": [-0.4, 0.4],
+    "drift_balance": [-0.5, 0.5]
+  }
 }
 ```
 
@@ -1069,6 +1073,7 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | `ground_taxi_speed` | float | 不配置 | `0`–`20`（m/s） | 地面零油门稳态滑行速度；不配置则沿用旧 `pushSpeed` 公式 |
 | `takeoff_roll_distance` | number | 不配置 | `1`–`1024` 格 | 固定翼从静止全油门滑跑到抬轮参考速度的标称距离 |
 | `landing_brake_distance` | number | 不配置 | `1`–`1024` 格 | 固定翼以抬轮参考速度触地后全刹到停稳的标称距离 |
+| `tuning_bounds` | object | 剖面内置模板 | 每轴 `[min, max]`，`[-1, 1]` | **AIR 载具**的 5 轴航空调校边界；轴键为 `gear_ratio`、`drift_balance`、`brake_bias`、`suspension`、`steering_ratio`（与 `ground.tuning_bounds` 同构），`[0, 0]` 锁定该轴。缺省按 `flight_profile` 使用保守模板 |
 
 - `ground_taxi_speed` 配置后，地面零油门且按前进/后退轴时，水平速度会平滑收敛到该值，
   **稳态不受 `groundFriction` / `horizontalDecay` 影响**；`0.0` 表示地面前后输入严格不产生
@@ -1126,9 +1131,11 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | `max_pitch_deg` | 最终俯仰限幅（°） | 32 | `[1, 89]` |
 | `max_roll_deg` | 最终横滚限幅（°） | 26 | `[1, 89]` |
 | `launch_control_enabled` | 启用原地拉转弹射起步 | `true` | 布尔 |
-| `launch_charge_seconds` | `W/Space + Shift` 满蓄力所需秒数 | 1.5 | `[0.3, 5.0]` |
+| `launch_charge_seconds` | `W+Space` / `W+Shift` 满蓄力所需秒数 | 1.5 | `[0.3, 5.0]` |
 | `launch_speed_ratio` | 满蓄力释放时获得的极速比例 | 0.38 / 0.48 / 0.30 | `[0.0, 0.7]` |
 | `wheel_positions` | 4 个 `[x,y,z]`，顺序 FL/FR/RL/RR，车头 `+Z` | 前轴 `z=+wheelbase/2`、后轴 `-wheelbase/2`；左右轮对称分布在 `±track_width/2` | 恰 4 个三元组，坐标 `[-32, 32]` |
+| `tuning_bounds` | 5 轴基础调校边界对象：`gear_ratio`、`drift_balance`、`brake_bias`、`suspension`、`steering_ratio` | 各剖面内置子区间 | 每轴 `[min, max]` 在 `[-1, 1]` 内且 `min <= max`；`[0, 0]` 锁定该轴；缺省轴继承 `profile` 模板 |
+| `drivetrain` | 可选的驱动形式与限滑差速器对象；未声明时保持旧单一驱动行为 | 不配置 | `layout` 必填 `FWD`/`RWD`/`AWD`；`FWD`/`RWD` 固定前轴扭矩 1/0 且禁止写 `front_torque_ratio`；`AWD` 的 `front_torque_ratio` 为 `[0.05, 0.95]`（缺省 0.5）；`lsd_accel`/`lsd_coast` 为 `[0, 1]`（缺省 0） |
 
 ```jsonc
 "ground": {
@@ -1140,13 +1147,28 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
     [ 0.75, 0.45, 1.3],
     [-0.75, 0.45, -1.3],
     [ 0.75, 0.45, -1.3]
-  ]
+  ],
+  // 可选：收窄或锁定改装工坊的 5 个基础轴
+  "tuning_bounds": {
+    "gear_ratio": [-0.6, 0.6],
+    "steering_ratio": [-0.2, 0.2]
+  },
+  // 可选：声明驱动形式与限滑差速器，工坊才会出现「驱动与差速器」
+  "drivetrain": {
+    "layout": "AWD",
+    "front_torque_ratio": 0.4,
+    "lsd_accel": 0.3,
+    "lsd_coast": 0.15
+  }
 }
 ```
 
 - `wheel_positions[].y` 是**轮轴中心高度**，不是地面高度；实际载具包通常取 `wheel_radius`，地面接触由求解器按 `wheel_radius` 与地形采样计算。四个轮位必须与模型轮组逐一对应。
 - 未声明 `wheel_positions` 时，平台按 `wheelbase` / `track_width` 生成对称四轮。
-- `launch_control_enabled = false` 时，`W/Space + Shift` 只保留普通手刹，不蓄力、不弹射。
+- `launch_control_enabled = false` 时，`W+Space` / `W+Shift` 只保留普通脚刹与手刹，不蓄力、不弹射。
+- `tuning_bounds` 只决定**改装工坊滑块的可调范围**，不改变原厂物理值；缺省轴继承 `profile` 模板，`[0, 0]` 表示锁定。完全不声明该块时行为与旧包一致。
+- `drivetrain` 是 opt-in：未声明时保持历史单一驱动行为；`FWD` / `RWD` 的 `front_torque_ratio` 固定为 `1` / `0` 且不得显式书写，仅 `AWD` 可设 `[0.05, 0.95]`；`lsd_accel` / `lsd_coast` 为 `[0, 1]`（缺省 `0`，开放式差速器）。声明后 `GroundPhysicsSolver` 按四轮附着与限滑差速结算驱动力与偏航力矩。
+- 载具包 `reload` 后若收窄 `tuning_bounds` 或移除 `drivetrain`，该车已有调校会自动 clamp 并持久化自愈；服务端会统计到 `已修正调校实例`。
 - 地面物理参数只影响 `GROUND`；飞行载具仍使用 `properties` 与 `physics`。地面包不需要也不应声明 `altitude`、`afterburner`、`flight_simulator` 或 `trails`（保留仅用于同 schema 兼容）。
 
 ---
@@ -1195,7 +1217,7 @@ damage = excess × collision_damage_scale × (1 + excess × 0.08)
 | `LIMITS_INVALID` | `allowed_dimensions` 空数组/非法元素，或碰撞参数为负/非数字 |
 | `TRAILS_INVALID` | `trails` 不是数组、超过 16 个发射点、坐标超出 ±16 或参数为负 |
 | `SOUND_INVALID` | 内置预设不存在、`volume` / `pitch` 越界、`bands`/`assets` 超限、音频 key 重复或 `.ogg` 非法 |
-| `GROUND_INVALID` | `ground` 字段越界/非有限、`profile` 非法、`wheel_positions` 不是恰好 4 个三元组 |
+| `GROUND_INVALID` | `ground` 字段越界/非有限、`profile` 非法、`wheel_positions` 不是恰好 4 个三元组；`tuning_bounds` 轴不是 `[min, max]` 或越界；`drivetrain.layout` 非法、`FWD`/`RWD` 写了 `front_torque_ratio`、`AWD` 前轴扭矩不在 `[0.05, 0.95]`、LSD 不在 `[0, 1]` |
 | `ANIMATION_INVALID` | `animation.name` 超过 128 字符，或 `animation.speed` 不在 `0.1`–`10.0` |
 | `REPAIR_INVALID` | `health_per_batch` 缺失或 ≤ 0 |
 | `MATERIAL_INVALID` | 材料条目同时有 `item` 和 `tag`，或两者都为空，或 `count` < 1 |

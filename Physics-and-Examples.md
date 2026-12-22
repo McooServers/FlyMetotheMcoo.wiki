@@ -325,12 +325,81 @@
 
 - **先对齐模型与轮位**：`wheel_positions` 的 `y` 是轮轴中心高度，实际载具包通常取 `wheel_radius`；四轮顺序为 FL/FR/RL/RR，车头 `+Z`。轮位与实际轮组偏差过大会让姿态、悬挂和接地判定失真。
 - **台阶高度**：`step_height` 是权威 step-up 上限。`RACE` 的 `0.0` 表示完全不能上台阶；`STREET` 可上 0.5 格半砖/楼梯；`OFFROAD` 可上 1.0 格整格。高速越障由求解器的子步进保证，不靠放大碰撞箱。
-- **抓地与漂移**：`grip` 越低越容易侧滑；`drift_grip` 只在手刹时生效，`drift_yaw_gain` 只放大漂移转向，不提供额外推力。想让手刹漂移更明显，优先降低 `drift_grip` 并适度提高 `drift_yaw_gain`。
-- **极速与转向**：提高 `max_forward_speed` 时，建议同步降低 `turn_rate_high_speed_factor` 或提高 `grip`，避免高速转向过于敏感。
+- **踏板分工**：`W` 只给前进油门，`Space` 是专用脚刹（线性刹停、不触发漂移、不自动倒车），`S` 是脚刹并在停稳后转倒车；调校 `braking` 与 `engine_braking` 时先分别验证脚刹刹停距离和松油门滑行，避免把两种减速度混在一起。
+- **抓地与漂移**：`grip` 越低越容易侧滑；`drift_grip` 只在手刹时生效，`drift_yaw_gain` 只放大漂移转向，不提供额外推力。`Left Shift` 是纯手刹而非刹车：按住 `W + Shift` 会保留漂移动量，松开后 `driftCarryover` 保留侧向惯性，约 1.25 秒自然回抓。想让连续漂移更顺，优先微调 `drift_grip`，不要靠提高 `drift_yaw_gain` 硬拽车头。
+- **极速与转向**：提高 `max_forward_speed` 时，建议同步降低 `turn_rate_high_speed_factor` 或提高 `grip`，避免高速转向过于敏感。LI 级本地驾驶员使用 `1.4 tick` 低延迟回放，调校「转向灵敏」会以 ±70% 权重改变转向机响应。
 - **悬挂与动态姿态**：`suspension_travel` 控制车轮上下行程，`suspension_stiffness` 与 `suspension_damping` 控制二阶弹簧-阻尼的软硬与回弹（`OFFROAD` 偏软吸震、`RACE` 紧致硬朗，`STREET` 居中）；跨台阶时客户端还会按剖面同步叠加纯视觉世界 Y 吸震；`body_pitch_factor` / `body_roll_factor` 只改变加速抬头、刹车点头和过弯侧倾的视觉载荷，不改变轨迹。
-- **弹射起步**：`launch_speed_ratio` 建议保持在 0.30–0.50；超过 0.7 会被拒绝。`launch_charge_seconds` 默认 1.5 秒，缩短会让弹射更突然。
+- **弹射起步**：`launch_speed_ratio` 建议保持在 0.30–0.50；超过 0.7 会被拒绝。原地按住 `W + Space` 或 `W + Shift` 均可蓄力，`launch_charge_seconds` 默认 1.5 秒，缩短会让弹射更突然。
 - **地形与摩擦**：`surface_friction_sensitivity` 放大不同方块摩擦系数的影响；`OFFROAD` 较低，铺装路与草地的差异更柔和。
-- **调校流程**：一次只改一个值，`/flymetothemcoo reload` 后收纳并重新召唤载具，再实测直线加速、刹停倒车、半砖/整格台阶、手刹漂移与弹射起步。
+- **调校流程**：一次只改一个值，`/flymetothemcoo reload` 后收纳并重新召唤载具，再实测直线加速、`Space` 脚刹刹停、半砖/整格台阶、`W + Shift` 连续漂移、松手刹惯性延续与弹射起步。
+
+### 2.8 高级调校与传动（29 轴 / 5 轴）
+
+载具包可以只声明可调范围，把具体数值交给玩家在游戏内的「高级改装工坊」调整。地面每辆实例最多 29 轴，航空 5 轴；所有调校都由服务端按包边界重新校验后持久化。
+
+#### 2.8.1 `ground.tuning_bounds` — 地面 5 轴基础边界
+
+```jsonc
+"ground": {
+  "tuning_bounds": {
+    "gear_ratio": [-0.5, 0.5],
+    "drift_balance": [-0.4, 0.6],
+    "brake_bias": [-0.3, 0.3],
+    "suspension": [-0.2, 0.2],
+    "steering_ratio": [0.0, 0.0]
+  }
+}
+```
+
+- 每个轴是闭合 `[min, max]`，取值 `[-1, 1]` 且 `min <= max`；`[0, 0]` 表示锁定。
+- 缺省轴继承 `ground.profile` 的默认子区间；完全不写 `tuning_bounds` 的旧包行为不变。
+- 21 个高级轴（胎压、低扭、外倾/束角、防倾杆、弹簧、压缩/回弹、车高、下压力、刹车偏置/力度、LSD 预载）通过工坊调节，但同样受 `drivetrain` 与载具类型约束。
+
+#### 2.8.2 `ground.drivetrain` — 驱动形式与限滑差速器
+
+```jsonc
+"ground": {
+  "drivetrain": {
+    "layout": "AWD",
+    "front_torque_ratio": 0.4,
+    "lsd_accel": 0.3,
+    "lsd_coast": 0.15
+  }
+}
+```
+
+| 字段 | 类型 | 默认 | 范围 | 说明 |
+| :--- | :--- | :--- | :--- | :--- |
+| `layout` | string | 必填 | `FWD` / `RWD` / `AWD` | 驱动布局 |
+| `front_torque_ratio` | float | `0.5` | `[0.05, 0.95]` | **仅 AWD 可写**，前轴扭矩占比 |
+| `lsd_accel` | float | `0` | `[0, 1]` | 加速时限滑锁止，`0` 为开放式差速器 |
+| `lsd_coast` | float | `0` | `[0, 1]` | 滑行时限滑锁止 |
+
+- 未声明该块的旧包保持原有单一驱动行为；声明后 `GroundPhysicsSolver` 按四轮附着与限滑差速结算有效驱动力与左右偏航力矩。
+- `FWD`/`RWD` 不得写 `front_torque_ratio`（固定为 1/0）；写错会以 `GROUND_INVALID` 整包拒绝。
+- 工坊的「驱动与差速器」模块只在声明 `drivetrain` 后出现；AWD 额外开放前轴扭矩分配，LSD 轴对三种布局均开放。
+
+#### 2.8.3 `physics.tuning_bounds` — 航空 5 轴边界
+
+```jsonc
+"physics": {
+  "tuning_bounds": {
+    "gear_ratio": [-0.4, 0.4],
+    "drift_balance": [-0.5, 0.5],
+    "brake_bias": [-0.3, 0.3],
+    "suspension": [-0.4, 0.4],
+    "steering_ratio": [-0.2, 0.2]
+  }
+}
+```
+
+- 语法与 `ground.tuning_bounds` 完全一致；缺省按 `flight_profile` 使用内置保守模板。
+- 5 轴在 `AIRPLANE`/`AIRSHIP`、旋翼/直升机、`SPACESHIP` 三类剖面下语义不同，详见[飞行附属 API](Flight-Control-API#航空性能调教与外部编辑器api-19)。
+- 航空实例的 3 个差速器轴始终归零；`reload` 收窄边界后已有调校会自动 clamp。
+
+#### 2.8.4 持久化与分享
+
+调校按**每辆载具实例**写入世界 `SavedData`，不是包内数据。玩家可在工坊导出 `.txt`/`.json`/`.jsonc` 预设到 `config/flymetothemcoo/tunings/<vehicle_id>/`，或使用 `FMTM2:`（兼容 `FMTM1:`）剪贴板分享码跨服分享。原厂 `STOCK` 与未调校状态零偏差。
 
 ---
 
@@ -391,8 +460,8 @@
 
 | 示例包 | 起飞滑跑（格） | 落地全刹（格） |
 | :--- | ---: | ---: |
-| `双翼机.zip` | 28 | 42 |
-| `竹跃机.zip` | 20 | 28 |
+| `双翼机_v1.1.0.zip` | 28 | 42 |
+| `竹跃机_v1.1.0.zip` | 20 | 28 |
 
 以更高速度接地时，应留出更长的全刹空间。 [参考速度与热加载规则](Vehicle-Config-Reference#201-固定翼起降距离)
 
@@ -797,6 +866,9 @@
 - [ ] 直升机额外验证自动油门升速、悬停、侧移与前飞；
 - [ ] 确认 `physics.ground_taxi_speed` 的稳态速度符合预期，且不受地面摩擦漂移；
 - [ ] 地面包已确认 `ground.profile`、`step_height`、四轮 `wheel_positions` 与模型轮组一致；
+- [ ] 地面包已实测 `W` 油门、`Space` 脚刹刹停、`S` 停稳倒车、`W + Shift` 连续漂移、松手刹惯性延续与 `W+Space`/`W+Shift` 弹射；
+- [ ] 声明了 `ground.tuning_bounds` / `ground.drivetrain` 的包已在改装工坊验证滑块范围、驱动分配图与「恢复原厂」零偏差；
+- [ ] 航空包声明 `physics.tuning_bounds` 后已实测 5 轴工坊、剖面语义与 `reload` 后的自动 clamp；
 - [ ] 地面包已实测直线加速、刹停倒车、台阶跨越、手刹漂移与弹射起步；
 - [ ] `allowed_dimensions` 与目标服务器一致；
 - [ ] 确认 `fuel_system.capacity × blocks_per_fuel` 满足续航需求；

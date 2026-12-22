@@ -2,7 +2,7 @@
 
 本页教你从一个空文件夹开始，做一个能被服务器加载、能被客户端看到并驾驶的载具包。
 
-想先试飞或试驾，可从[发行附件](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.65.133%2B26.2) 下载 `public-example-packs.zip`，解压外层后取得 `双翼机.zip`、`竹跃机.zip`、`水滴.zip` 与地面示例包 `福特野马65.zip`。将需要的 `.zip` 原样放入服务端 `config/flymetothemcoo/packs/`，再执行 `/flymetothemcoo reload`（其中 `水滴.zip` 仅可在末地召唤）。 [飞行与航天器操控](Controls-and-Gameplay#29-航天器操控) · [地面载具操控](Controls-and-Gameplay#210-地面载具操控)
+想先试飞或试驾，可从[发行附件](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.70.137%2B26.2) 下载 `public-example-packs.zip`，解压外层后取得 `双翼机_v1.1.0.zip`、`竹跃机_v1.1.0.zip`、`水滴_v1.0.5.zip` 与地面示例包 `福特野马65_v1.1.0.zip`。将需要的 `.zip` 原样放入服务端 `config/flymetothemcoo/packs/`，再执行 `/flymetothemcoo reload`（其中 `水滴_v1.0.5.zip` 仅可在末地召唤）。 [飞行与航天器操控](Controls-and-Gameplay#29-航天器操控) · [地面载具操控](Controls-and-Gameplay#210-地面载具操控)
 
 > 一个包 = 一个载具 = 一个 `.zip`。不要做“合集包”。
 
@@ -21,8 +21,8 @@
 ## 2. 标准目录结构
 
 ```text
-双翼机.zip
-├─ manifest.json              # 必需：包清单（或 manifest.jsonc，二选一）
+双翼机_v1.0.0.zip
+├─ manifest.json              # 必需：包清单（或 manifest.jsonc，二选一；version 必须为 1.0.0）
 ├─ vehicle.jsonc              # 必需：载具定义（或 vehicle.json，由 manifest.entry 指定）
 ├─ models/
 │  └─ biplane.bbmodel         # 必需：Blockbench 模型
@@ -289,9 +289,26 @@ python tools/prepare_ground_bbmodel.py <输入.bbmodel> --out-dir <输出目录>
 ```
 
 - `wheel_positions` 顺序为 FL/FR/RL/RR，`y` 是轮轴中心高度；四个轮位与模型轮组、`wheel_radius`、`wheelbase`、`track_width` 应对齐。
-- 驾驶键位由平台统一：`W`/`Space` 前进、`S` 刹停后倒车、`A`/`D` 转向、`Left Shift` 手刹、`W/Space + Shift` 弹射起步、`L` 大灯、`G` 喇叭。包内无需再声明键位。
+- 驾驶键位由平台统一：`W` 前进油门、`Space` 专用脚刹、`S` 刹车/停稳倒车、`A`/`D` 转向、`Left Shift` 漂移手刹、`W+Space`/`W+Shift` 弹射起步、`L` 大灯、`G` 喇叭、`R` 下车。包内无需再声明键位。
+- **可选高级调校**：在 `ground` 中声明 `tuning_bounds`（5 轴 `[min, max]` 子区间）即可收窄或锁定改装工坊滑块；声明 `drivetrain` 后工坊会出现「驱动与差速器」模块：
+
+```jsonc
+"ground": {
+  "tuning_bounds": {
+    "gear_ratio": [-0.6, 0.6],
+    "brake_bias": [-0.3, 0.3]
+  },
+  "drivetrain": {
+    "layout": "RWD",
+    "lsd_accel": 0.35,
+    "lsd_coast": 0.15
+  }
+}
+```
+
+- `layout` 只能是 `FWD`/`RWD`/`AWD`；`FWD`/`RWD` 不得写 `front_torque_ratio`，仅 `AWD` 可设 `front_torque_ratio`（`0.05`–`0.95`）；`lsd_accel`/`lsd_coast` 均为 `0`–`1`。
 - 灯光用 `headlight`、`brake_light`、`reverse_light`、`turn_left_light`、`turn_right_light`、`hazard_light` 与 `8_8_0_cycle` 亮度变量；安全灯建议 `independent: true`，详见[灯光定义](Vehicle-Config-Reference#182-lights--载具灯光)。
-- 需要轰油门时在 `sound.loop_profile` 中设置 `rev` 指向 `sound.assets` 的 OGG；越野吉普等不需要轰油门的车型留空即可。
+- 需要轰油门时在 `sound.loop_profile` 中设置 `rev` 指向 `sound.assets` 的 OGG；之后由客户端自动在起步、补油、漂移出弯与中段冲刺时调度长短轰，无需玩家手动拉转。越野吉普等不需要轰油门的车型留空即可。
 - **燃料建议显式列出 `fuel_system.accepted` 物品数组**（如煤、木炭、煤块），维护页才能显示真实图标与准确件数；`"vanilla_furnace_fuel"` 预设仍兼容，但只会以煤炭图标兜底。
 - 地面包不需要 `altitude`、`afterburner`、`flight_simulator` 或 `trails`；这些键只为同一套 schema 的飞行包保留。
 
@@ -331,19 +348,19 @@ lang/<当前语言>.json 的 name_key
 **Windows PowerShell（在包目录内执行）：**
 
 ```powershell
-Compress-Archive -Path .\* -DestinationPath '..\双翼机.zip' -Force
+Compress-Archive -Path .\* -DestinationPath '..\双翼机_v1.0.0.zip' -Force
 ```
 
 **macOS / Linux（在包目录内执行）：**
 
 ```bash
-zip -r '../双翼机.zip' . -x '.*' -x '__MACOSX/*'
+zip -r '../双翼机_v1.0.0.zip' . -x '.*' -x '__MACOSX/*'
 ```
 
-将 `双翼机.zip` 放到服务端的载具包目录。
+将 `双翼机_v1.0.0.zip` 放到服务端的载具包目录。
 
 ```text
-config/flymetothemcoo/packs/双翼机.zip
+config/flymetothemcoo/packs/双翼机_v1.0.0.zip
 ```
 
 执行：
@@ -355,7 +372,7 @@ config/flymetothemcoo/packs/双翼机.zip
 看到以下日志即表示成功：
 
 ```text
-event=pack.loaded pack=双翼机.zip id=example_biplane:biplane type=AIR assets=4
+event=pack.loaded pack=双翼机_v1.0.0.zip id=example_biplane:biplane type=AIR assets=4
 ```
 
 进服后按 `V` 打开机库，应该能看到新载具。
@@ -366,14 +383,14 @@ event=pack.loaded pack=双翼机.zip id=example_biplane:biplane type=AIR assets=
 
 | 对象 | 规则 | 示例 |
 | :--- | :--- | :--- |
-| 压缩包外部文件名 | 汉字、小写英文字母、数字、点、下划线、连字符，后缀为 `.zip` | `双翼机.zip` |
+| 压缩包外部文件名 | **`<包名>_v<version>.zip`**：汉字、小写英文字母、数字、点、下划线、连字符；`<version>` 必须与 `manifest.version` 严格一致 | `双翼机_v1.0.0.zip` |
 | `pack_id` | `^[a-z0-9_.-]+$`，≤ 64 字符 | `example_biplane` |
 | 定义 ID | `^[a-z0-9_.-]+:[a-z0-9_./-]+$`，≤ 128 字符 | `example_biplane:biplane` |
 | 定义 ID 的命名空间 | 必须等于 `manifest.pack_id` | `example_biplane:` |
 | 模型/纹理文件名 | `^[a-z0-9_.-]+$`，≤ 128 字符，必须小写 | `biplane.bbmodel` |
 | 语言文件名 | `<locale>.json`，locale 为 `^[a-z0-9_]+$` | `zh_cn.json` |
 
-中文外部文件名需要 `26.44.83+26.2` 或更新服务端。模型、纹理及包内路径继续使用表中的格式。
+**每次修改包内容都必须递增 `manifest.version` 并重命名 ZIP。** 升级同一载具时先删除旧版本号文件，再放入新版本号文件；运行时仍兼容 `水滴.zip` 这类旧式无版本号文件名，但新制与公开发布包一律版本化。中文外部文件名需要 `26.44.83+26.2` 或更新服务端。模型、纹理及包内路径继续使用表中的格式。
 
 禁止事项：
 
@@ -389,8 +406,8 @@ event=pack.loaded pack=双翼机.zip id=example_biplane:biplane type=AIR assets=
 ### 5.1 最常见的三个错误
 
 1. **多套了一层父文件夹**
-   - 错误：`双翼机.zip/example_biplane/manifest.json`
-   - 正确：`双翼机.zip/manifest.json`
+   - 错误：`双翼机_v1.0.0.zip/example_biplane/manifest.json`
+   - 正确：`双翼机_v1.0.0.zip/manifest.json`
 2. **同时放了 `manifest.json` 和 `manifest.jsonc`**
    - 会整包拒绝，错误码 `AMBIGUOUS_MANIFEST`。
 3. **同时放了 `vehicle.jsonc` 和 `vehicle.json`**

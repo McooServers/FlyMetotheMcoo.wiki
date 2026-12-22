@@ -7,17 +7,18 @@
 | HUD、水平仪、离地高度 | `FlyMeApi.currentVehicleAttitude()`、`currentVehicleFlightParams()` | 收到遥测或参数后直接查询，无需注册飞控 |
 | 地面遥测状态与包线参数 | `FlyMeApi.currentGroundStatus()`、`groundStatus(id)`、`currentGroundParams()`、`groundParams(id)` | API 1.3+，支持本机与附近追踪的 `GROUND` 载具，见[地面载具 API 1.5](Ground-Vehicle-API) |
 | 地面操控、漂移与独立踏板接管 | `GroundControlProvider`、`GroundInputSink`（`requestDrift` / `setBrakePressure`） | API 1.3 / 1.5，按注册顺序采样，支持喇叭/轰油门、漂移模式与独立地面跟随镜头 |
-| 机身固定喷口与加力尾焰渲染接管 | `FlyMeApi.currentEngineStatus()`、`engineNozzles(id)`、`registerExhaustRenderer(...)` | API 1.4，读取 `meta.fly_exhausts` 与加力视觉强度，见[飞行附属 API 1.2–1.4](Flight-Control-API) |
+| 机身固定喷口与加力尾焰渲染接管 | `FlyMeApi.currentEngineStatus()`、`engineNozzles(id)`、`registerExhaustRenderer(...)` | API 1.4，读取 `meta.fly_exhausts` 与加力视觉强度，见[飞行附属 API](Flight-Control-API) |
 | 驾驶状态、功率、耐久、燃料与告警 | `FlyMeApi.currentVehicleStatus()`、`vehicleStatus(instanceId)` | API 1.2，仅本地驾驶员，无需注册飞控 |
 | 替换五行数值面板 | `FlyMeApi.setVehicleHudPanelVisible(false)` | API 1.2，解除隐藏时传入 `true` |
 | 普通飞控 | `FlightSimControlProvider` | API 1.2 默认采样，未接管时返回 `false` |
 | 用附属自己的开关接管、让出飞控 | `IndependentFlightSimControlProvider` | API 1.1 的 `isActive(context)` 和 `onControlLost()` |
 | 分别控制偏航、俯仰、横滚 | `FlyMeApi.currentControlCapabilities()`、`AdvancedVehicleInputSink.setAxes(...)` | API 1.1 的两类 Provider 都可在采样时检查能力 |
 | 直升机机身轴与独立横移 | `AdvancedVehicleInputSink.setRotorAxes(...)` | 双端协商直升机特技输入后可用，按 [飞控指南](Flight-Control-API#轴单位与能力)检查能力 |
-| 直升机绝对总距、旋翼遥测与自由观察 | `FlyMeApi.collectiveAvailable()`、`currentRotorStatus()`、`rotorStatus(id)`、`setCollectiveAxes(...)`、`setRotorLook(...)` | API 1.7，双端协商 `v4/control_rotor_collective` 与 `v4/rotor_status` 后可用，见[飞行附属 API 1.2–1.7](Flight-Control-API) |
+| 直升机绝对总距、旋翼遥测与自由观察 | `FlyMeApi.collectiveAvailable()`、`currentRotorStatus()`、`rotorStatus(id)`、`setCollectiveAxes(...)`、`setRotorLook(...)` | API 1.7，双端协商 `v4/control_rotor_collective` 与 `v4/rotor_status` 后可用，见[飞行附属 API 1.2–1.9](Flight-Control-API) |
+| 地面 29 轴 / 航空 5 轴外部调校编辑器 | `GroundTuningAddon`、`GroundTuningContext`、`GroundAdvancedTuning`、`AirTuningAddon`、`AirTuningContext`、`AirTuning`、`AirTuningBounds`，注册入口 `FlyMeApi.registerGroundTuningAddon(...)` / `registerAirTuningAddon(...)` | API 1.8 / 1.9，取代原生工坊界面；所有提交仍走服务端权威 `v4/apply_ground_tuning`，见[地面 API](Ground-Vehicle-API#地面性能调教-api-18--19)与[飞行 API](Flight-Control-API#航空性能调教与外部编辑器api-19) |
 | 临时跟随机体、释放后恢复玩家设置 | `FlyMeApi.requestCameraOverride(...)`、`CameraOverrideHandle.close()` | API 1.1，在当前实例的 `sample(...)` 中申请 |
 
-刚接入的附属可以先看下方的依赖配置。需要驾驶状态、飞行包线、HUD 替换、独立三轴或镜头跟随的开发者，可直接查看[飞行附属开发指南 · API 1.2](Flight-Control-API)中的完整 Java 示例和各飞行剖面的输入约定。
+刚接入的附属可以先看下方的依赖配置。需要驾驶状态、飞行包线、HUD 替换、独立三轴、镜头跟随或 29 轴地面 / 5 轴航空调校的开发者，可直接查看[飞行附属开发指南](Flight-Control-API)与[地面载具附属开发指南](Ground-Vehicle-API)中的完整 Java 示例和各飞行剖面/调校轴约定。
 
 ### 接入边界
 
@@ -35,7 +36,7 @@
 
 ```groovy
 dependencies {
-    compileOnly files("libs/flymetothemcoo-api-26.65.133+26.2.jar")
+    compileOnly files("libs/flymetothemcoo-api-26.70.137+26.2.jar")
 }
 ```
 
@@ -59,20 +60,22 @@ dependencies {
 
 | 组件 | 最低要求 | 说明 |
 | :--- | :--- | :--- |
-| Fly Me to the Mcoo | `26.33.63+26.2` 起有独立 API，`26.36.68+26.2` 引入 1.1，`26.37.68+26.2` 引入 1.2 | 驾驶状态、飞行包线和独立三轴还要求服务端支持对应通道 |
-| `flymetothemcoo-api` | 当前 `1.2` | 保留 1.0、1.1 的公开签名，普通飞控的激活条件有变化 |
+| Fly Me to the Mcoo | `26.33.63+26.2` 起有独立 API；`26.36.68+26.2` 引入 1.1，`26.37.68+26.2` 引入 1.2，`26.70.137+26.2` 引入 1.8/1.9 调校 API | 驾驶状态、飞行包线和独立三轴还要求服务端支持对应通道 |
+| `flymetothemcoo-api` | 当前 `1.9` | 保留 1.0–1.8 的全部公开签名；1.9 只做新增 |
 | Minecraft Java Edition | `26.2` | 单一目标版本 |
 | Fabric Loader | `>= 0.19.3` | 客户端与服务端一致 |
 | Fabric API | `>= 0.153.0+26.2` | 网络 / 事件 / 命令 / HUD |
 | Java | `25` | 编译与运行工具链 |
 | HiOre（可选） | `>= 26.53.62+26.2` | **仅机库 GUI 需要**；未装 HiOre 时载具渲染、驾驶、HUD 与全部 API 均可正常工作 |
 
-当前最新平台版本为 **`26.65.133+26.2`**，对外 API 版本为 **`1.7`**（在 1.6 基础上新增特技直升机绝对总距 `setCollectiveAxes`、旋翼自由观察 `setRotorLook`、通道检测 `collectiveAvailable` 与只读 `RotorStatus` 遥测查询，详见[飞行附属开发指南 · API 1.2–1.7](Flight-Control-API)与[地面载具附属开发指南 · API 1.5–1.7](Ground-Vehicle-API)），对原有 1.0–1.6 接口保持 100% 源码与二进制向后兼容。
+当前最新平台版本为 **`26.70.137+26.2`**，对外 API 版本为 **`1.9`**，对原有 1.0–1.8 接口保持 100% 源码与二进制向后兼容。1.8 新增 `GroundTuning`（5 轴）、`GroundTuningBounds`、`Differential`、`GroundTuningAddon`/`GroundTuningContext`；1.9 新增 `GroundAdvancedTuning`（21 高级轴）、`AirTuning`/`AirTuningBounds`/`AirTuningContext`/`AirTuningAddon`、`FlyMeApi.registerAirTuningAddon(...)` 与 `GroundTuningContext` 四参 `submit(...)`。详见[地面附属 API](Ground-Vehicle-API#地面性能调教-api-18--19)与[飞行附属 API](Flight-Control-API#航空性能调教与外部编辑器api-19)。
 
 ### 2.4 稳定性与 ABI 兼容承诺
 
-- `FlyMeApi.apiVersion()` 当前返回 `"1.2"`。它表示客户端加载的 API 版本。独立三轴是否可用还要看当前载具的 `FlightControlCapabilities.independentAxes()`。
+- `FlyMeApi.apiVersion()` 当前返回 `"1.9"`。它表示客户端加载的 API 版本；具体调校轴是否开放还要看当前载具的 `bounds`、`drivetrainType` 与 `flightProfile`。
 - **从 1.0 或 1.1 升级**时，普通 Provider 无需再开实例开关。请让 `sample(...)` 在附属关闭、自动驾驶断开或当前剖面不适用时返回 `false`。仅靠旧开关限制启用范围的附属应先补上自身启停逻辑。
+- **1.8 附属**继续使用 3 参 `submit(baseDraft, differentialOffset, presetName)`：平台会把实例已保存的 21 轴高级调校合并回去，不会因为旧编辑器只改 5 轴就把玩家高级设置清零。
+- **1.9 附属**可读取 `GroundTuningContext.currentAdvancedTuning()` 并使用 4 参 `submit(baseDraft, differentialOffset, advancedDraft, presetName)`；航空编辑器通过 `AirTuningContext.submit(tuning, presetName)` 提交。所有提交都先按 `bounds` 本地钳制，再由服务端重新校验。
 - 只需基础轴可继续用 `set(...)`。要使用独立横滚，可在 `sample(...)` 内判断 `sink instanceof AdvancedVehicleInputSink`，支持时调用 `setAxes(...)`。需要优先级和失去控制回调时可实现 `IndependentFlightSimControlProvider`。
 - 1.x 保留以下既有符号和调用签名。飞控的调度条件见上面的升级说明。
   - `dev.flymetothemcoo.api.FlyMeApi`
@@ -91,10 +94,29 @@ dependencies {
 | :--- | :--- | :--- |
 | `v4/control_ground` | 客户端 → 服务端 | 承载地面 `handbrake` 位；旧客户端继续发 `v4/control`，服务端默认 `handbrake=false` |
 | `v4/horn` | 客户端 → 服务端 | 喇叭请求；服务端校验 owner、驾驶位与 8 tick 冷却 |
+| `v4/proxy_ground_config` | 服务端 → 客户端 | 地面包线参数（含 `ground.tuning_bounds` 与 `drivetrainType`）；旧客户端不识别则忽略 |
 | `v4/proxy_ground_telemetry` | 服务端 → 客户端 | ≤10 Hz 地面遥测，帧仍是 11 float + varint；`launchCharge` 位于 `flags` bit 5..12，自动转向/双闪位于 bit 13..15，旧客户端忽略未知高位 |
 | `v4/proxy_sound_rev` | 服务端 → 客户端 | 声明包内 `rev` OGG 的 key、音量与冷却；音频本身走既有内容寻址音效资产，不新增 `SoundEvent` |
+| `v4/apply_ground_tuning` | 客户端 → 服务端 | 地面 29 轴 / 航空 5 轴调校提交（GROUND 与 AIR 共用，通道名保留向后兼容）；含 5 基础轴、差速器偏移、可选 21 高级轴、预设名与 requestId；服务端复查 owner、停稳/接地、bounds、`drivetrain` 后持久化并回发 `gui_state` |
 
 地面载具不注册飞控能力：`currentControlCapabilities()` 对 `GROUND` 返回无独立三轴，附属应让出控制并保留平台原生油门/刹车/转向/手刹。读取姿态、飞行参数与驾驶状态的既有 API 对地面载具仍可用（与飞行参数相关的字段可能为 `NaN`）。
+
+### 2.6 服务端展示配置 `server.json`
+
+服务端首次启动会在 `config/flymetothemcoo/server.json` 生成：
+
+```json
+{
+  "broadcastVehicleDestroyed": true
+}
+```
+
+- `broadcastVehicleDestroyed`（boolean，默认 `true`）：玩家驾驶的载具耐久从 `> 1%` 跌至 `≤ 1%`（含入水归零）时，向全服（含纯原版客户端）播报一次摧毁提示；维修恢复后重置。`.set(false)` 关闭。
+- 兼容旧拼写 `broadcast_vehicle_destroyed`，驼峰键优先；JSON 损坏时回退默认值并记录 `[server-config]` 警告。
+- 修改后执行 `/flymetothemcoo reload` 热重载，同时刷新载具包与该配置。
+- 该文件只影响服务端展示策略，不参与物理、耐久或经济结算；附属不应尝试通过客户端 payload 修改它。
+
+完整字段表与部署说明见[安装与部署指南](Installation-and-Deployment)。
 
 ---
 

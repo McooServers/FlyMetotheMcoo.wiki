@@ -33,7 +33,7 @@
 
 | 指令 | 说明 |
 | :--- | :--- |
-| `/flymetothemcoo reload` | 重新扫描并热加载载具包 |
+| `/flymetothemcoo reload` | 重新扫描并热加载载具包，同时刷新 `config/flymetothemcoo/server.json`；逐行中文/英文分色反馈 |
 | `/flymetothemcoo list` | 列出当前已加载的定义（ID、类型、显示名、研发/制造/维修数量、拥有上限） |
 | `/flymetothemcoo list <玩家>` | 查看该玩家的解锁、收藏与所有实例（状态、耐久、燃料、开关、统计） |
 | `/flymetothemcoo give <玩家> <定义ID>` | 解锁并发放一个已收纳的实例，启用燃料时加满，受拥有上限限制 |
@@ -97,9 +97,25 @@ event=admin.restore actor=Steve instance=<uuid> def=... fuel=100.0 health=100.0
 
 ### 3.1 正常加载
 
+命令回复改为**每行一个状态**，并使用颜色区分（控制台与纯原版客户端显示中文，英文客户端自动显示英文）：
+
 ```text
-event=pack.loaded pack=双翼机.zip id=example_biplane:biplane type=AIR assets=4
-Vehicle definitions reloaded: 2 definition(s), 8 pack asset(s), 0 removed, 0 error(s), version 1765...
+[FlyMe] 载具包与服务端配置重载完成
+  已加载载具包：2
+  加载错误：0
+  已移除载具包：0
+  已清理代理实体：0
+  已清理载具实例：0
+  已修正调校实例：0
+```
+
+颜色规则：数量为 `0` 的整行显示**灰色**，避免抢占视觉焦点；非零时已加载为绿色、加载错误为红色、已移除为黄色、清理代理/实例为橙金色、修正调校为青色。有错误时会在下方附最多 5 条红色摘要，超出部分提示“还有 N 条错误，详见服务端日志”。
+
+控制台仍同步输出事件日志：
+
+```text
+event=pack.loaded pack=双翼机_v1.1.0.zip id=example_biplane:biplane type=AIR assets=4
+event=admin.reload actor=Server loaded=2 errors=0 removed=0 proxiesRemoved=0 instancesRemoved=0 tuningsSanitized=0
 ```
 
 含义：
@@ -108,11 +124,12 @@ Vehicle definitions reloaded: 2 definition(s), 8 pack asset(s), 0 removed, 0 err
 - `id`：定义 ID；
 - `type`：`AIR` / `GROUND`；
 - `assets`：模型 + 纹理 + 语言 + 音频 + 灯光文件总数；
-- `definition(s)`：当前生效定义总数；
+- `definition(s)` / `已加载载具包`：当前生效定义总数；
 - `pack asset(s)`：按 SHA-256 去重后的资产总数；
-- `removed`：本次被清理的定义数；
-- `error(s)`：被隔离的包数；
-- `version`：本次快照版本（时间戳）。
+- `removed` / `已移除载具包`：本次被清理的定义数；
+- `errors` / `加载错误`：被隔离的包数；
+- `proxiesRemoved` / `instancesRemoved`：删除包后清理的代理实体与实例数；
+- `tuningsSanitized` / `已修正调校实例`：`reload` 收紧 `tuning_bounds` 或移除 `drivetrain` 后，被自动 clamp 的实例数。
 
 ### 3.2 单包隔离
 
@@ -128,7 +145,7 @@ event=pack.isolated pack=broken.zip detail=event=pack.reject archive=broken.zip 
 event=pack.reject reason=duplicate_definition_id id=example:sky_hopper owner=a.zip conflict=b.zip
 ```
 
-含义：两个包声明了同一个 ID；字典序靠前的 `a.zip` 胜出，`b.zip` 被隔离。
+含义：两个包声明了同一个 ID；字典序靠前的 `a.zip` 胜出，`b.zip` 被隔离。**同名载具升级时同时保留新旧两个版本号 ZIP 就会触发这条**：先删旧版本文件，再放新版本文件。
 
 ### 3.4 旧包迁移
 
@@ -142,9 +159,13 @@ event=vehicle.deprecated_field source=... field=physics
 
 ### 3.5 管理员 reload 汇总
 
+控制台事件日志：
+
 ```text
-event=admin.reload actor=Server loaded=2 errors=0 removed=0
+event=admin.reload actor=Server loaded=2 errors=0 removed=0 proxiesRemoved=0 instancesRemoved=0 tuningsSanitized=0
 ```
+
+游戏内另会收到 §3.1 的逐行分色中文摘要。`reload` 每次都会一并重新读取 `config/flymetothemcoo/server.json`；修改 `broadcastVehicleDestroyed` 后无需重启服务器。
 
 ### 3.6 执行器、灯光与音频日志
 
@@ -406,3 +427,55 @@ config/flymetothemcoo/cache/<serverCacheKey>/
 ### 4.32 为什么还有警报和准星，却看不到五行数值？
 
 仪表附属可能临时隐藏了数值面板。先在附属内关闭替代仪表，再检查机库 HUD 设置，或执行 `/fmtm hud bottomright` 选回右下角。附属释放面板后仍尊重你自己的显示设置。
+
+### 4.33 如何关闭或开启「载具被摧毁全服播报」？
+
+编辑服务端文件：
+
+```text
+config/flymetothemcoo/server.json
+```
+
+```json
+{
+  "broadcastVehicleDestroyed": false
+}
+```
+
+- `true`（默认）：玩家驾驶的载具耐久从 `> 1%` 跌至 `≤ 1%`（含高速撞毁与地面载具入水归零 `0%`）时，全服在线玩家（包括纯原版客户端）会看到一次 `<玩家名> 的载具 [<载具名>] 被摧毁了`。
+- `false`：完全关闭该播报。
+- 旧拼写 `broadcast_vehicle_destroyed` 仍可识别，但两者同时存在时 `broadcastVehicleDestroyed` 优先。
+- 修改后执行 `/flymetothemcoo reload` 热重载，无需重启服务器。维修恢复到 `> 1%` 后播报状态重置，不会持续刷屏。
+- JSON 写坏时平台会回退默认值并在控制台输出 `[server-config]` 警告。
+
+### 4.34 为什么改装工坊看不到「驱动与差速器」？
+
+该模块是**包按需开启**的，只有载具包在 `ground.drivetrain` 中声明了 `layout` 才会出现：
+
+```jsonc
+"ground": {
+  "drivetrain": {
+    "layout": "AWD",
+    "front_torque_ratio": 0.4,
+    "lsd_accel": 0.3,
+    "lsd_coast": 0.15
+  }
+}
+```
+
+- `FWD` / `RWD` 的前轴扭矩固定为 `1` / `0`，不能写 `front_torque_ratio`；
+- 只有 `AWD` 可设 `front_torque_ratio`（`0.05`–`0.95`，缺省 `0.5`），`lsd_accel` / `lsd_coast` 均为 `0`–`1`；
+- 即使声明了 `drivetrain`，若 `ground.tuning_bounds` 把某个轴锁成 `[0, 0]`，对应滑块仍会禁用；
+- 未声明时工坊仍可调节其余 25 轴，四轮驱动分配图显示「默认均衡」。
+
+修改后请删除旧版本号 ZIP、放入新版本包并 `/flymetothemcoo reload`，再收纳并重新召唤载具以应用新的传动配置。
+
+### 4.35 如何正确升级带版本号的载具包？
+
+1. 修改包内容，并同步递增 `manifest.json` 的 `"version"`；
+2. 将 ZIP 重命名为 `<包名>_v<version>.zip`，文件名版本必须与 `manifest.version` 严格一致；
+3. 删除 `packs/` 中同一载具的**旧版本号 ZIP**；
+4. 放入新版本 ZIP，执行 `/flymetothemcoo reload`；
+5. 对已在世界中的载具，收纳后重新召唤以应用模型/物理等召唤期缓存。
+
+不要同时保留两个版本号文件：它们声明同一 `pack_id` 定义，会触发重复 ID 隔离，旧版本可能继续生效。服务端仍兼容 `水滴.zip` 这类无版本号旧文件名，但新制与公开发布的包不再使用该形式。

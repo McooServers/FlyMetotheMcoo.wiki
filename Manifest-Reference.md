@@ -5,6 +5,8 @@
 
 > 包根必须存在 `manifest.json` 或 `manifest.jsonc`，且**只能存在一个**。
 > 两者同时存在会整包拒绝：`AMBIGUOUS_MANIFEST`。
+>
+> 公开示例包见 [发行附件](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.70.137%2B26.2)（`双翼机_v1.1.0.zip`、`竹跃机_v1.1.0.zip`、`水滴_v1.0.5.zip`、`福特野马65_v1.1.0.zip`）。外部文件名必须是 `<包名>_v<version>.zip`，且版本号与本文档的 `version` 严格一致。
 
 ---
 
@@ -14,7 +16,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `pack_format` | int | 是 | — | 包格式版本。当前固定为 **1**。缺失视为旧包 `0`；大于 1 → `PACK_FORMAT_UNSUPPORTED` |
 | `pack_id` | string | 是 | — | 包命名空间，`^[a-z0-9_.-]+$`，≤ 64 字符；不能是 `minecraft` / `flymetothemcoo`；必须与定义 ID 前缀一致 |
-| `version` | string | 是 | — | 包自身版本，非空，≤ 32 字符；建议语义化，如 `1.0.0` |
+| `version` | string | 是 | — | 包自身版本，非空，≤ 32 字符；建议语义化，如 `1.0.0`。**必须与 ZIP 外部文件名 `<包名>_v<version>.zip` 中的版本号严格一致** |
 | `name` | string | 是 | — | 包显示名，非空，≤ 64 字符 |
 | `author` | string | 是 | — | 作者署名，非空，≤ 128 字符 |
 | `license` | string | 是 | — | 许可标识，非空，≤ 64 字符（如 `MIT`、`CC-BY-4.0`、`GPL-3.0-only`、`All-Rights-Reserved`） |
@@ -89,6 +91,15 @@ MAJOR.MINOR.PATCH
 ```
 
 平台不强制语义化，但要求非空且不超过 32 字符。更新模型或数值时建议递增，便于服主识别。
+
+**外部文件名必须同步携带同一个版本号**：
+
+```text
+双翼机_v1.1.0.zip     ← 文件名版本
+manifest.json: "version": "1.1.0"   ← 必须完全一致
+```
+
+每次修改包内容都要递增 `version` 并重命名 ZIP。升级时先删除同一载具的旧版本号文件，再放入新版本号文件；两个版本同时存在会声明同一个定义 ID，后加载的包被隔离，旧包可能继续生效。运行时仍兼容旧式无版本号文件名（如 `水滴.zip`），但仓库与公开发布物一律使用 `<包名>_v<version>.zip`。
 
 ### 2.4 `name` / `author` / `license`
 
