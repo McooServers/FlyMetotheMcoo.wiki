@@ -3,12 +3,12 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本 **26.70.137+26.2** · [发行版下载](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.70.137%2B26.2) · [飞控与旋翼/航天器 API 1.2–1.9](Flight-Control-API) · [地面 API 1.3–1.9](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
+- 当前版本 **26.74.145+26.2** · [发行版下载](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.74.145%2B26.2) · [飞控与旋翼/航天器 API 1.2–1.10](Flight-Control-API) · [地面 API 1.3–1.10](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.153.0+26.2**
 - Java：**25**
-- 可选客户端 GUI 前置：**HiOre >= 26.53.62+26.2**（独立依赖，从不内置）
+- 可选客户端 GUI 前置：**HiOre >= 26.56.79+26.2**（独立依赖，从不内置）
 
 > 纯原版 26.2 客户端无需安装任何 Mod 即可进服；未装客户端的玩家会看到发光的原版代理实体
 > （空中为幼年快乐恶魂，地面为矿车）。
@@ -42,8 +42,8 @@
 ### 我是模组开发者
 
 1. [模组开发者接入指南](Mod-Developer-Guide) — 引入独立的 `flymetothemcoo-api`，读取姿态与飞行参数，注册普通飞控，迁移已有 1.0 附属。
-2. [飞行附属开发指南 · API 1.2–1.9](Flight-Control-API) — 读取驾驶状态、飞行包线、引擎固定喷口与旋翼遥测，替换数值面板或尾焰渲染，按需接管飞控、总距、镜头与 5 轴航空调校。
-3. [地面载具附属开发指南 · API 1.3–1.9](Ground-Vehicle-API) — 读取本机与附近地面车辆状态/包线，接管地面操控/漂移/独立踏板与跟随镜头，协同隐藏地面 HUD 数值面板，并通过 `GroundTuningAddon` 接入 29 轴调校编辑器。
+2. [飞行附属开发指南 · API 1.2–1.10](Flight-Control-API) — 读取驾驶状态、飞行包线、引擎固定喷口、旋翼遥测与外观状态，替换数值面板/尾焰/表演拉烟渲染，按需接管飞控、总距、镜头、5 轴航空调校、外观工坊及服务端载具销毁事件。
+3. [地面载具附属开发指南 · API 1.3–1.10](Ground-Vehicle-API) — 读取本机与附近地面车辆状态/包线/外观，接管地面操控/漂移/独立踏板与跟随镜头，协同隐藏地面 HUD 数值面板，并通过 `GroundTuningAddon` / `AppearanceAddon` / `registerUnderglowRenderer` 接入 29 轴调校与外观渲染。
 4. [载具配置字典](Vehicle-Config-Reference) — 查看 `flight_simulator.supported`、`ground.tire_type` 与飞行/地面剖面，为附属准备测试载具。
 
 ---
@@ -53,20 +53,22 @@
 | 页面 | 内容 |
 | :--- | :--- |
 | [安装与部署指南](Installation-and-Deployment) | 三端安装、热加载、多包管理、客户端缓存原理 |
-| [游玩与操控指南](Controls-and-Gameplay) | 经济流程、键位、飞控附属、舱门/起落架/灯光、地面载具操控、高级改装工坊、燃料、耐久、维度与 HUD |
+| [游玩与操控指南](Controls-and-Gameplay) | 经济流程、键位、飞控附属、舱门/起落架/灯光、地面载具操控、高级改装与幻化工坊、燃料、耐久、维度与 HUD |
 | [载具包快速入门](Vehicle-Pack-Quickstart) | 从零制作一个 `.zip` 载具包（含地面载具、灯光与音频资产） |
 | [`manifest.json` 清单规范](Manifest-Reference) | 清单字段、错误码、完整示例 |
 | [`vehicle.jsonc` 完整配置字典](Vehicle-Config-Reference) | 全部配置区块，含 `ground`、`actuators`、`sound`、`render` 与 `physics` |
 | [Blockbench 模型、纹理与动画](Model-and-Animation-Guide) | 格式版本、模型规范、52 个动画变量、地面建模、灯光与螺旋桨模糊盘 |
 | [物理参数调校与示例模板](Physics-and-Examples) | 物理键、飞行剖面与地面三剖面对比、双翼机/竹跃机/直升机/航天器配置 |
 | [模组开发者接入指南](Mod-Developer-Guide) | 独立 `flymetothemcoo-api`、实时姿态与飞行参数查询、飞控 Provider 接入与联调 |
-| [飞行附属开发指南 · API 1.2–1.9](Flight-Control-API) | 驾驶状态、飞行包线、固定喷口/尾焰接管、航天器起降程序、旋翼遥测/绝对总距、5 轴航空调校、HUD、独立三轴与 Java 示例 |
-| [地面载具附属开发指南 · API 1.3–1.9](Ground-Vehicle-API) | 地面遥测状态、剖面/包线参数、地面操控/漂移/独立踏板接管、29 轴调校与差速器 API、跟随镜头与 Java 示例 |
+| [飞行附属开发指南 · API 1.2–1.10](Flight-Control-API) | 驾驶状态、飞行包线、固定喷口/尾焰与拉烟接管、航天器起降程序、旋翼遥测/绝对总距、5 轴航空调校、外观与预设 API、服务端销毁事件与 Java 示例 |
+| [地面载具附属开发指南 · API 1.3–1.10](Ground-Vehicle-API) | 地面遥测状态、剖面/包线参数、地面操控/漂移/独立踏板接管、29 轴调校与差速器 API、外观/底盘灯自定义渲染、跟随镜头与 Java 示例 |
 | [指令、热加载与常见问题](Commands-and-FAQ) | 玩家 `/fmtm`、管理员 `/flymetothemcoo`、定义 ID 与实例 UUID、热加载排错 |
 
 ---
 
 ## 近期亮点
+
+- **`26.74.145+26.2` · 高级幻化工坊、松散路面阻力、双工坊预设体系与 [API 1.10](Ground-Vehicle-API)** 仓库右侧新增独立 **680×380「高级幻化工坊」**（全部免费、纯客户端视觉，零真光源方块/零自定义粒子/绝不向原版同步光效）：支持已有灯组语义改色（安全灯/航行灯/仪表告警灯严格锁原厂，并修复 1px 凹槽尾灯辉光遮挡）、地面载具基于 `BBModel` 足迹自适应的**左右双柔光贴地底盘氛围灯**（`U` 键热切换，严格平行地面且恒 ≥ 1 MC 像素离地，支持常亮/呼吸/彩虹/双色交替与 2.0s–8.0s 防闪烁平滑周期；航空载具全链路禁用）、航空载具**多瓣体积扩散表演拉烟**（`J` 键热切换，9 秒滞空、220 格视距 + 90 格 LOD 与第一人称防遮挡），以及机库「设置」页「屏蔽他人自定义灯光」开关。高级改装工坊与高级幻化工坊统一新增融合式**「预设方案」**页签（车包可选内置最多 4 套 `tuning.presets` / `appearance_presets`，超限忽略并在 reload 输出黄色非致命告警，未内置时回退官方 4 套预设）与 4 个本地跨存档自定义槽位，并接入原生中文输入法 IME。新增四轮接触加权**松散路面连续行驶阻力**（砂砾/沙子/混凝土粉末，PR #11）、修复越障时第三人称玩家模型弹跳，将 HiOre 最低前置版本升级至 **`>= 26.56.79+26.2`**。公开 API 升级至 **`1.10`**（纯 JDK、Javadoc 0 警告、100% 兼容 1.0–1.9）：开放 `VehicleAppearance`/`AmbientLightMode` 查询与同步动态配色、`otherCustomLightsHidden()`、服务端权威热切换、`AppearanceAddon` 编辑器接管、官方/车包预设目录、`UnderglowSnapshot`/`SmokeTrailSnapshot` 自定义世界渲染器接管与服务端 `VehicleDestroyedEvent` 销毁事件。
 
 - **`26.70.137+26.2` · 高级改装工坊、地面操控重做、掩埋保护、全服摧毁播报与 [API 1.9](Ground-Vehicle-API)** 机库仓库页右侧新增独立 **680×380「高级改装工坊」**（收藏下方、维护扳手之上恒留 1 个空位；维护弹窗恢复清爽 `320×224` 并支持超长载具名慢速循环滚动），地面载具覆盖 **4 分类页签 / 29 轴**（传动与操控、轮胎与抓地、四轮定位、防倾杆、弹簧与车高、压缩与回弹阻尼、空气动力学、刹车系统，声明 `ground.drivetrain` 后追加驱动与差速器：AWD 前轴扭矩、加速/滑行锁止、差速预载），航空载具按 `AIRPLANE`/`AIRSHIP`、旋翼/直升机、`SPACESHIP` 三类剖面动态提供 **5 轴**，右侧实时遥测对比原厂 vs 当前（极速/0-100/制动距离/最大侧向 G 或巡航/升力推力/滚转/燃油效率）、推头/甩尾平衡条、3 组 28 点双曲线与俯视四轮驱动分配图；调校经服务端权威校验并按实例持久化，支持 `.txt`/`.json`/`.jsonc` 导入导出与 `FMTM2:`（兼容 `FMTM1:`）分享码，`reload` 收紧边界后自动 clamp 自愈。地面操控改为 **`W` 油门、`Space` 专用脚刹、`S` 刹车/倒车、`Left Shift` 纯手刹连续漂移**，松手刹保留侧向动量并约 1.25 秒自然回抓，`W+Space`/`W+Shift` 原地弹射；支持 `sound.loop_profile.rev` 的车型按低速起步、滑行补油、漂移出弯、全油门冲刺 4 类工况自动轰油门（不再手动空格拉转）；本地驾驶员启用 `1.4 tick`（70 ms）低延迟回放与零延迟前轮/方向盘视觉前馈，转向机初段更咬合、松手回中更短。修复地面载具被沙子/混凝土粉末掩埋时穿透地层掉入虚空，以及掩埋时模型变黑（6 点车身包络光照采样，半埋恢复自然光、全埋保留可读亮度）。新增 `config/flymetothemcoo/server.json`（`broadcastVehicleDestroyed` 默认 `true`），耐久从 `>1%` 跌至 `≤1%`（含入水归零）时全服播报一次 `<玩家> 的载具 [<载具名>] 被摧毁了`，维修回血后重置且支持 `/flymetothemcoo reload` 热重载；reload 改为逐行汉化分色输出（0 项灰色，加载绿/错误红/移除黄/清理橙金/修正青，最多 5 条错误摘要）。公开 API 升至 **1.9**（`GroundAdvancedTuning` 21 高级轴、`AirTuning`/`AirTuningAddon` 5 航空轴与四参提交，100% 兼容 1.0–1.8）；4 个公开示例包统一使用 `双翼机_v1.1.0.zip`、`竹跃机_v1.1.0.zip`、`水滴_v1.0.5.zip`、`福特野马65_v1.1.0.zip` 版本化文件名。
 
