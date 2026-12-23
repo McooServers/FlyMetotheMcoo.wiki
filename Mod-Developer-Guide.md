@@ -36,7 +36,7 @@
 
 ```groovy
 dependencies {
-    compileOnly files("libs/flymetothemcoo-api-26.74.145+26.2.jar")
+    compileOnly files("libs/flymetothemcoo-api-26.76.147+26.2.jar")
 }
 ```
 
@@ -60,19 +60,19 @@ dependencies {
 
 | 组件 | 最低要求 | 说明 |
 | :--- | :--- | :--- |
-| Fly Me to the Mcoo | `26.33.63+26.2` 起有独立 API；`26.36.68+26.2` 引入 1.1，`26.37.68+26.2` 引入 1.2，`26.70.137+26.2` 引入 1.8/1.9 调校 API，`26.74.145+26.2` 引入 1.10 外观/预设/自定义渲染/销毁事件 API | 驾驶状态、飞行包线和独立三轴还要求服务端支持对应通道 |
-| `flymetothemcoo-api` | 当前 `1.10` | 保留 1.0–1.9 的全部公开签名与旧构造器；1.10 只做向后兼容新增 |
+| Fly Me to the Mcoo | `26.33.63+26.2` 起有独立 API；`26.36.68+26.2` 引入 1.1，`26.37.68+26.2` 引入 1.2，`26.70.137+26.2` 引入 1.8/1.9 调校 API，`26.74.145+26.2` 引入 1.10 外观/预设/自定义渲染/销毁事件 API，`26.75.145+26.2` 起引入 1.11 地面四轮反馈与失控状态 API | 驾驶状态、飞行包线、独立三轴与四轮反馈还要求服务端支持对应通道 |
+| `flymetothemcoo-api` | 当前 `1.11` | 保留 1.0–1.10 的全部公开签名与旧构造器；1.11 只做向后兼容新增 |
 | Minecraft Java Edition | `26.2` | 单一目标版本 |
 | Fabric Loader | `>= 0.19.3` | 客户端与服务端一致 |
 | Fabric API | `>= 0.153.0+26.2` | 网络 / 事件 / 命令 / HUD |
 | Java | `25` | 编译与运行工具链 |
 | HiOre（可选） | `>= 26.56.79+26.2` | **仅机库 GUI 需要**；未装 HiOre 时载具渲染、驾驶、HUD 与全部 API 均可正常工作 |
 
-当前最新平台版本为 **`26.74.145+26.2`**，对外 API 版本为 **`1.10`**，对原有 1.0–1.9 接口保持 100% 源码与二进制向后兼容。1.8/1.9 开放 29 轴地面与 5 轴航空调校；1.10 进一步开放 `VehicleAppearance`/`AmbientLightMode` 外观查询与动态配色、`otherCustomLightsHidden()`、服务端权威热切换（`toggleCurrentAmbientLight`/`toggleCurrentSmokeTrail`）、`AppearanceAddon`/`AppearanceContext` 外观工坊接管、`GroundTuningPreset`/`AirTuningPreset`/`AppearancePreset` 预设目录、`UnderglowSnapshot`/`SmokeTrailSnapshot` 自定义世界视觉渲染接管，以及服务端 `VehicleDestroyedEvent`/`VehicleDestroyedListener` 生命周期事件。详见[地面附属 API](Ground-Vehicle-API)与[飞行附属 API](Flight-Control-API)。
+当前最新平台版本为 **`26.76.147+26.2`**，对外 API 版本为 **`1.11`**，对原有 1.0–1.10 接口保持 100% 源码与二进制向后兼容。1.8/1.9 开放 29 轴地面与 5 轴航空调校；1.10 开放 `VehicleAppearance`/`AmbientLightMode` 外观查询与动态配色、`otherCustomLightsHidden()`、服务端权威热切换（`toggleCurrentAmbientLight`/`toggleCurrentSmokeTrail`）、`AppearanceAddon`/`AppearanceContext` 外观工坊接管、`GroundTuningPreset`/`AirTuningPreset`/`AppearancePreset` 预设目录、`UnderglowSnapshot`/`SmokeTrailSnapshot` 自定义世界视觉渲染接管，以及服务端 `VehicleDestroyedEvent`/`VehicleDestroyedListener` 生命周期事件；1.11 新增地面四轮反馈只读查询 `FlyMeApi.getGroundWheelTelemetry(int entityId, float partialTick)`、`GroundWheelTelemetry` 与 `WheelTelemetry`（FL/FR/RL/RR 接地/驱动/抱死/滑移率、偏航角速度与服务端失控状态）。详见[地面附属 API](Ground-Vehicle-API)与[飞行附属 API](Flight-Control-API)。
 
 ### 2.4 稳定性与 ABI 兼容承诺
 
-- `FlyMeApi.apiVersion()` 当前返回 `"1.10"`。它表示客户端加载的 API 版本；具体调校轴是否开放还要看当前载具的 `bounds`、`drivetrainType` 与 `flightProfile`。
+- `FlyMeApi.apiVersion()` 当前返回 `"1.11"`。它表示客户端加载的 API 版本；具体调校轴是否开放还要看当前载具的 `bounds`、`drivetrainType` 与 `flightProfile`。
 - **从 1.0 或 1.1 升级**时，普通 Provider 无需再开实例开关。请让 `sample(...)` 在附属关闭、自动驾驶断开或当前剖面不适用时返回 `false`。仅靠旧开关限制启用范围的附属应先补上自身启停逻辑。
 - **1.8 附属**继续使用 3 参 `submit(baseDraft, differentialOffset, presetName)`：平台会把实例已保存的 21 轴高级调校合并回去，不会因为旧编辑器只改 5 轴就把玩家高级设置清零。
 - **1.9 附属**可读取 `GroundTuningContext.currentAdvancedTuning()` 并使用 4 参 `submit(baseDraft, differentialOffset, advancedDraft, presetName)`；航空编辑器通过 `AirTuningContext.submit(tuning, presetName)` 提交。所有提交都先按 `bounds` 本地钳制，再由服务端重新校验。

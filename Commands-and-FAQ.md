@@ -428,7 +428,7 @@ config/flymetothemcoo/cache/<serverCacheKey>/
 
 仪表附属可能临时隐藏了数值面板。先在附属内关闭替代仪表，再检查机库 HUD 设置，或执行 `/fmtm hud bottomright` 选回右下角。附属释放面板后仍尊重你自己的显示设置。
 
-### 4.33 如何关闭或开启「载具被摧毁全服播报」？
+### 4.33 如何配置 `server.json`（摧毁全服播报、漂移失控与载具间碰撞）？
 
 编辑服务端文件：
 
@@ -438,15 +438,16 @@ config/flymetothemcoo/server.json
 
 ```json
 {
-  "broadcastVehicleDestroyed": false
+  "broadcastVehicleDestroyed": true,
+  "driftSpin": true,
+  "vehicleCollision": true
 }
 ```
 
-- `true`（默认）：玩家驾驶的载具耐久从 `> 1%` 跌至 `≤ 1%`（含高速撞毁与地面载具入水归零 `0%`）时，全服在线玩家（包括纯原版客户端）会看到一次 `<玩家名> 的载具 [<载具名>] 被摧毁了`。
-- `false`：完全关闭该播报。
-- 旧拼写 `broadcast_vehicle_destroyed` 仍可识别，但两者同时存在时 `broadcastVehicleDestroyed` 优先。
-- 修改后执行 `/flymetothemcoo reload` 热重载，无需重启服务器。维修恢复到 `> 1%` 后播报状态重置，不会持续刷屏。
-- JSON 写坏时平台会回退默认值并在控制台输出 `[server-config]` 警告。
+- `broadcastVehicleDestroyed`（默认 `true`）：载具耐久从 `> 1%` 跌至 `≤ 1%`（含高速撞毁、地面入水归零与载具间互撞摧毁他人/无人停放载具）时，向全服在线玩家（含纯原版客户端）播报一次 `<玩家名> 的载具 [<载具名>] 被摧毁了`；设为 `false` 关闭。旧拼写 `broadcast_vehicle_destroyed` 仍兼容，与驼峰键同时存在时驼峰键优先。
+- `driftSpin`（默认 `true`）：是否允许地面动态特技驾驶触发漂移失控与惯性滑停（不影响普通驾驶与单独轮式转向）；设为 `false` 关闭。
+- `vehicleCollision`（默认 `true`）：是否开启服务端权威载具间 OBB 碰撞与双方耐久结算；设为 `false` 关闭。
+- 修改后执行 `/flymetothemcoo reload` 即可热重载，无需重启服务器。老服升级后缺少新字段的合法 `server.json` 会在加载或 reload 时自动保留既有设置并补写缺失字段；JSON 写坏时保持原文件不覆写，回退默认值并在控制台输出 `[server-config]` 警告。
 
 ### 4.34 为什么改装工坊看不到「驱动与差速器」？
 

@@ -3,7 +3,7 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本 **26.74.145+26.2** · [发行版下载](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.74.145%2B26.2) · [飞控与旋翼/航天器 API 1.2–1.10](Flight-Control-API) · [地面 API 1.3–1.10](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
+- 当前版本 **26.76.147+26.2** · [发行版下载](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.76.147%2B26.2) · [飞控与旋翼/航天器 API 1.2–1.11](Flight-Control-API) · [地面 API 1.3–1.11](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.153.0+26.2**
@@ -42,8 +42,8 @@
 ### 我是模组开发者
 
 1. [模组开发者接入指南](Mod-Developer-Guide) — 引入独立的 `flymetothemcoo-api`，读取姿态与飞行参数，注册普通飞控，迁移已有 1.0 附属。
-2. [飞行附属开发指南 · API 1.2–1.10](Flight-Control-API) — 读取驾驶状态、飞行包线、引擎固定喷口、旋翼遥测与外观状态，替换数值面板/尾焰/表演拉烟渲染，按需接管飞控、总距、镜头、5 轴航空调校、外观工坊及服务端载具销毁事件。
-3. [地面载具附属开发指南 · API 1.3–1.10](Ground-Vehicle-API) — 读取本机与附近地面车辆状态/包线/外观，接管地面操控/漂移/独立踏板与跟随镜头，协同隐藏地面 HUD 数值面板，并通过 `GroundTuningAddon` / `AppearanceAddon` / `registerUnderglowRenderer` 接入 29 轴调校与外观渲染。
+2. [飞行附属开发指南 · API 1.2–1.11](Flight-Control-API) — 读取驾驶状态、飞行包线、引擎固定喷口、旋翼遥测与外观状态，替换数值面板/尾焰/表演拉烟渲染，按需接管飞控、总距、镜头、5 轴航空调校、外观工坊及服务端载具销毁事件。
+3. [地面载具附属开发指南 · API 1.3–1.11](Ground-Vehicle-API) — 读取本机与附近地面车辆状态/包线/外观及四轮反馈与失控状态，接管地面操控/漂移/独立踏板与跟随镜头，协同隐藏地面 HUD 数值面板，并通过 `GroundTuningAddon` / `AppearanceAddon` / `registerUnderglowRenderer` 接入 29 轴调校与外观渲染。
 4. [载具配置字典](Vehicle-Config-Reference) — 查看 `flight_simulator.supported`、`ground.tire_type` 与飞行/地面剖面，为附属准备测试载具。
 
 ---
@@ -60,13 +60,26 @@
 | [Blockbench 模型、纹理与动画](Model-and-Animation-Guide) | 格式版本、模型规范、52 个动画变量、地面建模、灯光与螺旋桨模糊盘 |
 | [物理参数调校与示例模板](Physics-and-Examples) | 物理键、飞行剖面与地面三剖面对比、双翼机/竹跃机/直升机/航天器配置 |
 | [模组开发者接入指南](Mod-Developer-Guide) | 独立 `flymetothemcoo-api`、实时姿态与飞行参数查询、飞控 Provider 接入与联调 |
-| [飞行附属开发指南 · API 1.2–1.10](Flight-Control-API) | 驾驶状态、飞行包线、固定喷口/尾焰与拉烟接管、航天器起降程序、旋翼遥测/绝对总距、5 轴航空调校、外观与预设 API、服务端销毁事件与 Java 示例 |
-| [地面载具附属开发指南 · API 1.3–1.10](Ground-Vehicle-API) | 地面遥测状态、剖面/包线参数、地面操控/漂移/独立踏板接管、29 轴调校与差速器 API、外观/底盘灯自定义渲染、跟随镜头与 Java 示例 |
+| [飞行附属开发指南 · API 1.2–1.11](Flight-Control-API) | 驾驶状态、飞行包线、固定喷口/尾焰与拉烟接管、航天器起降程序、旋翼遥测/绝对总距、5 轴航空调校、外观与预设 API、服务端销毁事件与 Java 示例 |
+| [地面载具附属开发指南 · API 1.3–1.11](Ground-Vehicle-API) | 地面遥测状态、剖面/包线参数、地面操控/漂移/独立踏板接管、29 轴调校与差速器 API、外观/底盘灯自定义渲染、四轮反馈与失控状态（API 1.11）、跟随镜头与 Java 示例 |
 | [指令、热加载与常见问题](Commands-and-FAQ) | 玩家 `/fmtm`、管理员 `/flymetothemcoo`、定义 ID 与实例 UUID、热加载排错 |
 
 ---
 
+## 前置与生态附属
+
+| 项目 | 类型 | 一句话简介 |
+| :--- | :--- | :--- |
+| [HiOre](https://github.com/McooServers/HiOre) | 客户端可选前置（LGPL-3.0-only） | Minecraft Fabric 下的 Ore 风格 UI 库；用于机库与双工坊界面（需 `>= 26.56.79+26.2`，服务端无需安装） |
+| [Mcoo Like Jagger](https://github.com/RSEGordon/Mcoo-Like-Jagger) | 客户端附属 | 面向本平台的特技飞控与地面高级驾驶附属，提供特技轴操纵、辅助回正、悬停、漂移控制与跟踪镜头 |
+| [Mcoo Flight Simulator](https://github.com/RSDPolarbear/Mcoo-Flight-Simulator) | 生态附属 | 提供 Minecraft 模拟飞行相关的插件与扩展支持 |
+| [Clair de Mcoo](https://github.com/RSEGordon/Clair-de-Mcoo) | 客户端光影附属 | 面向 Fabric 与 Iris 的光影视觉增强附属，提供体积光、PBR 反射、折射与飞行尾迹效果 |
+
+---
+
 ## 近期亮点
+
+- **`26.76.147+26.2` · 服务端载具间 OBB 碰撞、地面漂移失控、[API 1.11](Ground-Vehicle-API) 四轮反馈与 `server.json` 自动补齐** 新增纯服务端权威的**载具 ↔ 载具 OBB 碰撞**（零客户端改动、零新网络包，100 实例基准仅 `6.071 µs/pass`）：加载期自动从 `.bbmodel` 提取地面完整紧凑车身与航空核心机身（按三角面片 X/Y 截面连续扫描剔除机翼/翼根/短舱/旋翼与垂尾，并支持 `collision_box` 覆写），相撞时按质量比安全分离并做贴墙二次防穿墙校验，无人停放载具会被唤醒轻微撞移后自然刹停，双方按客观相对法向速度扣耐久并在跌破 `≤ 1%` 时当 tick 立即触发全服摧毁播报（含他人/无人停放载具）与 API 1.10 销毁事件。合入并加固 PR #12：地面动态特技驾驶新增可选**漂移失控与惯性滑停**（普通驾驶与单独轮式转向零影响）；公开 API 升级至 **`1.11`**（100% 兼容 1.0–1.10，兼容 Jagger 3.1.0），新增只读 `FlyMeApi.getGroundWheelTelemetry` / `GroundWheelTelemetry` / `WheelTelemetry` 与 `v4/pilot_wheel_feedback`（≤10 Hz、仅 owner 驾驶员、6 tick 过期）。`config/flymetothemcoo/server.json` 新增 `driftSpin` 与 `vehicleCollision` 开关（均默认 `true`、支持 `/flymetothemcoo reload` 热重载），老服升级加载合法旧配置文件时会自动保留既有设置并补写缺失的新字段。
 
 - **`26.74.145+26.2` · 高级幻化工坊、松散路面阻力、双工坊预设体系与 [API 1.10](Ground-Vehicle-API)** 仓库右侧新增独立 **680×380「高级幻化工坊」**（全部免费、纯客户端视觉，零真光源方块/零自定义粒子/绝不向原版同步光效）：支持已有灯组语义改色（安全灯/航行灯/仪表告警灯严格锁原厂，并修复 1px 凹槽尾灯辉光遮挡）、地面载具基于 `BBModel` 足迹自适应的**左右双柔光贴地底盘氛围灯**（`U` 键热切换，严格平行地面且恒 ≥ 1 MC 像素离地，支持常亮/呼吸/彩虹/双色交替与 2.0s–8.0s 防闪烁平滑周期；航空载具全链路禁用）、航空载具**多瓣体积扩散表演拉烟**（`J` 键热切换，9 秒滞空、220 格视距 + 90 格 LOD 与第一人称防遮挡），以及机库「设置」页「屏蔽他人自定义灯光」开关。高级改装工坊与高级幻化工坊统一新增融合式**「预设方案」**页签（车包可选内置最多 4 套 `tuning.presets` / `appearance_presets`，超限忽略并在 reload 输出黄色非致命告警，未内置时回退官方 4 套预设）与 4 个本地跨存档自定义槽位，并接入原生中文输入法 IME。新增四轮接触加权**松散路面连续行驶阻力**（砂砾/沙子/混凝土粉末，PR #11）、修复越障时第三人称玩家模型弹跳，将 HiOre 最低前置版本升级至 **`>= 26.56.79+26.2`**。公开 API 升级至 **`1.10`**（纯 JDK、Javadoc 0 警告、100% 兼容 1.0–1.9）：开放 `VehicleAppearance`/`AmbientLightMode` 查询与同步动态配色、`otherCustomLightsHidden()`、服务端权威热切换、`AppearanceAddon` 编辑器接管、官方/车包预设目录、`UnderglowSnapshot`/`SmokeTrailSnapshot` 自定义世界渲染器接管与服务端 `VehicleDestroyedEvent` 销毁事件。
 
