@@ -3,7 +3,7 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本 **26.76.147+26.2** · [发行版下载](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.76.147%2B26.2) · [飞控与旋翼/航天器 API 1.2–1.11](Flight-Control-API) · [地面 API 1.3–1.11](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
+- 当前版本 **26.76.148+26.2** · [发行版下载](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.76.148%2B26.2) · [飞控与旋翼/航天器 API 1.2–1.11](Flight-Control-API) · [地面 API 1.3–1.11](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.153.0+26.2**
@@ -78,6 +78,8 @@
 ---
 
 ## 近期亮点
+
+- **`26.76.148+26.2` · 机库设置页 17 键位全量补齐** 将模组已注册的全部 **17 个**操作快捷键按功能成对补齐至机库「设置 → 按键绑定」右列 **2×9 网格**（补齐底盘氛围灯 `U`、表演拉烟 `J`、三轴自由视角 `K` 及航天器左/右平移 `Z`/`C`），与原版「选项 → 控制」保持单一事实源实时双向同步。
 
 - **`26.76.147+26.2` · 服务端载具间 OBB 碰撞、地面漂移失控、[API 1.11](Ground-Vehicle-API) 四轮反馈与 `server.json` 自动补齐** 新增纯服务端权威的**载具 ↔ 载具 OBB 碰撞**（零客户端改动、零新网络包，100 实例基准仅 `6.071 µs/pass`）：加载期自动从 `.bbmodel` 提取地面完整紧凑车身与航空核心机身（按三角面片 X/Y 截面连续扫描剔除机翼/翼根/短舱/旋翼与垂尾，并支持 `collision_box` 覆写），相撞时按质量比安全分离并做贴墙二次防穿墙校验，无人停放载具会被唤醒轻微撞移后自然刹停，双方按客观相对法向速度扣耐久并在跌破 `≤ 1%` 时当 tick 立即触发全服摧毁播报（含他人/无人停放载具）与 API 1.10 销毁事件。合入并加固 PR #12：地面动态特技驾驶新增可选**漂移失控与惯性滑停**（普通驾驶与单独轮式转向零影响）；公开 API 升级至 **`1.11`**（100% 兼容 1.0–1.10，兼容 Jagger 3.1.0），新增只读 `FlyMeApi.getGroundWheelTelemetry` / `GroundWheelTelemetry` / `WheelTelemetry` 与 `v4/pilot_wheel_feedback`（≤10 Hz、仅 owner 驾驶员、6 tick 过期）。`config/flymetothemcoo/server.json` 新增 `driftSpin` 与 `vehicleCollision` 开关（均默认 `true`、支持 `/flymetothemcoo reload` 热重载），老服升级加载合法旧配置文件时会自动保留既有设置并补写缺失的新字段。
 
