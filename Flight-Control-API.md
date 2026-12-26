@@ -1,6 +1,6 @@
-# 飞行附属开发指南 · API 1.11
+# 飞行附属开发指南 · API 1.12
 
-> API 1.3 起新增地面载具契约（状态/包线查询与 `GroundControlProvider` 输入接管），见[地面载具附属开发指南](Ground-Vehicle-API.md)。飞行契约保持 1.2 行为不变，飞行与地面 Provider 列表相互独立。API 1.4 新增只读引擎喷口遥测与尾焰渲染接管（见下文），API 1.5 的地面漂移驾驶与跟随镜头记录在地面指南，API 1.6 补齐航天器飞控程序、喷口颜色、特技输入与自由视角镜头能力，API 1.7 新增直升机绝对总距通道、旋翼遥测与旋翼镜头偏移（见下文），API 1.9 新增 5 轴航空调教与 `AirTuningAddon` 外部编辑器（见下文），API 1.10 新增外观查询与热切换、外观编辑器 Add-on、调教预设目录、自定义底盘灯/拉烟渲染接管与服务端载具销毁事件（见下文），API 1.11 新增地面四轮反馈与动态漂移失控状态查询（详见地面指南）。
+> API 1.3 起新增地面载具契约（状态/包线查询与 `GroundControlProvider` 输入接管），见[地面载具附属开发指南](Ground-Vehicle-API.md)。飞行契约保持 1.2 行为不变，飞行与地面 Provider 列表相互独立。API 1.4 新增只读引擎喷口遥测与尾焰渲染接管（见下文），API 1.5 的地面漂移驾驶与跟随镜头记录在地面指南，API 1.6 补齐航天器飞控程序、喷口颜色、特技输入与自由视角镜头能力，API 1.7 新增直升机绝对总距通道、旋翼遥测与旋翼镜头偏移（见下文），API 1.9 新增 5 轴航空调教与 `AirTuningAddon` 外部编辑器（见下文），API 1.10 新增外观查询与热切换、外观编辑器 Add-on、调教预设目录、自定义底盘灯/拉烟渲染接管与服务端载具销毁事件（见下文），API 1.11 新增地面四轮反馈与动态漂移失控状态查询（详见地面指南），API 1.12 新增固定翼统一 Simcade 气动遥测 `AeroStatus` 与静态包线 `AeroParams`（见下文），以及航天器惯性滑行通道 `shipCoastAvailable` / `coastSpaceship`。
 
 **从 1.0 或 1.1 迁移时先检查普通飞控的启停逻辑。** API 1.2 取消机库的逐实例「模拟飞行」开关。只要驾驶允许飞控的载具，普通 `FlightSimControlProvider` 就能收到采样。自动驾驶断开时请返回 `false`。若以前依靠机库开关来避免接管，现在需要由附属自行判断。旧接口签名和控制帧保持兼容。
 
@@ -12,7 +12,7 @@
 
 ```groovy
 dependencies {
-    compileOnly files('libs/flymetothemcoo-api-26.76.152+26.2.jar')
+    compileOnly files('libs/flymetothemcoo-api-26.78.152+26.2.jar')
 }
 ```
 
@@ -206,6 +206,63 @@ if (FlyMeApi.collectiveAvailable()) {
 
 `CameraOverrideHandle.setRotorLook(yaw, pitch)` 为直升机/旋翼机提供相对机身的只读观察偏移，正值向右/向下，在完整机体姿态之后合成。它与 `setShipLook` 一样只在该 Provider 的抽样胜出时生效，非有限值被忽略。
 
+### 固定翼气动遥测（API 1.12）
+
+协商成功且服务端支持 `v4/aero_status` 时，`FlyMeApi.aeroAvailable()` 返回 `true`。该标志只代表通道已协商，不代表当前载具是固定翼；请结合 `currentControlCapabilities().flightProfile()` 或 `VehicleAttitude.flightProfile()` 判断。旧服或未协商时保持 `false`，所有气动查询返回 `Optional.empty()`。
+
+`FlyMeApi.currentAeroStatus()` 返回本机驾驶实例的最新固定翼样本；`FlyMeApi.aeroStatus(instanceId)` 可查询任意已追踪固定翼实例。两者均为 `Optional<AeroStatus>`，未驾驶、非 `AIRPLANE`、未连接或遥测过期时为空。样本与姿态共用 10 Hz 回放节奏，仅用于仪表/动画，不授予控制权。接地停放或滑跑时仍会同步真实空速，但角速度、过载与失速状态清零且 `aeroActive()` 为 `false`，便于 HUD 平滑过渡；服务端在 tracking 建立时立即补发首帧，并在切换为非固定翼或退出追踪时发送清除帧。
+
+| `AeroStatus` 字段 | 含义 |
+| --- | --- |
+| `airspeed()` | 真空速，m/s，`0–200` |
+| `aoaDeg()`、`sideslipDeg()` | 有符号迎角/侧滑角，度，`-180–180` |
+| `yawRateDeg()`、`pitchRateDeg()`、`rollRateDeg()` | 机体角速度，度/秒，`-720–720`。俯仰正值低头，滚转正值右压坡，符号约定与 `VehicleAttitude` 一致 |
+| `loadFactorG()` | 有符号法向过载，G，`-20–20`；正飞平飞约 `1.0`，倒飞为负 |
+| `stallFactor()` | 渐进失速进度，`0–1` |
+| `stalling()` | 是否超过临界迎角 |
+| `aeroActive()` | 当前是否处于空中 Simcade 气动阶段 |
+
+所有数值都由规范构造器消毒：有限越界值被 clamp，`NaN` 与 `±Infinity` 归零。附属可以直接绘制，无需再次防御非有限值。HUD 与翼尖涡流已消费同一份数据：当 `stalling()` 为真或 `stallFactor() >= 0.45` 时显示失速标签；当 `|loadFactorG()| >= 2.2` 或 `stallFactor() >= 0.25` 时增强原版翼尖凝结尾迹，不新增自定义粒子或渲染通道。
+
+#### 固定翼静态包线 `AeroParams`（API 1.12）
+
+`FlyMeApi.currentAeroParams()` 返回本机驾驶固定翼实例的静态包线快照，`FlyMeApi.aeroParams(instanceId)` 可查询任意已追踪固定翼实例；两者均为 `Optional<AeroParams>`，非 `AIRPLANE`、未追踪、遥测过期或旧服时为空。该快照由服务端 `v4/proxy_aero_params` 通道按事件同步：tracking 首帧、`reload`/配置重播，以及改装工坊保存 5 轴航空调教后的即时广播；退出追踪或切换为非固定翼时服务端发送清除帧。它返回**当前生效值**（已叠加 5 轴调教投影），不是包内原始基线，适合绘制 G 值/失速包线刻度与仪表红区。
+
+| `AeroParams` 字段 | 含义与单位 |
+| --- | --- |
+| `instanceId()`、`definitionId()` | 实例 UUID 与包定义 ID |
+| `referenceSpeed()` | 气动参考速度，m/s，`0–200` |
+| `stallSpeed()` | 失速速度，m/s，`0–200` |
+| `cornerSpeed()` | 最佳盘旋速度，m/s，`0–200` |
+| `cl0()` | 零迎角升力系数，`0–2` |
+| `liftSlope()` | 升力线斜率，`0–0.5`（每弧度） |
+| `invertedLiftRatio()` | 倒飞升力比例，`0–1.5` |
+| `maxLiftG()` | 结构升力上限，G，`0–15` |
+| `stallAoaDeg()` | 临界迎角，度，`0–45` |
+| `postStallLiftFloor()` | 失速后保留升力比例，`0–1` |
+| `stallNoseDrop()` | 失速低头权限，`0–2` |
+| `inducedDrag()` | 诱导阻力系数，`0–0.5` |
+| `sideForceGain()` | 侧向力增益，`0–2` |
+| `knifeEdgeLift()` | 刀锋飞行升力比例，`0–2` |
+| `highSpeedAuthority()` | 高速控制权限保留比例，`0–1` |
+| `rollResponse()`、`pitchResponse()`、`yawResponse()` | 三轴角速度响应增益，`0–2` |
+| `angularDamping()` | 角速度阻尼，`0–1.5` |
+
+所有数值在规范构造器内消毒：有限越界值 clamp 到上述区间，`NaN` 与 `±Infinity` 归零，`null` 标识符归一为空串。使用示例：
+
+```java
+FlyMeApi.currentAeroParams().ifPresent(params -> {
+    float stall = params.stallSpeed();       // m/s
+    float corner = params.cornerSpeed();     // m/s
+    float maxG = params.maxLiftG();          // G
+    // 包线刻度位置 = 当前空速 / params.referenceSpeed()
+});
+
+FlyMeApi.aeroParams(instanceId).ifPresent(params -> renderWingEnvelope(params));
+```
+
+**高级独立轴契约**：固定翼统一 Simcade 气动在高级独立轴模式（`FlightControlCapabilities.independentAxes()`）下默认关闭服务端自动回正/配平（assist），由附属或驾驶员直接给出三轴指令；`AeroStatus` 只读反馈用于观察模型输出，不会改变该开关。需要自动配平时请退出高级模式或在附属内自行闭环。该契约直接对接 Issue #14 / Jagger 的固定翼统一气动需求。
+
 ### 航空性能调教与外部编辑器（API 1.9）
 
 API 1.9 开放 5 轴航空调教与 `AirTuningAddon`。所有类型均为 JDK-only 不可变值对象，提交仍走服务端权威的 `v4/apply_ground_tuning` 通道，并重新校验 owner、停稳/接地、剖面与包授权边界。
@@ -365,3 +422,11 @@ FlyMeApi.registerVehicleDestroyedListener(event -> {
 API 1.6 起航天器还可调用 `setShipLook(yaw, pitch)`：以度为单位设置相对机身的自由观察偏移，正值向右/向下，在完整机身姿态之后合成，因此第三人称 Alt 环顾仍保持机身横滚语义。非航天器 Provider 或非当前抽样窗口的调用会被忽略。航天器 `setThirdPersonOffset` 的距离上限提高至 21 格（基础 16 格之外额外 5 格），用于速度/加力动态后拉；距离按渲染帧插值，避免遥测跳变。
 
 生效期间平台暂停 MouseFlight，保留自由观察语义。释放时采用玩家最新的基础偏好和鼠标开关，不写 `client.json`。镜头和 HUD 共用原有 Camera 旋转、方向向量、碰撞与视锥路径。已经读取 `Camera.getViewRotationMatrix()` 的水平仪无需再次叠加横滚。
+
+### 航天器惯性滑行（26.77.152）
+
+先检查 `FlyMeApi.shipCoastAvailable()`。在每个需要滑行的输入帧调用
+`setSpaceshipAxes(0, yaw, pitch, roll, 0, 0)` 后调用 `coastSpaceship()`。
+仅对有动力、离地的机体系航天器生效。服务端保留世界速度，继续处理旋转、碰撞、燃料及高度限制。
+不与加力、非零平移或起降程序叠加。停止请求后按载具包加减速度重新跟踪目标速度。
+旧服务端没有该通道，附属应保留原有巡航输入。客户端每 tick 仍仅发送一帧。
