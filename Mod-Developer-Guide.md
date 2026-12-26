@@ -36,7 +36,7 @@
 
 ```groovy
 dependencies {
-    compileOnly files("libs/flymetothemcoo-api-26.79.153+26.2.jar")
+    compileOnly files("libs/flymetothemcoo-api-26.80.155+26.2.jar")
 }
 ```
 
@@ -68,7 +68,7 @@ dependencies {
 | Java | `25` | 编译与运行工具链 |
 | HiOre（可选） | `>= 26.56.79+26.2` | **仅机库 GUI 需要**；未装 HiOre 时载具渲染、驾驶、HUD 与全部 API 均可正常工作 |
 
-当前最新平台版本为 **`26.79.153+26.2`**，对外 API 版本为 **`1.13`**，对原有 1.0–1.12 接口保持 100% 源码与二进制向后兼容。1.8/1.9 开放 29 轴地面与 5 轴航空调校；1.10 开放 `VehicleAppearance`/`AmbientLightMode` 外观查询与动态配色、`otherCustomLightsHidden()`、服务端权威热切换（`toggleCurrentAmbientLight`/`toggleCurrentSmokeTrail`）、`AppearanceAddon`/`AppearanceContext` 外观工坊接管、`GroundTuningPreset`/`AirTuningPreset`/`AppearancePreset` 预设目录、`UnderglowSnapshot`/`SmokeTrailSnapshot` 自定义世界视觉渲染接管，以及服务端 `VehicleDestroyedEvent`/`VehicleDestroyedListener` 生命周期事件；1.11 新增地面四轮反馈只读查询 `FlyMeApi.getGroundWheelTelemetry(int entityId, float partialTick)`、`GroundWheelTelemetry` 与 `WheelTelemetry`（FL/FR/RL/RR 接地/驱动/抱死/滑移率、偏航角速度与服务端失控状态）；1.12 新增固定翼实时气动遥测 `AeroStatus`（`aeroAvailable()`/`currentAeroStatus()`/`aeroStatus(id)`）、事件驱动静态气动包线 `AeroParams`（`currentAeroParams()`/`aeroParams(id)`，含调校热刷新）与航天器转向惯性滑行 `shipCoastAvailable()`/`coastSpaceship()`；1.13 新增固定翼 12 轴高级调校 `AirAdvancedTuning` 并扩展 `AirTuningPreset` 与 `AirTuningContext`（`currentAdvanced` 与三参 `submit`，旧版两参提交自动保留高级轴）。详见[地面附属 API](Ground-Vehicle-API)与[飞行附属 API](Flight-Control-API)。
+当前最新平台版本为 **`26.80.155+26.2`**，对外 API 版本为 **`1.13`**，对原有 1.0–1.12 接口保持 100% 源码与二进制向后兼容。1.8/1.9 开放 29 轴地面与 5 轴航空调校；1.10 开放 `VehicleAppearance`/`AmbientLightMode` 外观查询与动态配色、`otherCustomLightsHidden()`、服务端权威热切换（`toggleCurrentAmbientLight`/`toggleCurrentSmokeTrail`）、`AppearanceAddon`/`AppearanceContext` 外观工坊接管、`GroundTuningPreset`/`AirTuningPreset`/`AppearancePreset` 预设目录、`UnderglowSnapshot`/`SmokeTrailSnapshot` 自定义世界视觉渲染接管，以及服务端 `VehicleDestroyedEvent`/`VehicleDestroyedListener` 生命周期事件；1.11 新增地面四轮反馈只读查询 `FlyMeApi.getGroundWheelTelemetry(int entityId, float partialTick)`、`GroundWheelTelemetry` 与 `WheelTelemetry`（FL/FR/RL/RR 接地/驱动/抱死/滑移率、偏航角速度与服务端失控状态）；1.12 新增固定翼实时气动遥测 `AeroStatus`（`aeroAvailable()`/`currentAeroStatus()`/`aeroStatus(id)`）、事件驱动静态气动包线 `AeroParams`（`currentAeroParams()`/`aeroParams(id)`，含调校热刷新）与航天器转向惯性滑行 `shipCoastAvailable()`/`coastSpaceship()`；1.13 新增固定翼 12 轴高级调校 `AirAdvancedTuning` 并扩展 `AirTuningPreset` 与 `AirTuningContext`（`currentAdvanced` 与三参 `submit`，旧版两参提交自动保留高级轴）。详见[地面附属 API](Ground-Vehicle-API)与[飞行附属 API](Flight-Control-API)。
 
 ### 2.4 稳定性与 ABI 兼容承诺
 

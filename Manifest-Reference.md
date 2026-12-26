@@ -6,7 +6,7 @@
 > 包根必须存在 `manifest.json` 或 `manifest.jsonc`，且**只能存在一个**。
 > 两者同时存在会整包拒绝：`AMBIGUOUS_MANIFEST`。
 >
-> 公开示例包见 [发行附件](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.74.145%2B26.2)（`双翼机_v1.1.0.zip`、`竹跃机_v1.1.0.zip`、`水滴_v1.0.5.zip`、`福特野马65_v1.1.0.zip`）。外部文件名必须是 `<包名>_v<version>.zip`，且版本号与本文档的 `version` 严格一致。
+> 公开示例包见 [发行附件](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.80.155%2B26.2)（`双翼机_v1.1.0.zip`、`竹跃机_v1.1.0.zip`、`水滴_v1.0.5.zip`、`福特野马65_v1.1.1.zip`）。外部文件名必须是 `<包名>_v<version>.zip`，且版本号与本文档的 `version` 严格一致。
 
 ---
 

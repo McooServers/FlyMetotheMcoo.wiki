@@ -40,7 +40,7 @@ Vehicle definitions reloaded: 2 definition(s), 8 pack asset(s), 0 removed, 0 err
 发布产物不带 `-standalone` 后缀，例如：
 
 ```text
-flymetothemcoo-26.79.153+26.2.jar
+flymetothemcoo-26.80.155+26.2.jar
 ```
 
 从发行附件下载 `public-example-packs.zip`，解压一层即可得到 4 个公开示例包。**所有示例包的外部文件名都带版本号，并与包内 `manifest.json` 的 `"version"` 严格一致**：
@@ -49,7 +49,7 @@ flymetothemcoo-26.79.153+26.2.jar
 双翼机_v1.1.0.zip        # GPL-3.0-only
 竹跃机_v1.1.0.zip        # GPL-3.0-only
 水滴_v1.0.5.zip          # GPL-3.0-only，含 #68DFFF 推进喷口
-福特野马65_v1.1.0.zip    # CC-BY-4.0 模型 by @9greenworks + MIT 音效 by Polaris-Vehicle；新增 body_length 5.48 与 RWD 限滑差速 drivetrain
+福特野马65_v1.1.1.zip    # CC-BY-4.0 模型 by @9greenworks + MIT 音效 by Polaris-Vehicle；显式 ROAD 胎型、body_length 5.48 与 RWD 限滑差速 drivetrain
 ```
 
 将里面需要使用的独立 ZIP 原样放进 `config/flymetothemcoo/packs/`，运行 `/flymetothemcoo reload`。发行附件中的 API、Javadoc 和源码供开发使用。
@@ -129,6 +129,7 @@ flymetothemcoo-26.79.153+26.2.jar
 
 ### 2.3 从旧版升级
 
+- **升级服务端与装 Mod 客户端至 `26.80.155+26.2`**（客户端 HiOre 保持 `>= 26.56.79+26.2`）：地面载具物理彻底重构为单一零分配架构（9 协作者 + `GRIP/DRIFT/SPIN` 三态 + 单轨 `DriveForces` 标定，100 实例 `0.207 ms/tick`），解耦四轮地形/雨天抓地采样与 `controls.drift()` 消除松手刹抓地跳变，修复原生键盘失控后不松 `W` 永久无法改出死锁及热重载几何/悬挂行程不刷新问题；公开示例包同步升级为 `福特野马65_v1.1.1.zip`（显式声明 `ROAD` 胎型），API 1.13 与协议 `v4` 100% 向后兼容。
 - **升级服务端与装 Mod 客户端至 `26.79.153+26.2`**（客户端 HiOre 保持 `>= 26.56.79+26.2`）：固定翼改装工坊零协议破坏升级至 **4 标签页 17 轴**（气动动力 / 三轴飞控 / 飞控辅助 / 预设方案）并配备固定翼专属右侧实时气动遥测与三组矢量包线图，4 套固定翼官方预设与载具包 `tuning.presets` 均支持 12 项新轴；修复 `自动回平` / `迎角保护` 0%/100% 边界手感残留；高级摄像机设置新增「鼠标模式时保持姿态同步」开关并修复 `偏航跟随`/`横滚跟随` 两处老缺陷；公开 API 升级至 **`1.13`**（`AirAdvancedTuning`，100% 兼容 1.0–1.12）；直接替换双端本体 JAR 即可，现有载具包与存档 100% 向后兼容。
 - **升级服务端与装 Mod 客户端至 `26.78.152+26.2`**（客户端 HiOre 保持 `>= 26.56.79+26.2`）：固定翼（`AIRPLANE`）空中物理统一升级为单一零分配 Simcade 气动模型（横滚偏转升力、有符号迎角/侧滑角、软失速改出、诱导阻力能量感、三轴角惯性、5 大机种模板与老包自动推导、原生 HUD `AoA`/`G`/`STALL` 提示与高 G 翼尖涡流增强）；合入 PR #15 航天器转向惯性滑行（`v4/control_spaceship_coast`）；公开 API 升级至 **`1.12`**（全量开放 `AeroStatus` 实时气动遥测、`AeroParams` 静态包线与 `shipCoastAvailable`/`coastSpaceship`，100% 兼容 1.0–1.11）；直接替换双端本体 JAR 即可，现有载具包无需重新打包即自动生效。
 - **升级服务端与装 Mod 客户端至 `26.76.152+26.2`**（客户端 HiOre 保持 `>= 26.56.79+26.2`）：修复地面载具收纳/换车重召回后调校失效的问题，优化地面动态特技驾驶的制动转向、按前轮抱死比例降低有效舵角以及失控期间四轮接地受力、偏航惯性与持续给油跨零恢复操控（PR #13 与非有限值/除零防护加固）；未变更公开 API、网络协议或存档格式，直接替换本体 JAR 即可，现有载具包 100% 向后兼容。

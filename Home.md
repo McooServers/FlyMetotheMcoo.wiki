@@ -3,7 +3,7 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本 **26.79.153+26.2** · [发行版下载](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.79.153%2B26.2) · [飞控与气动 API 1.2–1.13](Flight-Control-API) · [地面 API 1.3–1.13](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
+- 当前版本 **26.80.155+26.2** · [发行版下载](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.80.155%2B26.2) · [飞控与气动 API 1.2–1.13](Flight-Control-API) · [地面 API 1.3–1.13](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.153.0+26.2**
@@ -78,6 +78,8 @@
 ---
 
 ## 近期亮点
+
+- **`26.80.155+26.2` · 地面载具物理彻底重构单轨化、失控改出修复与示例包升级** 将 `GroundPhysicsSolver`（1,438→451 行）拆为 9 个零热路径分配纯 Java 协作者（100 实例稳态 `0.207 ms/tick`），合并每 tick 单次 `GroundContactFrame` 并修复热重载几何/悬挂行程缓存与调校幂等性；移除 `drivetrain == null` 物理分叉（内部默认中性 AWD，API 1.11/1.13 门禁不变）与 `0.50` 传动双层叠加/双偏航，统一四轮 `stepSpin` 并通过数值标定保住手感只升不降；落地显式 `GRIP / DRIFT / SPIN` 三态并解耦 `VehicleGroundRuntime` 四轮抓地/雨天采样与 `controls.drift()`，消除松手刹抓地跳变；修复原生键盘失控后松 `Shift` 按 `W` 永久无法改出死锁并校准 `0.85s` 持续高侧滑失控触发节奏；同步升级公开示例包 `福特野马65_v1.1.1.zip`（显式补齐 `ROAD` 胎型），API 1.13 与协议 `v4` 100% 向后兼容。
 
 - **`26.79.153+26.2` · 固定翼改装工坊 17 轴升级、实时气动遥测板、鼠标破水平开关与 [API 1.13](Flight-Control-API)** 零协议破坏复用 `VehicleTuning.advanced` 前 12 槽位为固定翼新增 **12 项气动/三轴响应/双极护栏轴**（与原 5 轴组成 17 轴，`FMTM2:` 分享码与存档无缝兼容），在现有 680×380 高级改装工坊升级为 **4 标签页**（`气动动力` / `三轴飞控` / `飞控辅助` / `预设方案`）并配齐固定翼专属右侧实时遥测板（巡航/最佳盘旋/最大过载/倒飞升力 KPI、手动↔护栏强度条、`CL(AoA)` 升力曲线 / 姿态响应 / `G(Airspeed)` 过载包线双线图与机翼剪影摘要）；4 套固定翼官方预设联动 17 轴，导出 `.txt` 自动写 `air_aero`/`air_control`/`air_assist` 分组键；全平台 56 轴真实物理审计顺带捕获并修复了 `自动回平` 与 `迎角保护` 0%/100% 边界阻尼残留；高级摄像机设置新增 **「鼠标模式时保持姿态同步」**（仅同步 Roll 破水平不双倍俯仰），并修复关闭 `偏航跟随（Yaw）`/按住 `Alt` 仍被座椅带偏以及第一人称三轴模式关闭 `横滚跟随（Roll）` 被 FA 兼容覆盖两处问题；公开 API 升级至 **`1.13`**（新增 `AirAdvancedTuning`，扩展 `AirTuningPreset`/`AirTuningContext` 与 `preservingSubmitter`，100% 兼容 1.0–1.12，Javadoc 0 警告）。
 
