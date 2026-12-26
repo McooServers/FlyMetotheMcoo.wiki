@@ -3,7 +3,7 @@
 **Minecraft Java Edition 26.2（Fabric）的通用载具平台。** 服务端权威、载具包驱动：载具的模型、
 动画、物理、相机、碰撞箱、经济与燃料全部由包声明；服务器负责结算，客户端只负责显示与输入。
 
-- 当前版本 **26.78.152+26.2** · [发行版下载](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.78.152%2B26.2) · [飞控与气动 API 1.2–1.12](Flight-Control-API) · [地面 API 1.3–1.12](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
+- 当前版本 **26.79.153+26.2** · [发行版下载](https://github.com/McooServers/FlyMetotheMcoo/releases/tag/v26.79.153%2B26.2) · [飞控与气动 API 1.2–1.13](Flight-Control-API) · [地面 API 1.3–1.13](Ground-Vehicle-API) · [指令速查](Commands-and-FAQ)
 - Minecraft：**26.2**
 - Fabric Loader：**>= 0.19.3**
 - Fabric API：**>= 0.153.0+26.2**
@@ -42,8 +42,8 @@
 ### 我是模组开发者
 
 1. [模组开发者接入指南](Mod-Developer-Guide) — 引入独立的 `flymetothemcoo-api`，读取姿态与飞行参数，注册普通飞控，迁移已有 1.0 附属。
-2. [飞行附属开发指南 · API 1.2–1.12](Flight-Control-API) — 读取驾驶状态、飞行包线、固定翼气动遥测/包线（`AeroStatus`/`AeroParams`）、引擎固定喷口、旋翼遥测与外观状态，替换数值面板/尾焰/表演拉烟渲染，按需接管飞控、总距、航天器惯性滑行、镜头、5 轴航空调校、外观工坊及服务端载具销毁事件。
-3. [地面载具附属开发指南 · API 1.3–1.12](Ground-Vehicle-API) — 读取本机与附近地面车辆状态/包线/外观及四轮反馈与失控状态，接管地面操控/漂移/独立踏板与跟随镜头，协同隐藏地面 HUD 数值面板，并通过 `GroundTuningAddon` / `AppearanceAddon` / `registerUnderglowRenderer` 接入 29 轴调校与外观渲染。
+2. [飞行附属开发指南 · API 1.2–1.13](Flight-Control-API) — 读取驾驶状态、飞行包线、固定翼气动遥测/包线（`AeroStatus`/`AeroParams`）、引擎固定喷口、旋翼遥测与外观状态，替换数值面板/尾焰/表演拉烟渲染，按需接管飞控、总距、航天器惯性滑行、镜头、固定翼 17 轴/航空调校（`AirAdvancedTuning`）、外观工坊及服务端载具销毁事件。
+3. [地面载具附属开发指南 · API 1.3–1.13](Ground-Vehicle-API) — 读取本机与附近地面车辆状态/包线/外观及四轮反馈与失控状态，接管地面操控/漂移/独立踏板与跟随镜头，协同隐藏地面 HUD 数值面板，并通过 `GroundTuningAddon` / `AppearanceAddon` / `registerUnderglowRenderer` 接入 29 轴调校与外观渲染。
 4. [载具配置字典](Vehicle-Config-Reference) — 查看 `flight_simulator.supported`、`ground.tire_type` 与飞行/地面剖面，为附属准备测试载具。
 
 ---
@@ -60,8 +60,8 @@
 | [Blockbench 模型、纹理与动画](Model-and-Animation-Guide) | 格式版本、模型规范、52 个动画变量、地面建模、灯光与螺旋桨模糊盘 |
 | [物理参数调校与示例模板](Physics-and-Examples) | 物理键、飞行剖面与地面三剖面对比、双翼机/竹跃机/直升机/航天器配置 |
 | [模组开发者接入指南](Mod-Developer-Guide) | 独立 `flymetothemcoo-api`、实时姿态与飞行参数查询、飞控 Provider 接入与联调 |
-| [飞行附属开发指南 · API 1.2–1.12](Flight-Control-API) | 驾驶状态、飞行包线、固定翼气动遥测与静态包线（API 1.12）、固定喷口/尾焰与拉烟接管、航天器起降程序与惯性滑行、旋翼遥测/绝对总距、5 轴航空调校、外观与预设 API、服务端销毁事件与 Java 示例 |
-| [地面载具附属开发指南 · API 1.3–1.12](Ground-Vehicle-API) | 地面遥测状态、剖面/包线参数、地面操控/漂移/独立踏板接管、29 轴调校与差速器 API、外观/底盘灯自定义渲染、四轮反馈与失控状态（API 1.11）、跟随镜头与 Java 示例 |
+| [飞行附属开发指南 · API 1.2–1.13](Flight-Control-API) | 驾驶状态、飞行包线、固定翼气动遥测与静态包线（API 1.12）、固定喷口/尾焰与拉烟接管、航天器起降程序与惯性滑行、旋翼遥测/绝对总距、固定翼 17 轴调校（API 1.13）、外观与预设 API、服务端销毁事件与 Java 示例 |
+| [地面载具附属开发指南 · API 1.3–1.13](Ground-Vehicle-API) | 地面遥测状态、剖面/包线参数、地面操控/漂移/独立踏板接管、29 轴调校与差速器 API、外观/底盘灯自定义渲染、四轮反馈与失控状态（API 1.11）、跟随镜头与 Java 示例 |
 | [指令、热加载与常见问题](Commands-and-FAQ) | 玩家 `/fmtm`、管理员 `/flymetothemcoo`、定义 ID 与实例 UUID、热加载排错 |
 
 ---
@@ -78,6 +78,8 @@
 ---
 
 ## 近期亮点
+
+- **`26.79.153+26.2` · 固定翼改装工坊 17 轴升级、实时气动遥测板、鼠标破水平开关与 [API 1.13](Flight-Control-API)** 零协议破坏复用 `VehicleTuning.advanced` 前 12 槽位为固定翼新增 **12 项气动/三轴响应/双极护栏轴**（与原 5 轴组成 17 轴，`FMTM2:` 分享码与存档无缝兼容），在现有 680×380 高级改装工坊升级为 **4 标签页**（`气动动力` / `三轴飞控` / `飞控辅助` / `预设方案`）并配齐固定翼专属右侧实时遥测板（巡航/最佳盘旋/最大过载/倒飞升力 KPI、手动↔护栏强度条、`CL(AoA)` 升力曲线 / 姿态响应 / `G(Airspeed)` 过载包线双线图与机翼剪影摘要）；4 套固定翼官方预设联动 17 轴，导出 `.txt` 自动写 `air_aero`/`air_control`/`air_assist` 分组键；全平台 56 轴真实物理审计顺带捕获并修复了 `自动回平` 与 `迎角保护` 0%/100% 边界阻尼残留；高级摄像机设置新增 **「鼠标模式时保持姿态同步」**（仅同步 Roll 破水平不双倍俯仰），并修复关闭 `偏航跟随（Yaw）`/按住 `Alt` 仍被座椅带偏以及第一人称三轴模式关闭 `横滚跟随（Roll）` 被 FA 兼容覆盖两处问题；公开 API 升级至 **`1.13`**（新增 `AirAdvancedTuning`，扩展 `AirTuningPreset`/`AirTuningContext` 与 `preservingSubmitter`，100% 兼容 1.0–1.12，Javadoc 0 警告）。
 
 - **`26.78.152+26.2` · 固定翼统一 Simcade 气动模型、航天器惯性滑行与全量开放 [API 1.12](Flight-Control-API)（Issue #14 / PR #15）** 将全部 `AIRPLANE` 空中物理统一升级为单一零分配服务端求解器（`FixedWingAeroModel`，100 实例均值 `0.093 ms/tick`）：升力垂直于相对气流并随横滚偏转，拆分有符号迎角（AoA）与侧滑角，支持负迎角倒飞、诱导/侧滑/失速阻力能量感、渐进软失速与自然低头改出、刀锋侧飞及三轴机体角惯性与最佳盘旋速度；提供 `BIPLANE` / `CRUISER` / `AEROBATIC` / `JET` / `HEAVY` 5 大机种模板与可选 `physics.aero`（22 项覆写），现有固定翼包无需改 JSON 自动推导匹配并联动 5 轴航空调校；原生模式默认开 4 项 Ace Combat / The Crew 2 风格稳定护栏，高级独立轴默认零护栏。固定翼空中 HUD 新增 `AoA`/`G`/`STALL` 读数与高 G/失速 `WingWake` 翼尖涡流增强。公开 API 升级至 **`1.12`**（100% 兼容 1.0–1.11，Javadoc 0 警告）：新增实时气动遥测 `AeroStatus`（`v4/aero_status` ≤10 Hz + Hello/Ack `FEATURE_AERO_TELEMETRY` 协商）、事件驱动静态气动包线 `AeroParams`（`v4/proxy_aero_params`，0 Hz 稳态流量，追踪/重载/5 轴调校保存热刷新）及航天器惯性滑行 `shipCoastAvailable`/`coastSpaceship`（`v4/control_spaceship_coast`，PR #15）。
 
